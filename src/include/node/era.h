@@ -7,7 +7,9 @@
 #include "types.h"
 #include "utilities.h"
 #include <stdint.h>
-#include <sys/endian.h>
+#if defined(__OpenBSD__)
+	#include <sys/endian.h>
+#endif
 
 static inline status_t serialize_node_pkhash(const char *label, const uint8_t *src, uint8_t *current_buffer, size_t buffer_size, size_t *offset) {
     if (!src || !current_buffer || !offset) {

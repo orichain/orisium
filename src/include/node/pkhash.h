@@ -7,7 +7,9 @@
 #include "types.h"
 #include "utilities.h"
 #include <stdint.h>
-#include <sys/endian.h>
+#if defined(__OpenBSD__)
+	#include <sys/endian.h>
+#endif
 
 typedef struct {
 	uint8_t hash[HASHES_BYTES];
