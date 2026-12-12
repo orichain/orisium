@@ -2,8 +2,21 @@
   "$schema": "https://opencode.ai/config.json",
   "formatter": false,
   "instructions": ["MODEL.md"],
-  // Tool edit hanya boleh menulis patch di draft/ dan selalu meminta persetujuan.
+  // Tolak semua aksi tool, lalu buka hanya aksi yang diperlukan.
   "permissions": [
+    { "action": "execute", "resource": "*", "effect": "deny" },
+    { "action": "browser", "resource": "*", "effect": "deny" },
+    { "action": "*", "resource": "*", "effect": "deny" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "read", "resource": "*.env.*", "effect": "ask" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "question", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "allow" },
     { "action": "edit", "resource": "draft/*.patch", "effect": "ask" }
   ],
   "policies": [
