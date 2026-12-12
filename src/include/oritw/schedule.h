@@ -304,18 +304,8 @@ static inline timer_event_t *oritw_calculate_shard_index(
     uint16_t shrd_min = 0;
     uint16_t shrd_cnt = 0;
     switch (event_type) {
-        case TE_CHECKHEALTHY: {
-                                  shrd_min = 0;
-                                  shrd_cnt = 1;
-                                  break;
-                              }
-        case TE_HEARTBEAT: {
-                               shrd_min = 1;
-                               shrd_cnt = 4;
-                               break;
-                           }
         case TE_GENERAL: {
-                             shrd_min = 5;
+                             shrd_min = 0;
                              shrd_cnt = 10;
                              break;
                          }
