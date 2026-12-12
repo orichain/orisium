@@ -11,6 +11,10 @@ obj/
 logs/
 test/
 orisium
+
+# Integration test build copy and node data.
+/integrationtest/*
+!/integrationtest/run.sh
 orisium.core
 commit.sh
 gcc
