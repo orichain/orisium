@@ -2,7 +2,7 @@
   "$schema": "https://opencode.ai/config.json",
   "formatter": false,
   "instructions": ["MODEL.md"],
-  // Tolak semua aksi tool, lalu buka hanya aksi yang diperlukan.
+  // Tolak semua aksi tool, lalu buka hanya aksi yang diperlukan; integrationtest bebas.
   "permissions": [
     { "action": "execute", "resource": "*", "effect": "deny" },
     { "action": "browser", "resource": "*", "effect": "deny" },
@@ -17,7 +17,18 @@
     { "action": "skill", "resource": "*", "effect": "allow" },
     { "action": "webfetch", "resource": "*", "effect": "allow" },
     { "action": "websearch", "resource": "*", "effect": "allow" },
-    { "action": "edit", "resource": "draft/*.patch", "effect": "ask" }
+    { "action": "edit", "resource": "draft/*.patch", "effect": "ask" },
+    { "action": "edit", "resource": "integrationtest/*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "sudo *", "effect": "deny" },
+    { "action": "shell", "resource": "doas *", "effect": "deny" },
+    { "action": "shell", "resource": "git add *", "effect": "deny" },
+    { "action": "shell", "resource": "git commit *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "git reset *", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout *", "effect": "deny" },
+    { "action": "shell", "resource": "git restore *", "effect": "deny" },
+    { "action": "shell", "resource": "git clean *", "effect": "deny" }
   ],
   "policies": [
     // Blokir semua tool; izin di bawah membuka baca/cari, konsultasi, web, dan edit patch.
@@ -31,6 +42,10 @@
     { "action": "tool.use", "resource": "webfetch:*", "effect": "allow" },
     { "action": "tool.use", "resource": "websearch:*", "effect": "allow" },
     { "action": "tool.use", "resource": "edit:draft/*.patch", "effect": "allow" },
+    { "action": "tool.use", "resource": "edit:integrationtest/*", "effect": "allow" },
+    { "action": "tool.use", "resource": "write:integrationtest/*", "effect": "allow" },
+    { "action": "tool.use", "resource": "patch:integrationtest/*", "effect": "allow" },
+    { "action": "tool.use", "resource": "shell:*", "effect": "allow" },
 
     // Ekstensi dapat menjalankan kode di luar tool edit.
     { "action": "mcp.use", "resource": "*", "effect": "deny" },

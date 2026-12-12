@@ -5,16 +5,32 @@ Gunakan root Orisium sebagai Location OpenCode.
 
 1. Baca dan periksa dulu. Permintaan baca, penjelasan, atau saran hanya memberi
    izin baca. Untuk tugas perubahan, semua hasil agen masuk ke `draft/` terlebih
-   dahulu; semua file asli di luar folder itu terkunci.
-2. Buat tepat satu unified diff untuk setiap file yang terdampak:
-   `draft/<nama-tugas>/<jalur-asli>.patch`. Jangan menulis salinan file lain,
-   laporan terpisah, hasil build, atau data runtime. Jaga pekerjaan lokal pemilik.
+   dahulu, kecuali pekerjaan di `integrationtest/` yang boleh ditulis dan
+   dijalankan langsung; file asli di luar kedua folder itu terkunci.
+2. Untuk file di luar `integrationtest/`, buat tepat satu unified diff untuk
+   setiap file yang terdampak: `draft/<nama-tugas>/<jalur-asli>.patch`.
+   Jangan menulis salinan file lain, laporan terpisah, hasil build, atau data
+   runtime, kecuali di `integrationtest/` yang boleh berisi salinan build dan
+   data uji. Jaga pekerjaan lokal pemilik.
 3. Pada setiap header hunk `@@ ... @@`, tulis `Alasan:` tepat di blok yang
    diusulkan: sebutkan apa yang berubah, kenapa diperlukan, dan dampaknya.
    Jangan menyisipkan alasan sebagai baris yang ikut masuk ke file asli.
-4. Tunggu persetujuan eksplisit pemilik atas patch tertentu. Hanya pemilik yang
+   Sertakan konteks sebelum dan sesudah perubahan, dan pastikan hitungan baris
+   hunk cocok dengan isinya; hitungan salah dilaporkan sebagai `corrupt patch`.
+4. Tunggu persetujuan eksplisit pemilik atas patch tertentu; pekerjaan di
+   `integrationtest/` tidak memerlukan persetujuan. Hanya pemilik yang
    menerapkan patch yang disetujui setelah `git apply --check` lulus. Agen
    tidak membuka pengunci. Persetujuan patch tidak mencakup stage, commit,
    atau push.
-5. Sebutkan path patch dan file tujuannya, serta pemeriksaan yang benar-benar
-   dilakukan. Jaga semua draf di luar build dan alur produksi.
+5. Sebutkan path patch dan file tujuannya, pemeriksaan yang benar-benar
+   dilakukan, serta perintah cek, apply, commit, dan push yang siap disalin.
+   Sertakan `git apply --check -- <path-patch>`, `git apply -- <path-patch>`,
+   `git add <file-terkait>`, `git commit -m "<pesan>"`, dan
+   `git push origin <branch>`. Kelompokkan commit per tugas dan jangan
+   mencampur pekerjaan lokal pemilik. Agen tidak menjalankan stage, commit,
+   atau push; pemilik yang menjalankan setelah menyetujui. Jaga semua draf di
+   luar build dan alur produksi.
+
+6. `integrationtest/` adalah ruang uji: agen bebas membuat, mengubah,
+   mengompilasi, menjalankan, dan menghapus isinya tanpa persetujuan.
+   Larangan instalasi paket sistem, stage, commit, dan push tetap berlaku.
