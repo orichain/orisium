@@ -18,6 +18,11 @@ typedef enum {
     ORILINK_HELLO4 = (uint8_t)0x06,
     ORILINK_HELLO4_ACK = (uint8_t)0x07,
 
+	ORILINK_DATA_STREAM = (uint8_t)0xf8,
+    ORILINK_DATA_STREAM_ACK = (uint8_t)0xf9,
+    ORILINK_DATA_REQ = (uint8_t)0xfa,
+    ORILINK_DATA_REQ_ACK = (uint8_t)0xfb,
+    
     ORILINK_INFO = (uint8_t)0xfc,
     ORILINK_INFO_ACK = (uint8_t)0xfd,
     ORILINK_HEARTBEAT = (uint8_t)0xfe,
@@ -51,6 +56,14 @@ typedef struct {
     uint32_t local_data_ctr[PARALLEL_DATA_WINDOW_SIZE];
     uint8_t *remote_data_nonce[PARALLEL_DATA_WINDOW_SIZE];
     uint32_t remote_data_ctr[PARALLEL_DATA_WINDOW_SIZE];
+    uint8_t *local_info_nonce;
+    uint32_t local_info_ctr;
+    uint8_t *remote_info_nonce;
+    uint32_t remote_info_ctr;
+    uint8_t *local_data_req_nonce;
+    uint32_t local_data_req_ctr;
+    uint8_t *remote_data_req_nonce;
+    uint32_t remote_data_req_ctr;
 } orilink_security_t;
 
 typedef struct {

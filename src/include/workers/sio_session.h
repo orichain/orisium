@@ -116,6 +116,30 @@ static inline status_t setup_sio_session(worker_context_t *ctx, sio_c_session_t 
             );
     security->local_ctr = (uint32_t)0;
     security->remote_ctr = (uint32_t)0;
+    security->local_info_nonce = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
+            &ctx->oritlsf_pool,
+            AES_NONCE_BYTES,
+            sizeof(uint8_t)
+            );
+    security->remote_info_nonce = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
+            &ctx->oritlsf_pool,
+            AES_NONCE_BYTES,
+            sizeof(uint8_t)
+            );
+    security->local_info_ctr = (uint32_t)0;
+    security->remote_info_ctr = (uint32_t)0;
+    security->local_data_req_nonce = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
+            &ctx->oritlsf_pool,
+            AES_NONCE_BYTES,
+            sizeof(uint8_t)
+            );
+    security->remote_data_req_nonce = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
+            &ctx->oritlsf_pool,
+            AES_NONCE_BYTES,
+            sizeof(uint8_t)
+            );
+    security->local_data_req_ctr = (uint32_t)0;
+    security->remote_data_req_ctr = (uint32_t)0;
     for (uint16_t illp=0;illp<PARALLEL_DATA_WINDOW_SIZE;++illp) {
 		security->local_data_nonce[illp] = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
 			    &ctx->oritlsf_pool,
@@ -184,6 +208,14 @@ static inline void cleanup_sio_session(worker_context_t *ctx, sio_c_session_t *s
     security->local_ctr = (uint32_t)0;
     memset(security->remote_nonce, 0, AES_NONCE_BYTES);
     security->remote_ctr = (uint32_t)0;
+    memset(security->local_info_nonce, 0, AES_NONCE_BYTES);
+    security->local_info_ctr = (uint32_t)0;
+    memset(security->remote_info_nonce, 0, AES_NONCE_BYTES);
+    security->remote_info_ctr = (uint32_t)0;
+    memset(security->local_data_req_nonce, 0, AES_NONCE_BYTES);
+    security->local_data_req_ctr = (uint32_t)0;
+    memset(security->remote_data_req_nonce, 0, AES_NONCE_BYTES);
+    security->remote_data_req_ctr = (uint32_t)0;
     for (uint16_t illp=0;illp<PARALLEL_DATA_WINDOW_SIZE;++illp) {
 		memset(security->local_data_nonce[illp], 0, AES_NONCE_BYTES);
 		security->local_data_ctr[illp] = (uint32_t)0;
@@ -197,6 +229,10 @@ static inline void cleanup_sio_session(worker_context_t *ctx, sio_c_session_t *s
     oritlsf_free(&ctx->oritlsf_pool, (void **)&security->mac_key);
     oritlsf_free(&ctx->oritlsf_pool, (void **)&security->local_nonce);
     oritlsf_free(&ctx->oritlsf_pool, (void **)&security->remote_nonce);
+    oritlsf_free(&ctx->oritlsf_pool, (void **)&security->local_info_nonce);
+    oritlsf_free(&ctx->oritlsf_pool, (void **)&security->remote_info_nonce);
+    oritlsf_free(&ctx->oritlsf_pool, (void **)&security->local_data_req_nonce);
+    oritlsf_free(&ctx->oritlsf_pool, (void **)&security->remote_data_req_nonce);
     for (uint16_t illp=0;illp<PARALLEL_DATA_WINDOW_SIZE;++illp) {
 		oritlsf_free(&ctx->oritlsf_pool, (void **)&security->local_data_nonce[illp]);
 		oritlsf_free(&ctx->oritlsf_pool, (void **)&security->remote_data_nonce[illp]);
