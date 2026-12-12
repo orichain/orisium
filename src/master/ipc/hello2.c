@@ -165,11 +165,8 @@ status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ct
     //----------------------------------------------------------------------
     rekeying->is_rekeying = false;
     ipc_protocol_queue_t *current_pqueue;
-    do {
-        current_pqueue = ipc_pop_head_protocol_queue(&rekeying->rekeying_queue_head, &rekeying->rekeying_queue_tail);
-        if (current_pqueue == NULL) {
-            break;
-        }
+    while ((current_pqueue = ipc_pop_head_protocol_queue(
+            &rekeying->rekeying_queue_head, &rekeying->rekeying_queue_tail)) != NULL) {
         ssize_t_status_t send_result = send_ipc_protocol_message(
             label,
             &master_ctx->oritlsf_pool,
@@ -186,11 +183,8 @@ status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ct
         } else {
             LOG_DEBUG("%sSent rekeying queue data to Worker.", label);
         }
-        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &current_pqueue->p);
-        free(current_pqueue);
-    } while (current_pqueue != NULL);
-    rekeying->rekeying_queue_head = NULL;
-    rekeying->rekeying_queue_tail = NULL;
+        ipc_free_protocol_queue_node(&master_ctx->oritlsf_pool, &current_pqueue);
+    }
     //----------------------------------------------------------------------
     if (!master_ctx->all_workers_is_ready) {
         master_ctx->all_workers_is_ready = true;

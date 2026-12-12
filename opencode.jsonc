@@ -1,0 +1,39 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "formatter": false,
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    { "action": "shell", "resource": "*", "effect": "ask" }
+  ],
+  "policies": [
+    { "action": "tool.use", "resource": "external_directory:*", "effect": "deny" },
+    { "action": "tool.use", "resource": "subagent:*", "effect": "deny" },
+
+    // Kode inti, submodule, dan data runtime. Draf C dan header disimpan sebagai .txt.
+    { "action": "tool.use", "resource": "edit:src/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*.c", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*.h", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:orisign", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:orisign/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:nodekeys/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:database/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:dataab/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:nodekeys-sqisign/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:database-sqisign/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:dataab-sqisign/*", "effect": "deny" },
+
+    // Build dan aturan repo. Kebijakan deny tetap berlaku setelah persetujuan tool.
+    { "action": "tool.use", "resource": "edit:*Makefile", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*install-ori-nvim.sh", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*.gitmodules", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*.gitignore", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*.editorconfig", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:.git/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:.github/*", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*AGENTS.md", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*CLAUDE.md", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*opencode.json", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:*opencode.jsonc", "effect": "deny" },
+    { "action": "tool.use", "resource": "edit:.opencode/*", "effect": "deny" }
+  ]
+}

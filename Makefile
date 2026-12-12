@@ -14,10 +14,13 @@ ifneq ($(shell command -v pkg-config 2>/dev/null),)
 	LMDB_LIBS := $(shell pkg-config --libs lmdb 2>/dev/null)
 endif
 
-COMMON_CFLAGS = -Wall -Wextra -Wno-unused-parameter -Werror=implicit-function-declaration $(LMDB_CFLAGS)
-LDFLAGS = -pthread $(LMDB_LIBS) -lm -llmdb
+ORISIGN_DIR = orisign
+ORISIGN_LIB = $(ORISIGN_DIR)/liborisign.a
+
+COMMON_CFLAGS = -Wall -Wextra -Wno-unused-parameter -Werror=implicit-function-declaration $(LMDB_CFLAGS) $(GMP_CFLAGS)
+LDFLAGS = -pthread $(LMDB_LIBS) -lm -llmdb $(GMP_LIBS) -lcrypto
 CLANG_INCLUDE_DIRS := $(shell echo '' | $(CC) -E -x c - -v 2>&1 | awk '/^ \// { print "-I" $$1 }')
-INCLUDE_DIR = $(CLANG_INCLUDE_DIRS) -I./$(SRC_DIR)/include -I./PQClean -I./PQClean/common
+INCLUDE_DIR = $(CLANG_INCLUDE_DIRS) -I./$(SRC_DIR)/include -isystem $(ORISIGN_DIR)
 COMMON_CFLAGS += $(INCLUDE_DIR)
 
 BUILD_MODE ?= DEVELOPMENT
@@ -44,6 +47,16 @@ else
 	DISTRO_ID := $(shell . /etc/os-release 2>/dev/null && echo $$ID || echo unknown)
 endif
 
+GMP_CFLAGS =
+GMP_LIBS = -lgmp
+ifeq ($(UNAME_S),NetBSD)
+	GMP_CFLAGS = -I/usr/pkg/include
+	GMP_LIBS = -L/usr/pkg/lib -lgmp
+else ifneq ($(filter FreeBSD OpenBSD,$(UNAME_S)),)
+	GMP_CFLAGS = -I/usr/local/include
+	GMP_LIBS = -L/usr/local/lib -lgmp
+endif
+
 PKG_MANAGER := $(shell \
 	if [ "$(DISTRO_ID)" = "netbsd" ]; then echo "pkgin"; \
 	elif [ "$(DISTRO_ID)" = "freebsd" ]; then echo "pkg"; \
@@ -64,23 +77,9 @@ SRCS := $(shell find $(SRC_DIR) -name '*.c')
 OBJS := $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%.o, $(SRCS))
 
 # =============================
-# PQClean Libraries
+# orisign Library
 # =============================
-PQCLEAN_COMMON_DIR = PQClean/common
-PQCLEAN_COMMON_SRCS = $(wildcard $(PQCLEAN_COMMON_DIR)/*.c)
-PQCLEAN_COMMON_OBJS = $(addprefix $(OBJ_DIR)/, $(notdir $(PQCLEAN_COMMON_SRCS:.c=.o)))
-
-PQCLEAN_SIGN_MLDSA87_DIR = PQClean/crypto_sign/ml-dsa-87/clean
-PQCLEAN_SIGN_MLDSA87_LIB_NAME = libml-dsa-87_clean.a
-PQCLEAN_SIGN_MLDSA87_LIB_PATH = $(PQCLEAN_SIGN_MLDSA87_DIR)/$(PQCLEAN_SIGN_MLDSA87_LIB_NAME)
-
-PQCLEAN_SIGN_FALCONPADDED512_DIR = PQClean/crypto_sign/falcon-padded-512/clean
-PQCLEAN_SIGN_FALCONPADDED512_LIB_NAME = libfalcon-padded-512_clean.a
-PQCLEAN_SIGN_FALCONPADDED512_LIB_PATH = $(PQCLEAN_SIGN_FALCONPADDED512_DIR)/$(PQCLEAN_SIGN_FALCONPADDED512_LIB_NAME)
-
-PQCLEAN_KEM_DIR = PQClean/crypto_kem/ml-kem-1024/clean
-PQCLEAN_KEM_LIB_NAME = libml-kem-1024_clean.a
-PQCLEAN_KEM_LIB_PATH = $(PQCLEAN_KEM_DIR)/$(PQCLEAN_KEM_LIB_NAME)
+ORISIGN_INPUTS = $(wildcard $(ORISIGN_DIR)/*.[ch] $(ORISIGN_DIR)/mlkem/*.[ch] $(ORISIGN_DIR)/gpu/*.[ch])
 
 # =============================
 # Build Targets
@@ -144,6 +143,7 @@ ifeq ($(DISTRO_ID),netbsd)
 		echo ">> $(CXX) sudah ada."; \
 	fi
 	$(call install_pkg,lmdb)
+	$(call install_pkg,gmp)
 	$(call install_pkg,pkg-config)
 else ifeq ($(DISTRO_ID),freebsd)
 	@if [ ! -e $(CC) ]; then \
@@ -160,6 +160,7 @@ else ifeq ($(DISTRO_ID),freebsd)
 		echo ">> $(CXX) sudah ada."; \
 	fi
 	$(call install_pkg,lmdb)
+	$(call install_pkg,gmp)
 	$(call install_pkg,pkgconf)
 else ifeq ($(DISTRO_ID),openbsd)
 	$(call install_pkg,clang-tools-extra-21.1.2)
@@ -177,6 +178,7 @@ else ifeq ($(DISTRO_ID),openbsd)
 		echo ">> $(CXX) sudah ada."; \
 	fi
 	$(call install_pkg,lmdb)
+	$(call install_pkg,gmp)
 	$(call install_pkg,bear)
 	$(call install_pkg,spdlog)
 else ifeq ($(DISTRO_ID),rocky)
@@ -200,6 +202,8 @@ else ifeq ($(DISTRO_ID),rocky)
 	fi
 	$(call install_pkg,lmdb-libs)
 	$(call install_pkg,lmdb-devel)
+	$(call install_pkg,gmp-devel)
+	$(call install_pkg,openssl-devel)
 	$(call install_pkg,pkg-config)
 endif
 
@@ -217,55 +221,26 @@ prod:
 	@echo "Executable: $(TARGET)"
 	@echo "-------------------------------------"
 
-$(TARGET): $(OBJS) \
-	$(PQCLEAN_COMMON_OBJS) \
-	$(PQCLEAN_SIGN_MLDSA87_LIB_PATH) \
-	$(PQCLEAN_SIGN_FALCONPADDED512_LIB_PATH) \
-	$(PQCLEAN_KEM_LIB_PATH)
+$(TARGET): $(OBJS) $(ORISIGN_LIB)
 	$(CC) $(FINAL_CFLAGS) $^ -o $@ $(LDFLAGS)
 
 # =============================
 # Compile Rules
 # =============================
 # Rule untuk file .c dari SRC_DIR
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c Makefile
 	@mkdir -p $(dir $@)
-	$(CC) $(FINAL_CFLAGS) -c -o $@ $<
+	$(CC) $(FINAL_CFLAGS) -MMD -MP -c -o $@ $<
 
-# Rule untuk file .c dari PQClean/common
-$(OBJ_DIR)/%.o: $(PQCLEAN_COMMON_DIR)/%.c
-	@mkdir -p $(OBJ_DIR)
-	$(CC) $(FINAL_CFLAGS) -c $< -o $@
+$(OBJS): $(ORISIGN_LIB)
+$(OBJ_DIR)/pqc.o: private FINAL_CFLAGS += -DNDEBUG -fwrapv -fno-strict-aliasing
+-include $(OBJS:.o=.d)
 
 # =============================
-# PQClean Build Rules
+# orisign Build Rules
 # =============================
-$(PQCLEAN_SIGN_MLDSA87_LIB_PATH):
-	@echo "Membangun ML-DSA-87..."
-	@echo "Membangun dari sumber..."
-	@if [ ! -f "$(PQCLEAN_SIGN_MLDSA87_LIB_PATH)" ]; then \
-		$(MAKE) CC=$(CC) CXX=$(CXX) -C $(PQCLEAN_SIGN_MLDSA87_DIR); \
-	else \
-		echo "Library sudah ada: $@"; \
-	fi
-
-$(PQCLEAN_SIGN_FALCONPADDED512_LIB_PATH):
-	@echo "Membangun Falcon-Padded-512..."
-	@echo "Membangun dari sumber..."
-	@if [ ! -f "$(PQCLEAN_SIGN_FALCONPADDED512_LIB_PATH)" ]; then \
-		$(MAKE) CC=$(CC) CXX=$(CXX) -C $(PQCLEAN_SIGN_FALCONPADDED512_DIR); \
-	else \
-		echo "Library sudah ada: $@"; \
-	fi
-
-$(PQCLEAN_KEM_LIB_PATH):
-	@echo "Membangun ML-KEM-1024..."
-	@echo "Membangun dari sumber..."
-	@if [ ! -f "$(PQCLEAN_KEM_LIB_PATH)" ]; then \
-		$(MAKE) CC=$(CC) CXX=$(CXX) -C $(PQCLEAN_KEM_DIR); \
-	else \
-		echo "Library sudah ada: $@"; \
-	fi
+$(ORISIGN_LIB): $(ORISIGN_DIR)/Makefile $(ORISIGN_INPUTS)
+	$(MAKE) -B -C $(ORISIGN_DIR) CC="$(CC)" CPPFLAGS="$(CPPFLAGS) $(GMP_CFLAGS)" HAVE_CUDA=0 liborisign.a
 
 # =============================
 # Targets tambahan

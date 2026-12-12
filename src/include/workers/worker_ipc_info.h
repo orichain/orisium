@@ -8,7 +8,7 @@
 #include "workers/workers.h"
 #include "globals.h"
 
-static inline status_t handle_master_workers_ipc_info(worker_context_t *worker_ctx, double *initial_delay_ms, ipc_raw_protocol_t_status_t *ircvdi) {
+static inline status_t handle_master_workers_ipc_info(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
             worker_ctx->aes_key, worker_ctx->remote_nonce, &worker_ctx->remote_ctr,
             (uint8_t*)ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n
@@ -37,12 +37,6 @@ static inline status_t handle_master_workers_ipc_info(worker_context_t *worker_c
                         }
         case IT_READY: {
                            LOG_INFO("%sMaster Ready ...", worker_ctx->label);
-                           //----------------------------------------------------------------------
-                           if (*initial_delay_ms > 0) {
-                               LOG_DEBUG("%sApplying initial delay of %ld ms...", worker_ctx->label, *initial_delay_ms);
-                               sleep_ms(*initial_delay_ms);
-                           }
-                           //----------------------------------------------------------------------
                            if (KEM_GENERATE_KEYPAIR(worker_ctx->kem_publickey, worker_ctx->kem_privatekey) != 0) {
                                LOG_ERROR("%sFailed to KEM_GENERATE_KEYPAIR.", worker_ctx->label);
                                worker_ctx->shutdown_requested = 1;
@@ -61,12 +55,6 @@ static inline status_t handle_master_workers_ipc_info(worker_context_t *worker_c
         case IT_REKEYING: {
                               worker_ctx->is_rekeying = true;
                               LOG_INFO("%sMaster Rekeying ...", worker_ctx->label);
-                              //----------------------------------------------------------------------
-                              if (*initial_delay_ms > 0) {
-                                  LOG_DEBUG("%sApplying initial delay of %ld ms...", worker_ctx->label, *initial_delay_ms);
-                                  sleep_ms(*initial_delay_ms);
-                              }
-                              //----------------------------------------------------------------------
                               if (KEM_GENERATE_KEYPAIR(worker_ctx->kem_publickey, worker_ctx->kem_privatekey) != 0) {
                                   LOG_ERROR("%sFailed to KEM_GENERATE_KEYPAIR.", worker_ctx->label);
                                   worker_ctx->shutdown_requested = 1;
@@ -148,15 +136,22 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
                             }
         case IT_APPNDNKEYS: {
 			                    nodekeys_t *nodekeys = (nodekeys_t *)oritlsf_calloc(__FILE__, __LINE__, &worker_ctx->oritlsf_pool, 1, sizeof(nodekeys_t));
-			                    nodekeys->no = 0;
-			                    nodekeys->vermaj = KEYS_VERSION_MAJOR;
-			                    nodekeys->vermin = KEYS_VERSION_MINOR;
-			                    SIGN_GENERATE_KEYPAIR(nodekeys->sgn_publickey, nodekeys->sgn_privatekey);
-			                    KEM_GENERATE_KEYPAIR(nodekeys->kem_publickey, nodekeys->kem_privatekey);
-			                    int rc = nodekeys_keys_append(worker_ctx->label, &worker_ctx->oritlsf_pool, g_nodekeys_env, g_nodekeys_keys, nodekeys);
-			                    memset(nodekeys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
-			                    memset(nodekeys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
-			                    oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&nodekeys);
+			                    int rc = ENOMEM;
+			                    if (nodekeys) {
+			                        nodekeys->no = 0;
+			                        nodekeys->vermaj = KEYS_VERSION_MAJOR;
+			                        nodekeys->vermin = KEYS_VERSION_MINOR;
+			                        if (SIGN_GENERATE_KEYPAIR(nodekeys->sgn_publickey, nodekeys->sgn_privatekey) == 0 &&
+			                                KEM_GENERATE_KEYPAIR(nodekeys->kem_publickey, nodekeys->kem_privatekey) == 0) {
+			                            rc = nodekeys_keys_append(worker_ctx->label, &worker_ctx->oritlsf_pool, g_nodekeys_env, g_nodekeys_keys, nodekeys);
+			                        } else {
+			                            LOG_ERROR("%sFailed to generate node keys.", worker_ctx->label);
+			                            rc = FAILURE;
+			                        }
+			                        memset(nodekeys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
+			                        memset(nodekeys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
+			                        oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&nodekeys);
+			                    }
 			                    if (rc == MDB_SUCCESS) {
 				                    if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, IT_APPNDNKEYS_SUCCESS) != SUCCESS) {
 					                    LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);

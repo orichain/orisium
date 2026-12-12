@@ -1,4 +1,5 @@
 #include "master/master.h"
+#include <limits.h>
 #include <float.h>
 #include <stdint.h>
 

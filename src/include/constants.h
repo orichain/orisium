@@ -19,27 +19,28 @@
 #define MASTER_ARENA_SIZE (5 * 1024 * 1024)
 #define WORKER_ARENA_SIZE (10 * 1024 * 1024)
 
-#define NODEKEYS_PATH "./nodekeys"
+/* Keep SQIsign records separate from the existing Falcon databases. */
+#define NODEKEYS_PATH "./nodekeys-sqisign"
 #define NODEKEYS_MAPSIZE (10ULL * 1024ULL * 1024ULL)
 #define NODEKEYS_TABLES 1
 #define NODEKEYS_KEYS_NAME "keys"
 #define KEYS_VERSION_MAJOR 0x00
-#define KEYS_VERSION_MINOR 0x01
+#define KEYS_VERSION_MINOR 0x02
 
-#define DATAAB_PATH "./dataab"
+#define DATAAB_PATH "./dataab-sqisign"
 #define DATAAB_MAPSIZE -1
 #define DATAAB_TABLES 1
 #define DATAAB_METRICS_NAME "metrics"
 #define METRICS_VERSION_MAJOR 0x00
-#define METRICS_VERSION_MINOR 0x01
+#define METRICS_VERSION_MINOR 0x02
 
-#define DATABASE_PATH "./database"
+#define DATABASE_PATH "./database-sqisign"
 #define DATABASE_MAPSIZE -2
 #define DATABASE_TABLES 64
 #define DATABASE_ERA_NAME "era"
 #define DATABASE_PKHASH_NAME "pkhash"
 #define ERA_VERSION_MAJOR 0x00
-#define ERA_VERSION_MINOR 0x01
+#define ERA_VERSION_MINOR 0x02
 
 
 #define AB_COUNT 10
@@ -139,6 +140,6 @@
 
 #define NODE_VERSION 1
 #define NODE_FILE_MAGIC "NODEKEYS"
-#define NODE_KEYFILE_PATH "./database/NODE.keys"
+#define NODE_KEYFILE_PATH DATABASE_PATH "/NODE.keys"
 
 #endif

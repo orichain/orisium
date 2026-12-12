@@ -1,5 +1,6 @@
 #include "ipc.h"
 #include "types.h"
+#include "workers/heartbeat_timer.h"
 #include "workers/worker_ipc.h"
 #include "workers/worker_timer.h"
 #include "workers/workers.h"
@@ -31,6 +32,7 @@ void run_sio_worker(worker_type_t *wot, uint8_t *index, double *initial_delay_ms
             if (worker_ctx->shutdown_requested) {
 				break;
 			}
+            if (handle_worker_heartbeat_event(worker_ctx, n)) continue;
 			int_status_t fd_status = async_getfd(worker_ctx->label, &worker_ctx->async, n);
 			if (fd_status.status != SUCCESS) continue;
 			int current_fd = fd_status.r_int;

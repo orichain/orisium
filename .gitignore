@@ -4,6 +4,9 @@ database/*
 !database/.gitkeep
 dataab/*
 !dataab/.gitkeep
+/nodekeys-sqisign/
+/database-sqisign/
+/dataab-sqisign/
 obj/
 logs/
 test/

@@ -4,8 +4,6 @@
 #include "async.h"
 #include "ipc/protocol.h"
 #include "kalman.h"
-#include "oritw.h"
-#include "oritw/timer_id.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <sys/types.h>
@@ -85,7 +83,7 @@ typedef struct {
     int master_pid;
     int ipv6_udp;
     int ipv4_udp;
-    timer_id_t check_healthy_timer_id;
+    async_timer_t check_healthy_timer;
     et_buffered_event_id_t *shutdown_event_fd;
     async_type_t master_async;
     //----------------------------------------------------------------------
@@ -110,8 +108,6 @@ typedef struct {
     //----------------------------------------------------------------------
     master_sio_c_session_t *sio_c_session;
     master_cow_c_session_t *cow_c_session;
-    //----------------------------------------------------------------------
-    ori_timer_wheels_t timer;
     //----------------------------------------------------------------------
     uint8_t *arena_buffer;
     oritlsf_pool_t oritlsf_pool;
@@ -146,7 +142,7 @@ status_t setup_master(const char *label, master_context_t *master_ctx);
 void cleanup_master(const char *label, master_context_t *master_ctx);
 void run_master(const char *label, master_context_t *master_ctx);
 //----------------------------------------------------------------------
-double initialize_metrics(const char *label, worker_metrics_t* metrics, worker_type_t wot, uint8_t index);
+void initialize_metrics(const char *label, worker_metrics_t *metrics, double initial_delay_ms);
 status_t new_task_metrics(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index);
 uint8_t select_best_worker(const char *label, master_context_t *master_ctx, worker_type_t wot);
 status_t close_worker(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index);

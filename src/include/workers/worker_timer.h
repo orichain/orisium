@@ -305,30 +305,10 @@ static inline status_t handle_worker_timer_event(worker_context_t *worker_ctx, v
                         break;
                     }
                     uint64_t expired_timer_id = current_event->timer_id;
-                    if (expired_timer_id == worker_ctx->heartbeat_timer_id.id) {
-                        oritw_free(&worker_ctx->oritlsf_pool, &worker_ctx->timer, &worker_ctx->heartbeat_timer_id.event);
-                        worker_ctx->heartbeat_timer_id.delay_us = worker_hb_interval_with_jitter_us();
-                        double new_heartbeat_interval_double_ms = worker_ctx->heartbeat_timer_id.delay_us / (double)1e3;
-                        status_t chst = oritw_add_event(worker_ctx->label, &worker_ctx->oritlsf_pool, &worker_ctx->async, &worker_ctx->timer, &worker_ctx->heartbeat_timer_id);
-                        if (chst != SUCCESS) {
-                            LOG_ERROR("%sWorker error oritw_add_event for heartbeat.", worker_ctx->label);
-                            handler_result = FAILURE;
-                            break;
-                        }
-                        if (worker_master_heartbeat(worker_ctx, new_heartbeat_interval_double_ms) != SUCCESS) {
-                            handler_result = FAILURE;
-                            break;
-                        }
-                    } else if (worker_sessions != NULL) {
-                        uint8_t id_session_index;
-                        handler_result = read_id_si(worker_ctx->label, expired_timer_id, &id_session_index);
-                        handler_result = handle_worker_session_timer_event(worker_ctx, worker_sessions, &id_session_index, current_event);
-                        if (handler_result != SUCCESS) {
-                            break;
-                        }
-                    } else {
-                        handler_result = FAILURE;
-                        oritw_free(&worker_ctx->oritlsf_pool, &worker_ctx->timer, &current_event);
+                    uint8_t id_session_index;
+                    handler_result = read_id_si(worker_ctx->label, expired_timer_id, &id_session_index);
+                    handler_result = handle_worker_session_timer_event(worker_ctx, worker_sessions, &id_session_index, current_event);
+                    if (handler_result != SUCCESS) {
                         break;
                     }
                 } while (current_event != NULL);

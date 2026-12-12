@@ -1,7 +1,12 @@
+#include "ipc/queue.h"
 #include "workers/workers.h"
 #include "types.h"
 
 status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *wot, uint8_t *index, int *master_uds_fd) {
+    async_timer_init(&ctx->heartbeat_timer);
+    ctx->timer = (ori_timer_wheels_t){0};
+    ctx->rekeying_queue_head = NULL;
+    ctx->rekeying_queue_tail = NULL;
     ctx->arena_buffer = (uint8_t *)calloc(1, WORKER_ARENA_SIZE);
     int result = oritlsf_setup_pool(&ctx->oritlsf_pool, ctx->arena_buffer, WORKER_ARENA_SIZE);
     if (result != 0) {
@@ -29,11 +34,6 @@ status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *
                                         sizeof(char)
                                         );
 	snprintf(ctx->label, needed + 1, "[%s %d]: ", woname, *ctx->index);
-    //----------------------------------------------------------------------
-    generate_uint64_t_id(ctx->label, &ctx->heartbeat_timer_id.id);
-    ctx->heartbeat_timer_id.event = NULL;
-    ctx->heartbeat_timer_id.delay_us = 0.0;
-    ctx->heartbeat_timer_id.event_type = TE_HEARTBEAT;
     //----------------------------------------------------------------------
     ctx->buffer = (et_buffer_t *)oritlsf_calloc(__FILE__, __LINE__,
                                                 &ctx->oritlsf_pool,
@@ -101,13 +101,14 @@ status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *
     // Setup IPC rekeying
     //----------------------------------------------------------------------
     ctx->is_rekeying = false;
-    ctx->rekeying_queue_head = NULL;
-    ctx->rekeying_queue_tail = NULL;
     //----------------------------------------------------------------------
 	if (async_create(ctx->label, &ctx->async) != SUCCESS) return FAILURE;
 	if (async_create_inout_event(ctx->label, &ctx->async, ctx->master_uds_fd, EIT_FD) != SUCCESS) return FAILURE;
     //----------------------------------------------------------------------
-    if (oritw_setup(ctx->label, &ctx->oritlsf_pool, &ctx->async, &ctx->timer) != SUCCESS) return FAILURE;
+    if ((*wot == SIO || *wot == COW) &&
+            oritw_setup(ctx->label, &ctx->oritlsf_pool, &ctx->async, &ctx->timer) != SUCCESS) {
+        return FAILURE;
+    }
     //----------------------------------------------------------------------
     return SUCCESS;
 }
@@ -136,14 +137,10 @@ void cleanup_worker(worker_context_t *ctx) {
     ctx->hello2_sent = false;
     ctx->hello2_ack_rcvd = false;
     ctx->is_rekeying = false;
+    ipc_cleanup_protocol_queue(&ctx->oritlsf_pool, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
     CLOSE_UDS(ctx->master_uds_fd);
     //----------------------------------------------------------------------
-    if (ctx->heartbeat_timer_id.event) {
-        oritw_remove_event(ctx->label, &ctx->oritlsf_pool, &ctx->async, &ctx->timer, &ctx->heartbeat_timer_id.event);
-        ctx->heartbeat_timer_id.id = 0ULL;
-        ctx->heartbeat_timer_id.delay_us = 0.0;
-        ctx->heartbeat_timer_id.event_type = TE_UNKNOWN;
-    }
+    async_timer_close(ctx->label, &ctx->async, &ctx->heartbeat_timer);
     //----------------------------------------------------------------------
 	int needed = strlen(ctx->label);
     char llabel[needed + 1];
@@ -152,7 +149,9 @@ void cleanup_worker(worker_context_t *ctx) {
 #else
     strlcpy(llabel, ctx->label, needed + 1);
 #endif
-    oritw_cleanup(ctx->label, &ctx->oritlsf_pool, &ctx->async, &ctx->timer);
+    if (ctx->timer.add_event_fd) {
+        oritw_cleanup(ctx->label, &ctx->oritlsf_pool, &ctx->async, &ctx->timer);
+    }
     //----------------------------------------------------------------------
     CLOSE_FD(&ctx->async.async_fd);
     oritlsf_free(&ctx->oritlsf_pool, (void **)&ctx->label);
