@@ -90,18 +90,22 @@ status_t handle_master_ipc_info_jabatan(const char *label, master_context_t *mas
     ipc_worker_master_info_jabatan_t *iinfoij = received_protocol->payload.ipc_worker_master_info_jabatan;
     switch (iinfoij->jabatan) {
         case NOBODY: {
+                         master_ctx->jabatan = NOBODY;
                          LOG_INFO("%sJabatan NOBODY received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
                          break;
                      }
         case IRJEN: {
+                        master_ctx->jabatan = IRJEN;
                         LOG_INFO("%sJabatan IRJEN received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
                         break;
                     }
         case PRESIDEN: {
+                           master_ctx->jabatan = PRESIDEN;
                            LOG_INFO("%sJabatan PRESIDEN received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
                            break;
                        }
         case AB: {
+                     master_ctx->jabatan = AB;
                      LOG_INFO("%sJabatan AB received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
                      break;
                  }

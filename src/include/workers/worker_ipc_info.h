@@ -262,18 +262,22 @@ static inline status_t handle_worker_workers_ipc_info_jabatan(worker_context_t *
     ipc_worker_worker_info_jabatan_t *idatai = received_protocol->payload.ipc_worker_worker_info_jabatan;
     switch (idatai->jabatan) {
         case NOBODY: {
+                         worker_ctx->jabatan = NOBODY;
                          LOG_INFO("%sJabatan NOBODY received from %s %d.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index);
                          break;
                      }
         case IRJEN: {
+                        worker_ctx->jabatan = IRJEN;
                         LOG_INFO("%sJabatan IRJEN received from %s %d.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index);
                         break;
                     }
         case PRESIDEN: {
+                           worker_ctx->jabatan = PRESIDEN;
                            LOG_INFO("%sJabatan PRESIDEN received from %s %d.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index);
                            break;
                        }
         case AB: {
+                     worker_ctx->jabatan = AB;
                      LOG_INFO("%sJabatan AB received from %s %d.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index);
                      break;
                  }
