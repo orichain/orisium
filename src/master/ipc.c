@@ -129,8 +129,8 @@ status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx
                             }
                             break;
                         }
-                        case IPC_LOGIC_TASK: {
-                            if (handle_worker_ipc_logic_task(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
+                        case IPC_JABATAN_JOBDESK: {
+                            if (handle_worker_ipc_jabatan_jobdesk(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
                                 return FAILURE;
                             }
                             break;

@@ -412,8 +412,8 @@ static inline status_t worker_master_worker_info_jabatan(worker_context_t *ctx, 
     return SUCCESS;
 }
 
-static inline status_t worker_master_logic_task(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t last_task_finished) {
-    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_task(
+static inline status_t worker_master_jabatan_jobdesk(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t last_task_finished) {
+    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_jabatan_jobdesk(
             ctx->label,
             &ctx->oritlsf_pool,
             *ctx->wot,
@@ -447,11 +447,11 @@ static inline status_t worker_master_logic_task(worker_context_t *ctx, worker_ty
                 cmd_result.r_ipc_protocol_t
                 );
         if (send_result.status != SUCCESS) {
-            LOG_ERROR("%sFailed to sent worker_master_logic_task to Master.", ctx->label);
+            LOG_ERROR("%sFailed to sent worker_master_jabatan_jobdesk to Master.", ctx->label);
             CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return send_result.status;
         } else {
-            LOG_DEBUG("%sSent worker_master_logic_task to Master.", ctx->label);
+            LOG_DEBUG("%sSent worker_master_jabatan_jobdesk to Master.", ctx->label);
         }
         CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }

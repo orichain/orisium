@@ -16,7 +16,7 @@ typedef enum {
 
     IPC_MASTER_COW_CONNECT = (uint8_t)0x10,
 
-	IPC_LOGIC_TASK = (uint8_t)0xf6,
+	IPC_JABATAN_JOBDESK = (uint8_t)0xf6,
 	IPC_WORKER_WORKER_INFO_JABATAN = (uint8_t)0xf7,
     IPC_WORKER_MASTER_INFO_JABATAN = (uint8_t)0xf8,
 	IPC_WORKER_WORKER_DATA = (uint8_t)0xf9,
@@ -56,7 +56,7 @@ typedef struct {
 	uint8_t dst_index;
     uint8_t dst_session_index;
     uint8_t last_task_finished;
-} ipc_logic_task_t;
+} ipc_jabatan_jobdesk_t;
 
 typedef struct {
 	worker_type_t src_wot;
@@ -146,7 +146,7 @@ typedef struct {
 	union {
 		ipc_worker_worker_info_t *ipc_worker_worker_info;
 		ipc_worker_worker_info_jabatan_t *ipc_worker_worker_info_jabatan;
-		ipc_logic_task_t *ipc_logic_task;
+		ipc_jabatan_jobdesk_t *ipc_jabatan_jobdesk;
         ipc_worker_worker_data_t *ipc_worker_worker_data;
         ipc_worker_master_info_t *ipc_worker_master_info;
         ipc_worker_master_info_jabatan_t *ipc_worker_master_info_jabatan;
@@ -188,8 +188,8 @@ static inline void CLOSE_IPC_PROTOCOL(oritlsf_pool_t *pool, ipc_protocol_t **pro
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_worker_info);
 			} else if (x->type == IPC_WORKER_WORKER_INFO_JABATAN) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_worker_info_jabatan);
-			} else if (x->type == IPC_LOGIC_TASK) {
-				oritlsf_free(pool, (void **)&x->payload.ipc_logic_task);
+			} else if (x->type == IPC_JABATAN_JOBDESK) {
+				oritlsf_free(pool, (void **)&x->payload.ipc_jabatan_jobdesk);
 			} else if (x->type == IPC_WORKER_WORKER_DATA) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_worker_data);
 			} else if (x->type == IPC_MASTER_COW_CONNECT) {

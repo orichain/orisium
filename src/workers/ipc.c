@@ -4,7 +4,7 @@
 #include "types.h"
 #include "workers/master_ipc_cmds.h"
 #include "workers/worker_ipc_data.h"
-#include "workers/worker_ipc_logic_task.h"
+#include "workers/worker_ipc_jabatan_jobdesk.h"
 #include "workers/worker_ipc_heartbeat.h"
 #include "workers/worker_ipc_info.h"
 #include "workers/workers.h"
@@ -111,8 +111,8 @@ status_t handle_workers_ipc_event(worker_context_t *worker_ctx, void **worker_se
                             }
                             break;
                         }
-                        case IPC_LOGIC_TASK: {
-                            if (handle_worker_workers_ipc_logic_task(worker_ctx, &ircvdi) != SUCCESS) {
+                        case IPC_JABATAN_JOBDESK: {
+                            if (handle_worker_workers_ipc_jabatan_jobdesk(worker_ctx, &ircvdi) != SUCCESS) {
                                 return FAILURE;
                             }
                             break;

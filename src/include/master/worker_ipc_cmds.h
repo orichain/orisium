@@ -505,7 +505,7 @@ static inline status_t relay_worker_master_worker_info_jabatan(
     return SUCCESS;
 }
 
-static inline status_t relay_worker_master_logic_task(
+static inline status_t relay_worker_master_jabatan_jobdesk(
 	    const char *label,
         master_context_t *master_ctx,
         worker_type_t wot,
@@ -524,7 +524,7 @@ static inline status_t relay_worker_master_logic_task(
     et_buffer_t *buffer = session->buffer;
     worker_security_t *security = session->security;
     const char *worker_name = get_worker_name(wot);
-    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_task(
+    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_jabatan_jobdesk(
             label,
             &master_ctx->oritlsf_pool,
             wot,
@@ -558,11 +558,11 @@ static inline status_t relay_worker_master_logic_task(
                 cmd_result.r_ipc_protocol_t
                 );
         if (send_result.status != SUCCESS) {
-            LOG_ERROR("%sFailed to sent relay_worker_master_logic_task to %s.", label, worker_name);
+            LOG_ERROR("%sFailed to sent relay_worker_master_jabatan_jobdesk to %s.", label, worker_name);
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
         } else {
-            LOG_DEBUG("%sSent relay_worker_master_logic_task to %s.", label, worker_name);
+            LOG_DEBUG("%sSent relay_worker_master_jabatan_jobdesk to %s.", label, worker_name);
         }
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }

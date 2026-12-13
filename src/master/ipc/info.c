@@ -213,7 +213,7 @@ status_t handle_worker_ipc_info_jabatan(const char *label, master_context_t *mas
     ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
     ipc_worker_worker_info_jabatan_t *iinfoij = received_protocol->payload.ipc_worker_worker_info_jabatan;
     // Tugas logic pengirim belum selesai pada info jabatan ini dan pengirim harus menjadi inisiator task pertama,
-    // jadi calculate_avgtt pengirim baru dihitung setelah protocol LOGIC_TASK
+    // jadi calculate_avgtt pengirim baru dihitung setelah protocol JABATAN_JOBDESK
     // saat task berikutnya diserahkan ke logic lain.
     //if (calculate_avgtt(label, master_ctx, rcvd_wot, rcvd_index) != SUCCESS) {
     //    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
@@ -261,7 +261,7 @@ status_t handle_worker_ipc_info_jabatan(const char *label, master_context_t *mas
     return SUCCESS;
 }
 
-status_t handle_worker_ipc_logic_task(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
+status_t handle_worker_ipc_jabatan_jobdesk(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(label, &master_ctx->oritlsf_pool,
                                                                   security->aes_key, security->remote_nonce, &security->remote_ctr,
                                                                   (uint8_t*)ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n
@@ -275,7 +275,7 @@ status_t handle_worker_ipc_logic_task(const char *label, master_context_t *maste
         CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
     }
     ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
-    ipc_logic_task_t *idatai = received_protocol->payload.ipc_logic_task;
+    ipc_jabatan_jobdesk_t *idatai = received_protocol->payload.ipc_jabatan_jobdesk;
     if (calculate_avgtt(label, master_ctx, rcvd_wot, rcvd_index) != SUCCESS) {
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
         return FAILURE;
@@ -301,7 +301,7 @@ status_t handle_worker_ipc_logic_task(const char *label, master_context_t *maste
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
         return FAILURE;
     }
-    if (relay_worker_master_logic_task(
+    if (relay_worker_master_jabatan_jobdesk(
         label,
         master_ctx,
         idatai->dst_wot,

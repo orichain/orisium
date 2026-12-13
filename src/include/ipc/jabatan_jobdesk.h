@@ -1,12 +1,12 @@
-#ifndef IPC_LOGIC_TASK_H
-#define IPC_LOGIC_TASK_H
+#ifndef IPC_JABATAN_JOBDESK_H
+#define IPC_JABATAN_JOBDESK_H
 
 #include "ipc/protocol.h"
 #include "log.h"
 #include "types.h"
 #include "utilities.h"
 
-static inline status_t ipc_serialize_logic_task(const char *label, const ipc_logic_task_t* payload, uint8_t* current_buffer, size_t buffer_size, size_t* offset) {
+static inline status_t ipc_serialize_jabatan_jobdesk(const char *label, const ipc_jabatan_jobdesk_t* payload, uint8_t* current_buffer, size_t buffer_size, size_t* offset) {
     if (!payload || !current_buffer || !offset) {
         LOG_ERROR("%sInvalid input pointers.", label);
         return FAILURE;
@@ -37,14 +37,14 @@ static inline status_t ipc_serialize_logic_task(const char *label, const ipc_log
     return SUCCESS;
 }
 
-static inline status_t ipc_deserialize_logic_task(const char *label, ipc_protocol_t *p, const uint8_t *buffer, size_t total_buffer_len, size_t *offset_ptr) {
-    if (!p || !buffer || !offset_ptr || !p->payload.ipc_logic_task) {
+static inline status_t ipc_deserialize_jabatan_jobdesk(const char *label, ipc_protocol_t *p, const uint8_t *buffer, size_t total_buffer_len, size_t *offset_ptr) {
+    if (!p || !buffer || !offset_ptr || !p->payload.ipc_jabatan_jobdesk) {
         LOG_ERROR("%sInvalid input pointers.", label);
         return FAILURE;
     }
     size_t current_offset = *offset_ptr;
     const uint8_t *cursor = buffer + current_offset;
-    ipc_logic_task_t *payload = p->payload.ipc_logic_task;
+    ipc_jabatan_jobdesk_t *payload = p->payload.ipc_jabatan_jobdesk;
     if (current_offset + sizeof(uint8_t) > total_buffer_len) {
         LOG_ERROR("%sOut of bounds reading src_wot.", label);
         return FAILURE_OOBUF;
@@ -98,7 +98,7 @@ static inline status_t ipc_deserialize_logic_task(const char *label, ipc_protoco
     return SUCCESS;
 }
 
-static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_task(
+static inline ipc_protocol_t_status_t ipc_prepare_cmd_jabatan_jobdesk(
 	    const char *label,
 	    oritlsf_pool_t *pool,
 	    worker_type_t wot,
@@ -123,10 +123,10 @@ static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_task(
 	result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
     result.r_ipc_protocol_t->wot = wot;
     result.r_ipc_protocol_t->index = index;
-	result.r_ipc_protocol_t->type = IPC_LOGIC_TASK;
-	ipc_logic_task_t *payload = (ipc_logic_task_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_logic_task_t));
+	result.r_ipc_protocol_t->type = IPC_JABATAN_JOBDESK;
+	ipc_jabatan_jobdesk_t *payload = (ipc_jabatan_jobdesk_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_jabatan_jobdesk_t));
 	if (!payload) {
-		LOG_ERROR("%sFailed to allocate ipc_logic_task_t payload. %s", label, strerror(errno));
+		LOG_ERROR("%sFailed to allocate ipc_jabatan_jobdesk_t payload. %s", label, strerror(errno));
 		CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
 		return result;
 	}
@@ -137,7 +137,7 @@ static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_task(
 	payload->dst_index = dst_index;
     payload->dst_session_index = dst_session_index;
 	payload->last_task_finished = last_task_finished;
-	result.r_ipc_protocol_t->payload.ipc_logic_task = payload;
+	result.r_ipc_protocol_t->payload.ipc_jabatan_jobdesk = payload;
 	result.status = SUCCESS;
 	return result;
 }
