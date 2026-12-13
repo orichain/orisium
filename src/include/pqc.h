@@ -16,7 +16,7 @@
 /* SQIsign level 1. These sizes are checked against the orisign API in pqc.c. */
 #define SIGN_PUBLICKEY_BYTES 65
 #define SIGN_PRIVATEKEY_BYTES 353
-#define SIGN_GENERATE_SIGNATURE_BBYTES 180
+#define SIGN_GENERATE_SIGNATURE_BBYTES 148
 
 int SIGN_GENERATE_KEYPAIR(uint8_t *pk, uint8_t *sk);
 int SIGN_GENERATE_SIGNATURE(uint8_t *sig, size_t *siglen,
