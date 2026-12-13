@@ -128,6 +128,28 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                          result_pyld = ipc_deserialize_worker_worker_info(label, p, buffer, len, &current_buffer_offset);
                                          break;
 		                             }
+        case IPC_WORKER_WORKER_DATA: {
+                                       if (current_buffer_offset + fixed_payload_size > len) {
+                                           LOG_ERROR("%sBuffer terlalu kecil untuk IPC_WORKER_WORKER_DATA fixed header.", label);
+                                           CLOSE_IPC_PROTOCOL(pool, &p);
+                                           result.status = FAILURE_OOBUF;
+                                           return result;
+                                       }
+                                       size_t fixed_header_blen_size = fixed_payload_size - sizeof(uint16_t);
+                                       uint16_t actual_data_len_be;
+                                       memcpy(&actual_data_len_be, buffer + current_buffer_offset + fixed_header_blen_size, sizeof(uint16_t));
+                                       uint16_t actual_data_len = be16toh(actual_data_len_be);
+                                       ipc_worker_worker_data_t *payload = (ipc_worker_worker_data_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_worker_worker_data_t) + actual_data_len);
+                                       if (!payload) {
+                                           LOG_ERROR("%sFailed to allocate ipc_worker_worker_data_t with FAM. %s", label, strerror(errno));
+                                           CLOSE_IPC_PROTOCOL(pool, &p);
+                                           result.status = FAILURE_NOMEM;
+                                           return result;
+                                       }
+                                       p->payload.ipc_worker_worker_data = payload;
+                                       result_pyld = ipc_deserialize_worker_worker_data(label, p, buffer, len, &current_buffer_offset);
+                                       break;
+                                  }
         case IPC_WORKER_MASTER_HEARTBEAT: {
                                               if (current_buffer_offset + fixed_payload_size > len) {
                                                   LOG_ERROR("%sBuffer terlalu kecil untuk IPC_WORKER_MASTER_HEARTBEAT fixed header.", label);

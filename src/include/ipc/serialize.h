@@ -12,6 +12,7 @@
 #include "ipc/worker_master_hello1.h"
 #include "ipc/worker_master_hello2.h"
 #include "ipc/worker_master_info.h"
+#include "ipc/worker_worker_data.h"
 #include "ipc/worker_worker_info.h"
 #include "log.h"
 #include "utilities.h"
@@ -31,6 +32,10 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                      }
         case IPC_WORKER_WORKER_INFO: {
                                          payload_fixed_size = sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t);
+                                         break;
+                                     }
+        case IPC_WORKER_WORKER_DATA: {
+                                         payload_fixed_size = sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint16_t);
                                          break;
                                      }
         case IPC_WORKER_MASTER_HEARTBEAT: {
@@ -100,6 +105,15 @@ static inline size_t_status_t calculate_ipc_payload_size(const char *label, cons
                                    return result;
                                }
                                payload_dynamic_size = p->payload.ipc_udp_data->len;
+                               break;
+                           }
+        case IPC_WORKER_WORKER_DATA: {
+                               if (!p->payload.ipc_worker_worker_data) {
+                                   LOG_ERROR("%sIPC_WORKER_WORKER_DATA payload is NULL.", label);
+                                   result.status = FAILURE;
+                                   return result;
+                               }
+                               payload_dynamic_size = p->payload.ipc_worker_worker_data->len;
                                break;
                            }
         default:
@@ -174,6 +188,9 @@ static inline ssize_t_status_t ipc_serialize(const char *label, oritlsf_pool_t *
             break;
         case IPC_WORKER_WORKER_INFO:
             result_pyld = ipc_serialize_worker_worker_info(label, p->payload.ipc_worker_worker_info, current_buffer, buffer_size, &offset);
+            break;
+        case IPC_WORKER_WORKER_DATA:
+            result_pyld = ipc_serialize_worker_worker_data(label, p->payload.ipc_worker_worker_data, current_buffer, buffer_size, &offset);
             break;
         case IPC_WORKER_MASTER_HEARTBEAT:
             result_pyld = ipc_serialize_worker_master_heartbeat(label, p->payload.ipc_worker_master_heartbeat, current_buffer, buffer_size, &offset);
