@@ -3,6 +3,7 @@
 #include "orilink/hello1.h"
 #include "types.h"
 #include "workers/master_ipc_cmds.h"
+#include "workers/worker_ipc_data.h"
 #include "workers/worker_ipc_heartbeat.h"
 #include "workers/worker_ipc_info.h"
 #include "workers/workers.h"
@@ -93,6 +94,12 @@ status_t handle_workers_ipc_event(worker_context_t *worker_ctx, void **worker_se
                         }
                         case IPC_WORKER_WORKER_INFO: {
                             if (handle_worker_workers_ipc_info(worker_ctx, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
+                        case IPC_WORKER_WORKER_DATA: {
+                            if (handle_worker_workers_ipc_data(worker_ctx, &ircvdi) != SUCCESS) {
                                 return FAILURE;
                             }
                             break;
