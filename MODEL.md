@@ -33,6 +33,9 @@ Gunakan root Orisium sebagai Location OpenCode.
    perintah cek, apply, commit, dan push yang siap disalin. Beri label
    `Pratinjau hasil patch` jika patch belum diterapkan. Jika pemilik sudah
    menerapkannya, baca ulang file tujuan dan tampilkan isi terkini.
+   Sebelum menampilkan blok perintah tersebut, jalankan uji kompilasi pada
+   salinan hasil patch di `integrationtest/`. Tampilkan perintah uji, status
+   keluar, dan log sesuai [AGENTS.md](AGENTS.md#pemeriksaan-dan-laporan).
    Sertakan `git apply --check -- <path-patch>`, `git apply -- <path-patch>`,
    `git add <file-terkait>`, `git commit -m "<pesan>"`, dan
    `git push origin <branch>`. Kelompokkan commit per tugas dan jangan

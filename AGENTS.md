@@ -154,6 +154,13 @@ memuat aturan ini dan memakai pembatasan tulis yang setara.
   apply, commit, dan push. Beri label `Pratinjau hasil patch` jika patch belum
   diterapkan. Jika pemilik sudah menerapkannya, baca ulang file tujuan dan
   tampilkan isi terkini.
+- Sebelum menampilkan blok perintah cek, apply, commit, dan push, jalankan uji
+  kompilasi pada salinan yang memuat hasil patch di `integrationtest/` dengan
+  harness build yang berlaku. Tampilkan perintah uji, status keluar, dan log
+  kompilasi (stdout dan stderr) sebelum blok perintah tersebut. Jika log panjang,
+  tampilkan cuplikan yang relevan dan cantumkan path log lengkap di
+  `integrationtest/`. Jika uji gagal atau tidak dapat dijalankan, laporkan
+  penyebab yang teramati.
 - Setiap penyerahan patch wajib menyertakan perintah cek, apply, commit, dan
   push yang siap disalin dari root repo. Untuk patch: `git apply --check --
   <path-patch>` lalu `git apply -- <path-patch>`. Untuk commit: `git add
