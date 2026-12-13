@@ -78,6 +78,13 @@ static inline const char *get_worker_name(worker_type_t wot) {
 }
 
 typedef enum {
+    NOBODY = (uint8_t)0x00,
+    IRJEN = (uint8_t)0x01,
+    PRESIDEN = (uint8_t)0x02,
+    AB = (uint8_t)0x03
+} jabatan_t;
+
+typedef enum {
 	IT_READY = (uint8_t)0x00,
     IT_SHUTDOWN = (uint8_t)0x01,
     IT_REKEYING = (uint8_t)0x02,
