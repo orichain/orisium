@@ -233,13 +233,15 @@ status_t handle_worker_ipc_info_jabatan(const char *label, master_context_t *mas
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
         return FAILURE;
     }
-    if (new_task_metrics(label, master_ctx, iinfoij->dst_wot, worker_index) != SUCCESS) {
-        LOG_ERROR("%sFailed to input new task in %s %d metrics. Initiating graceful shutdown...", label, worker_name, worker_index);
-        master_ctx->shutdown_requested = 1;
-        master_workers_info(label, master_ctx, IT_SHUTDOWN);
-        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
-        return FAILURE;
-    }
+    // Info jabatan ini hanya info dan tidak ada laporan balik dari worker penerimanya,
+    // jadi new_task_metrics untuk worker tujuan tidak diperlukan di sini.
+    //if (new_task_metrics(label, master_ctx, iinfoij->dst_wot, worker_index) != SUCCESS) {
+    //    LOG_ERROR("%sFailed to input new task in %s %d metrics. Initiating graceful shutdown...", label, worker_name, worker_index);
+    //    master_ctx->shutdown_requested = 1;
+    //    master_workers_info(label, master_ctx, IT_SHUTDOWN);
+    //    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+    //    return FAILURE;
+    //}
     if (relay_worker_master_worker_info_jabatan(
         label,
         master_ctx,
