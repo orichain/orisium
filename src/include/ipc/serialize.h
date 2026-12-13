@@ -16,6 +16,7 @@
 #include "ipc/worker_worker_data.h"
 #include "ipc/worker_worker_info.h"
 #include "ipc/worker_worker_info_jabatan.h"
+#include "ipc/logic_task.h"
 #include "log.h"
 #include "utilities.h"
 #include <stdbool.h>
@@ -45,6 +46,10 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                          break;
                                      }
         case IPC_WORKER_WORKER_INFO_JABATAN: {
+                                         payload_fixed_size = sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t);
+                                         break;
+                                     }
+        case IPC_LOGIC_TASK: {
                                          payload_fixed_size = sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t);
                                          break;
                                      }
@@ -204,6 +209,9 @@ static inline ssize_t_status_t ipc_serialize(const char *label, oritlsf_pool_t *
             break;
         case IPC_WORKER_WORKER_INFO_JABATAN:
             result_pyld = ipc_serialize_worker_worker_info_jabatan(label, p->payload.ipc_worker_worker_info_jabatan, current_buffer, buffer_size, &offset);
+            break;
+        case IPC_LOGIC_TASK:
+            result_pyld = ipc_serialize_logic_task(label, p->payload.ipc_logic_task, current_buffer, buffer_size, &offset);
             break;
         case IPC_WORKER_WORKER_DATA:
             result_pyld = ipc_serialize_worker_worker_data(label, p->payload.ipc_worker_worker_data, current_buffer, buffer_size, &offset);

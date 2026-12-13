@@ -412,6 +412,52 @@ static inline status_t worker_master_worker_info_jabatan(worker_context_t *ctx, 
     return SUCCESS;
 }
 
+static inline status_t worker_master_logic_task(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t last_task_finished) {
+    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_task(
+            ctx->label,
+            &ctx->oritlsf_pool,
+            *ctx->wot,
+            *ctx->index,
+            *ctx->wot,
+            *ctx->index,
+            0xff,
+            dst_wot,
+            dst_index,
+            0xff,
+            last_task_finished
+            );
+    if (cmd_result.status != SUCCESS) {
+        return FAILURE;
+    }
+    if (ctx->is_rekeying) {
+        if (ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index, ctx->master_uds_fd, ctx->buffer, cmd_result.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail) != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return FAILURE;
+        }
+    } else {
+        ssize_t_status_t send_result = send_ipc_protocol_message(
+                ctx->label,
+                &ctx->oritlsf_pool,
+                ctx->aes_key,
+                ctx->mac_key,
+                ctx->local_nonce,
+                &ctx->local_ctr,
+                ctx->master_uds_fd,
+                ctx->buffer,
+                cmd_result.r_ipc_protocol_t
+                );
+        if (send_result.status != SUCCESS) {
+            LOG_ERROR("%sFailed to sent worker_master_logic_task to Master.", ctx->label);
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return send_result.status;
+        } else {
+            LOG_DEBUG("%sSent worker_master_logic_task to Master.", ctx->label);
+        }
+        CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+    }
+    return SUCCESS;
+}
+
 static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint16_t len, uint8_t *data) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_data(
             ctx->label,
