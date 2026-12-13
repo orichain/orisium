@@ -104,6 +104,12 @@ status_t handle_workers_ipc_event(worker_context_t *worker_ctx, void **worker_se
                             }
                             break;
                         }
+                        case IPC_WORKER_WORKER_INFO_JABATAN: {
+                            if (handle_worker_workers_ipc_info_jabatan(worker_ctx, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
                         case IPC_MASTER_WORKER_HELLO1_ACK: {
                             if (handle_workers_ipc_hello1_ack(worker_ctx, &ircvdi) != SUCCESS) {
                                 return FAILURE;

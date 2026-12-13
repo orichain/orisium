@@ -16,6 +16,8 @@ typedef enum {
 
     IPC_MASTER_COW_CONNECT = (uint8_t)0x10,
 
+	IPC_WORKER_WORKER_INFO_JABATAN = (uint8_t)0xf7,
+    IPC_WORKER_MASTER_INFO_JABATAN = (uint8_t)0xf8,
 	IPC_WORKER_WORKER_DATA = (uint8_t)0xf9,
     IPC_WORKER_WORKER_INFO = (uint8_t)0xfa,
     IPC_WORKER_MASTER_INFO = (uint8_t)0xfb,
@@ -31,6 +33,11 @@ typedef struct {
 } ipc_worker_master_info_t;
 
 typedef struct {
+    uint8_t session_index;
+    jabatan_t jabatan;
+} ipc_worker_master_info_jabatan_t;
+
+typedef struct {
 	worker_type_t src_wot;
 	uint8_t src_index;
 	uint8_t src_session_index;
@@ -39,6 +46,16 @@ typedef struct {
     uint8_t dst_session_index;
     info_type_t flag;
 } ipc_worker_worker_info_t;
+
+typedef struct {
+	worker_type_t src_wot;
+	uint8_t src_index;
+	uint8_t src_session_index;
+    worker_type_t dst_wot;
+	uint8_t dst_index;
+    uint8_t dst_session_index;
+    jabatan_t jabatan;
+} ipc_worker_worker_info_jabatan_t;
 
 typedef struct {
 	worker_type_t src_wot;
@@ -117,8 +134,10 @@ typedef struct {
     uint8_t index;
 	union {
 		ipc_worker_worker_info_t *ipc_worker_worker_info;
+		ipc_worker_worker_info_jabatan_t *ipc_worker_worker_info_jabatan;
         ipc_worker_worker_data_t *ipc_worker_worker_data;
         ipc_worker_master_info_t *ipc_worker_master_info;
+        ipc_worker_master_info_jabatan_t *ipc_worker_master_info_jabatan;
 		ipc_master_worker_info_t *ipc_master_worker_info;
 		ipc_worker_master_heartbeat_t *ipc_worker_master_heartbeat;
         ipc_master_cow_connect_t *ipc_master_cow_connect;
@@ -151,8 +170,12 @@ static inline void CLOSE_IPC_PROTOCOL(oritlsf_pool_t *pool, ipc_protocol_t **pro
 				oritlsf_free(pool, (void **)&x->payload.ipc_master_worker_info);
 			} else if (x->type == IPC_WORKER_MASTER_INFO) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_master_info);
+			} else if (x->type == IPC_WORKER_MASTER_INFO_JABATAN) {
+				oritlsf_free(pool, (void **)&x->payload.ipc_worker_master_info_jabatan);
 			} else if (x->type == IPC_WORKER_WORKER_INFO) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_worker_info);
+			} else if (x->type == IPC_WORKER_WORKER_INFO_JABATAN) {
+				oritlsf_free(pool, (void **)&x->payload.ipc_worker_worker_info_jabatan);
 			} else if (x->type == IPC_WORKER_WORKER_DATA) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_worker_data);
 			} else if (x->type == IPC_MASTER_COW_CONNECT) {

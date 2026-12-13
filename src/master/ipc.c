@@ -117,6 +117,12 @@ status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx
                             }
                             break;
                         }
+                        case IPC_WORKER_MASTER_INFO_JABATAN: {
+                            if (handle_master_ipc_info_jabatan(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
                         case IPC_WORKER_WORKER_INFO: {
                             if (handle_worker_ipc_info(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
                                 return FAILURE;
@@ -125,6 +131,12 @@ status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx
                         }
                         case IPC_WORKER_WORKER_DATA: {
                             if (handle_worker_ipc_data(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
+                            case IPC_WORKER_WORKER_INFO_JABATAN: {
+                            if (handle_worker_ipc_info_jabatan(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
                                 return FAILURE;
                             }
                             break;

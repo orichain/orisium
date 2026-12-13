@@ -245,4 +245,45 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
     return SUCCESS;
 }
 
+static inline status_t handle_worker_workers_ipc_info_jabatan(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
+    ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
+            worker_ctx->aes_key, worker_ctx->remote_nonce, &worker_ctx->remote_ctr,
+            (uint8_t*)ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n
+            );
+    if (deserialized_ircvdi.status != SUCCESS) {
+        LOG_ERROR("%sipc_deserialize gagal dengan status %d.", worker_ctx->label, deserialized_ircvdi.status);
+        CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+        return FAILURE;
+    } else {
+        LOG_DEBUG("%sipc_deserialize BERHASIL.", worker_ctx->label);
+        CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+    }
+    ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
+    ipc_worker_worker_info_jabatan_t *idatai = received_protocol->payload.ipc_worker_worker_info_jabatan;
+    switch (idatai->jabatan) {
+        case NOBODY: {
+                         LOG_INFO("%sJabatan NOBODY received from %s %d.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index);
+                         break;
+                     }
+        case IRJEN: {
+                        LOG_INFO("%sJabatan IRJEN received from %s %d.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index);
+                        break;
+                    }
+        case PRESIDEN: {
+                           LOG_INFO("%sJabatan PRESIDEN received from %s %d.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index);
+                           break;
+                       }
+        case AB: {
+                     LOG_INFO("%sJabatan AB received from %s %d.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index);
+                     break;
+                 }
+        default: {
+                     LOG_ERROR("%sUnknown Jabatan %d from Master. Ignoring.", worker_ctx->label, idatai->jabatan);
+                     break;
+                 }
+    }
+    CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+    return SUCCESS;
+}
+
 #endif

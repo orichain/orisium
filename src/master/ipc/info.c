@@ -73,6 +73,48 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
     return SUCCESS;
 }
 
+status_t handle_master_ipc_info_jabatan(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
+    ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(label, &master_ctx->oritlsf_pool,
+                                                                  security->aes_key, security->remote_nonce, &security->remote_ctr,
+                                                                  (uint8_t*)ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n
+                                                                  );
+    if (deserialized_ircvdi.status != SUCCESS) {
+        LOG_ERROR("%sipc_deserialize gagal dengan status %d.", label, deserialized_ircvdi.status);
+        CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+        return deserialized_ircvdi.status;
+    } else {
+        LOG_DEBUG("%sipc_deserialize BERHASIL.", label);
+        CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+    }
+    ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
+    ipc_worker_master_info_jabatan_t *iinfoij = received_protocol->payload.ipc_worker_master_info_jabatan;
+    switch (iinfoij->jabatan) {
+        case NOBODY: {
+                         LOG_INFO("%sJabatan NOBODY received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
+                         break;
+                     }
+        case IRJEN: {
+                        LOG_INFO("%sJabatan IRJEN received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
+                        break;
+                    }
+        case PRESIDEN: {
+                           LOG_INFO("%sJabatan PRESIDEN received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
+                           break;
+                       }
+        case AB: {
+                     LOG_INFO("%sJabatan AB received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
+                     break;
+                 }
+        default: {
+                     LOG_ERROR("%sUnknown Jabatan %d. Ignoring.", label, iinfoij->jabatan);
+                     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+                     return FAILURE;
+                 }
+    }
+    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+    return SUCCESS;
+}
+
 status_t handle_worker_ipc_info(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(label, &master_ctx->oritlsf_pool,
                                                                   security->aes_key, security->remote_nonce, &security->remote_ctr,
@@ -146,6 +188,67 @@ status_t handle_worker_ipc_info(const char *label, master_context_t *master_ctx,
 			LOG_ERROR("%sUnknown info flag %d. Ignoring.", label, iinfoi->flag);
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
             return FAILURE;
+    }
+    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+    return SUCCESS;
+}
+
+status_t handle_worker_ipc_info_jabatan(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
+    ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(label, &master_ctx->oritlsf_pool,
+                                                                  security->aes_key, security->remote_nonce, &security->remote_ctr,
+                                                                  (uint8_t*)ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n
+                                                                  );
+    if (deserialized_ircvdi.status != SUCCESS) {
+        LOG_ERROR("%sipc_deserialize gagal dengan status %d.", label, deserialized_ircvdi.status);
+        CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+        return deserialized_ircvdi.status;
+    } else {
+        LOG_DEBUG("%sipc_deserialize BERHASIL.", label);
+        CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+    }
+    ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
+    ipc_worker_worker_info_jabatan_t *iinfoij = received_protocol->payload.ipc_worker_worker_info_jabatan;
+    if (calculate_avgtt(label, master_ctx, rcvd_wot, rcvd_index) != SUCCESS) {
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE;
+    }
+    uint8_t worker_index = 0xff;
+    if (iinfoij->dst_index == 0xff) {
+        worker_index = select_best_worker(label, master_ctx, iinfoij->dst_wot);
+    } else {
+        worker_index = iinfoij->dst_index;
+    }
+    const char *worker_name = get_worker_name(iinfoij->dst_wot);
+    if (worker_index == 0xff) {
+        LOG_ERROR("%sFailed to select an %s worker for new task. Initiating graceful shutdown...", label, worker_name);
+        master_ctx->shutdown_requested = 1;
+        master_workers_info(label, master_ctx, IT_SHUTDOWN);
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE;
+    }
+    if (new_task_metrics(label, master_ctx, iinfoij->dst_wot, worker_index) != SUCCESS) {
+        LOG_ERROR("%sFailed to input new task in %s %d metrics. Initiating graceful shutdown...", label, worker_name, worker_index);
+        master_ctx->shutdown_requested = 1;
+        master_workers_info(label, master_ctx, IT_SHUTDOWN);
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE;
+    }
+    if (relay_worker_master_worker_info_jabatan(
+        label,
+        master_ctx,
+        iinfoij->dst_wot,
+        worker_index,
+        iinfoij->src_wot,
+        iinfoij->src_index,
+        iinfoij->jabatan
+    ) != SUCCESS
+    )
+    {
+        LOG_ERROR("%sFailed to relaying jabatan info to %s %d. Initiating graceful shutdown...", label, worker_name, worker_index);
+        master_ctx->shutdown_requested = 1;
+        master_workers_info(label, master_ctx, IT_SHUTDOWN);
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE;
     }
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
     return SUCCESS;

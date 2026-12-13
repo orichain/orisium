@@ -442,4 +442,67 @@ static inline status_t relay_worker_master_worker_data(
     return SUCCESS;
 }
 
+static inline status_t relay_worker_master_worker_info_jabatan(
+	    const char *label,
+        master_context_t *master_ctx,
+        worker_type_t wot,
+        uint8_t index,
+        worker_type_t src_wot,
+	    uint8_t src_index,
+	    jabatan_t jabatan
+        )
+{
+	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
+    if (session == NULL) return FAILURE;
+    worker_rekeying_t *rekeying = session->rekeying;
+    uds_pair_pid_t *upp = session->upp;
+    et_buffer_t *buffer = session->buffer;
+    worker_security_t *security = session->security;
+    const char *worker_name = "UNKNOWN";
+    worker_name = get_worker_name(wot);
+    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_info_jabatan(
+            label,
+            &master_ctx->oritlsf_pool,
+            wot,
+            index,
+            src_wot,
+            src_index,
+            0xff,
+            wot,
+            index,
+            0xff,
+            jabatan
+            );
+    if (cmd_result.status != SUCCESS) {
+        return FAILURE;
+    }
+    if (rekeying->is_rekeying) {
+		if (ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, wot, index, &upp->uds[0], buffer, cmd_result.r_ipc_protocol_t, &rekeying->rekeying_queue_head, &rekeying->rekeying_queue_tail) != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return FAILURE;
+        }
+	} else {
+		ssize_t_status_t send_result = send_ipc_protocol_message(
+                label,
+                &master_ctx->oritlsf_pool,
+                security->aes_key,
+                security->mac_key,
+                security->local_nonce,
+                &security->local_ctr,
+                &upp->uds[0],
+                buffer,
+                cmd_result.r_ipc_protocol_t
+                );
+        if (send_result.status != SUCCESS) {
+            LOG_ERROR("%sFailed to sent relay_worker_master_worker_info_jabatan to %s.", label, worker_name);
+            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return FAILURE;
+        } else {
+            LOG_DEBUG("%sSent relay_worker_master_worker_info_jabatan to %s.", label, worker_name);
+        }
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+	}
+    return SUCCESS;
+}
+
 #endif

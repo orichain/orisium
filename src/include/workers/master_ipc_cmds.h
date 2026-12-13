@@ -279,6 +279,47 @@ static inline status_t worker_master_info(worker_context_t *ctx, uint8_t session
     return SUCCESS;
 }
 
+static inline status_t worker_master_info_jabatan(worker_context_t *ctx, uint8_t session_index, jabatan_t jabatan) {
+    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_master_info_jabatan(
+            ctx->label,
+            &ctx->oritlsf_pool,
+            *ctx->wot,
+            *ctx->index,
+            session_index,
+            jabatan
+            );
+    if (cmd_result.status != SUCCESS) {
+        return FAILURE;
+    }
+    if (ctx->is_rekeying) {
+        if (ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index, ctx->master_uds_fd, ctx->buffer, cmd_result.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail) != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return FAILURE;
+        }
+    } else {
+        ssize_t_status_t send_result = send_ipc_protocol_message(
+                ctx->label,
+                &ctx->oritlsf_pool,
+                ctx->aes_key,
+                ctx->mac_key,
+                ctx->local_nonce,
+                &ctx->local_ctr,
+                ctx->master_uds_fd,
+                ctx->buffer,
+                cmd_result.r_ipc_protocol_t
+                );
+        if (send_result.status != SUCCESS) {
+            LOG_ERROR("%sFailed to sent worker_master_info_jabatan to Master.", ctx->label);
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return send_result.status;
+        } else {
+            LOG_DEBUG("%sSent worker_master_info_jabatan to Master.", ctx->label);
+        }
+        CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+    }
+    return SUCCESS;
+}
+
 static inline status_t worker_master_worker_info(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, info_type_t flag) {
 	ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_info(
             ctx->label,
@@ -319,6 +360,52 @@ static inline status_t worker_master_worker_info(worker_context_t *ctx, worker_t
             return send_result.status;
         } else {
             LOG_DEBUG("%sSent worker_master_worker_info to Master.", ctx->label);
+        }
+        CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+    }
+    return SUCCESS;
+}
+
+static inline status_t worker_master_worker_info_jabatan(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, jabatan_t jabatan) {
+    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_info_jabatan(
+            ctx->label,
+            &ctx->oritlsf_pool,
+            *ctx->wot,
+            *ctx->index,
+            *ctx->wot,
+            *ctx->index,
+            0xff,
+            dst_wot,
+            dst_index,
+            0xff,
+            jabatan
+            );
+    if (cmd_result.status != SUCCESS) {
+        return FAILURE;
+    }
+    if (ctx->is_rekeying) {
+        if (ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index, ctx->master_uds_fd, ctx->buffer, cmd_result.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail) != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return FAILURE;
+        }
+    } else {
+        ssize_t_status_t send_result = send_ipc_protocol_message(
+                ctx->label,
+                &ctx->oritlsf_pool,
+                ctx->aes_key,
+                ctx->mac_key,
+                ctx->local_nonce,
+                &ctx->local_ctr,
+                ctx->master_uds_fd,
+                ctx->buffer,
+                cmd_result.r_ipc_protocol_t
+                );
+        if (send_result.status != SUCCESS) {
+            LOG_ERROR("%sFailed to sent worker_master_worker_info_jabatan to Master.", ctx->label);
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return send_result.status;
+        } else {
+            LOG_DEBUG("%sSent worker_master_worker_info_jabatan to Master.", ctx->label);
         }
         CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
