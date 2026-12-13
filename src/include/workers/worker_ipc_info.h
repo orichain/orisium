@@ -111,7 +111,31 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
 			                   nodekeys_t *out_nodekeys_keys = NULL;
                                int rc = nodekeys_keys_get_last(worker_ctx->label, &worker_ctx->oritlsf_pool, g_nodekeys_env, g_nodekeys_keys, &out_nodekeys_keys);
                                if (rc == MDB_SUCCESS) {
-				                   LOG_ERROR("%sKeys Ada", worker_ctx->label);
+				                   uint8_t *keys_key = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__, &worker_ctx->oritlsf_pool, 1, NODEKEYS_KEYS_KEY_SIZE);
+                                   uint8_t *keys_value = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__, &worker_ctx->oritlsf_pool, 1, NODEKEYS_KEYS_DATA_SIZE);
+                                   if (!keys_key || !keys_value || nodekeys_serialize(worker_ctx->label, out_nodekeys_keys, keys_key, NODEKEYS_KEYS_KEY_SIZE, keys_value, NODEKEYS_KEYS_DATA_SIZE) != SUCCESS) {
+                                       LOG_ERROR("%sFailed to serialize nodekeys for worker_worker_data.", worker_ctx->label);
+                                       if (keys_key) { memset(keys_key, 0, NODEKEYS_KEYS_KEY_SIZE); oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys_key); }
+                                       if (keys_value) { memset(keys_value, 0, NODEKEYS_KEYS_DATA_SIZE); oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys_value); }
+                                       oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&out_nodekeys_keys);
+                                       worker_ctx->shutdown_requested = 1;
+                                       CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+                                       return FAILURE;
+                                   }
+                                   {
+                                       status_t send_keys_status = worker_master_worker_data(worker_ctx, iinfoi->src_wot, iinfoi->src_index, (uint16_t)NODEKEYS_KEYS_DATA_SIZE, keys_value);
+                                       memset(keys_value, 0, NODEKEYS_KEYS_DATA_SIZE);
+                                       oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys_value);
+                                       memset(keys_key, 0, NODEKEYS_KEYS_KEY_SIZE);
+                                       oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys_key);
+                                       if (send_keys_status != SUCCESS) {
+                                           LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+                                           oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&out_nodekeys_keys);
+                                           worker_ctx->shutdown_requested = 1;
+                                           CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+                                           return FAILURE;
+                                       }
+                                   }
 				                   oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&out_nodekeys_keys);
 			                   } else {
 				                   if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, IT_NKEYSEMPTY) != SUCCESS) {

@@ -325,7 +325,7 @@ static inline status_t worker_master_worker_info(worker_context_t *ctx, worker_t
     return SUCCESS;
 }
 
-static inline status_t worker_master_worker_data(worker_context_t *ctx, uint8_t src_session_index, worker_type_t dst_wot, uint8_t dst_index, uint8_t dst_session_index, uint16_t len, uint8_t *data) {
+static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint16_t len, uint8_t *data) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_data(
             ctx->label,
             &ctx->oritlsf_pool,
@@ -333,10 +333,10 @@ static inline status_t worker_master_worker_data(worker_context_t *ctx, uint8_t 
             *ctx->index,
             *ctx->wot,
             *ctx->index,
-            src_session_index,
+            0xff,
             dst_wot,
             dst_index,
-            dst_session_index,
+            0xff,
             len,
             data
             );
