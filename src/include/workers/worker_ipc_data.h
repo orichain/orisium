@@ -85,9 +85,33 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                         LOG_INFO("%sHardcoded identity read: %s (%d).", worker_ctx->label,
                                  worker_ctx->jabatan == IRJEN ? "IRJEN" : worker_ctx->jabatan == PRESIDEN ? "PRESIDEN" : worker_ctx->jabatan == AB ? "AB" : "NOBODY",
                                  (int)worker_ctx->jabatan);
+                        status_t broadcast_status = SUCCESS;
+                        for (uint8_t dst_index = 0; dst_index < MAX_SIO_WORKERS; dst_index++) {
+                            if (worker_master_worker_info_jabatan(worker_ctx, SIO, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                        }
+                        for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
+                            if (dst_index != *worker_ctx->index &&
+                                worker_master_worker_info_jabatan(worker_ctx, LOGIC, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                        }
+                        for (uint8_t dst_index = 0; dst_index < MAX_COW_WORKERS; dst_index++) {
+                            if (worker_master_worker_info_jabatan(worker_ctx, COW, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                        }
+                        for (uint8_t dst_index = 0; dst_index < MAX_DBR_WORKERS; dst_index++) {
+                            if (worker_master_worker_info_jabatan(worker_ctx, DBR, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                        }
+                        for (uint8_t dst_index = 0; dst_index < MAX_DBW_WORKERS; dst_index++) {
+                            if (worker_master_worker_info_jabatan(worker_ctx, DBW, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                        }
+                        if (worker_master_info_jabatan(worker_ctx, 0xff, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
                         memset(keys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
                         memset(keys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
                         oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys);
+                        if (broadcast_status != SUCCESS) {
+                            LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+                            worker_ctx->shutdown_requested = 1;
+                            CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+                            return FAILURE;
+                        }
                         if (worker_master_worker_info(worker_ctx, DBR, 0xff, IT_READERA) != SUCCESS) {
                             LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                             worker_ctx->shutdown_requested = 1;
