@@ -96,6 +96,7 @@ typedef struct {
     uint16_t listen_port;
     sig_atomic_t shutdown_requested;
     uint16_t hb_check_times;
+    jabatan_t jabatan;
     //----------------------------------------------------------------------
     bool all_workers_is_ready;
     bool is_rekeying;

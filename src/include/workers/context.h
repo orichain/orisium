@@ -147,6 +147,7 @@ typedef struct {
     int pid;
     worker_type_t *wot;
     uint8_t *index;
+    jabatan_t jabatan;
     int *master_uds_fd;
     sig_atomic_t shutdown_requested;
     async_type_t async;

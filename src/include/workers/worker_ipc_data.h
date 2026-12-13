@@ -70,21 +70,21 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                             }
                             LOG_INFO("%sGenesis signature verified.", worker_ctx->label);
                         }
-                        jabatan_t jabatan = NOBODY;
+                        worker_ctx->jabatan = NOBODY;
                         if (memcmp(keys->sgn_publickey, pksgn_irjen, sizeof(pksgn_irjen)) == 0 &&
                             memcmp(keys->kem_publickey, pkkem_irjen, sizeof(pkkem_irjen)) == 0) {
-                            jabatan = IRJEN;
+                            worker_ctx->jabatan = IRJEN;
                         } else if (memcmp(keys->sgn_publickey, pksgn_presiden0, sizeof(pksgn_presiden0)) == 0 &&
                             memcmp(keys->kem_publickey, pkkem_presiden0, sizeof(pkkem_presiden0)) == 0) {
-                            jabatan = PRESIDEN;
+                            worker_ctx->jabatan = PRESIDEN;
                         } else if (memcmp(keys->sgn_publickey, pksgn_ab0, sizeof(pksgn_ab0)) == 0) {
-                            jabatan = AB;
+                            worker_ctx->jabatan = AB;
                         } else if (memcmp(keys->sgn_publickey, pksgn_ab1, sizeof(pksgn_ab1)) == 0) {
-                            jabatan = AB;
+                            worker_ctx->jabatan = AB;
                         }
                         LOG_INFO("%sHardcoded identity read: %s (%d).", worker_ctx->label,
-                                 jabatan == IRJEN ? "IRJEN" : jabatan == PRESIDEN ? "PRESIDEN" : jabatan == AB ? "AB" : "NOBODY",
-                                 (int)jabatan);
+                                 worker_ctx->jabatan == IRJEN ? "IRJEN" : worker_ctx->jabatan == PRESIDEN ? "PRESIDEN" : worker_ctx->jabatan == AB ? "AB" : "NOBODY",
+                                 (int)worker_ctx->jabatan);
                         memset(keys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
                         memset(keys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
                         oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys);

@@ -18,6 +18,7 @@ status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *
     ctx->async.async_fd = -1;
     ctx->wot = wot;
     ctx->index = index;
+    ctx->jabatan = NOBODY;
     ctx->master_uds_fd = master_uds_fd;
     //----------------------------------------------------------------------
     // Inisialisasi seed dengan waktu saat ini untuk hasil yang berbeda setiap kali
