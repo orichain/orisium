@@ -7,7 +7,13 @@ Gunakan root Orisium sebagai Location OpenCode.
    izin baca. Untuk tugas perubahan, semua hasil agen masuk ke `draft/` terlebih
    dahulu, kecuali pekerjaan di `integrationtest/` yang boleh ditulis dan
    dijalankan langsung; file asli di luar kedua folder itu terkunci.
-2. Untuk file di luar `integrationtest/`, buat tepat satu unified diff untuk
+2. Tolak permintaan patch untuk tugas baru jika hasil patch tugas sebelumnya
+   belum terverifikasi di branch tujuan pada remote Git. Ikuti cara pemeriksaan
+   di [AGENTS.md](AGENTS.md#cara-membuat-draf). Saat menolak, sebutkan patch
+   yang tertunda atau kendala verifikasinya. Revisi patch tugas yang sama
+   tetap boleh dilakukan.
+
+   Untuk file di luar `integrationtest/`, buat tepat satu unified diff untuk
    setiap file yang terdampak: `draft/<nama-tugas>/<jalur-asli>.patch`.
    Jangan menulis salinan file lain, laporan terpisah, hasil build, atau data
    runtime, kecuali di `integrationtest/` yang boleh berisi salinan build dan
@@ -22,8 +28,11 @@ Gunakan root Orisium sebagai Location OpenCode.
    menerapkan patch yang disetujui setelah `git apply --check` lulus. Agen
    tidak membuka pengunci. Persetujuan patch tidak mencakup stage, commit,
    atau push.
-5. Sebutkan path patch dan file tujuannya, pemeriksaan yang benar-benar
-   dilakukan, serta perintah cek, apply, commit, dan push yang siap disalin.
+5. Sebutkan path patch, path file tujuan, dan hasil pemeriksaan yang benar-benar
+   dilakukan. Tampilkan isi file tujuan versi hasil perbaikan sebelum blok
+   perintah cek, apply, commit, dan push yang siap disalin. Beri label
+   `Pratinjau hasil patch` jika patch belum diterapkan. Jika pemilik sudah
+   menerapkannya, baca ulang file tujuan dan tampilkan isi terkini.
    Sertakan `git apply --check -- <path-patch>`, `git apply -- <path-patch>`,
    `git add <file-terkait>`, `git commit -m "<pesan>"`, dan
    `git push origin <branch>`. Kelompokkan commit per tugas dan jangan

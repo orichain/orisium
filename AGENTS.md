@@ -37,6 +37,15 @@ ini adalah batas aturan, bukan sandbox.
 
 ## Cara membuat draf
 
+Sebelum membuat patch untuk tugas baru, pastikan hasil setiap patch dari tugas
+sebelumnya sudah masuk ke riwayat branch tujuan di remote Git. Baca SHA commit
+terbaru branch tersebut dengan `git ls-remote --exit-code <remote>
+refs/heads/<branch>`, lalu periksa commit yang memuat hasil patch dengan
+`git merge-base --is-ancestor <commit-patch> <sha-remote>`. Jika ada patch
+sebelumnya yang belum terverifikasi, tolak permintaan patch untuk tugas baru
+dan jelaskan apa yang masih tertunda. Revisi patch tugas yang sama tetap boleh
+dilakukan.
+
 1. Baca contoh yang paling dekat di repo. Sebutkan file dan bagian acuannya.
    Ikuti pola penamaan, struktur, dan kontraknya. Jika tidak ada acuan yang
    cocok, tanyakan pola mana yang harus dipakai.
@@ -140,6 +149,11 @@ memuat aturan ini dan memakai pembatasan tulis yang setara.
 - Jangan menyebut perubahan perilaku sebagai perapian, menyajikan stub sebagai
   implementasi selesai, atau menyamarkan kegagalan dengan mematikan validasi,
   mengubah tes, atau menyembunyikan keluaran. Laporkan draf sebagai draf.
+- Setelah patch diperiksa, cantumkan path patch dan tampilkan isi setiap file
+  tujuan versi hasil perbaikan beserta path-nya sebelum blok perintah cek,
+  apply, commit, dan push. Beri label `Pratinjau hasil patch` jika patch belum
+  diterapkan. Jika pemilik sudah menerapkannya, baca ulang file tujuan dan
+  tampilkan isi terkini.
 - Setiap penyerahan patch wajib menyertakan perintah cek, apply, commit, dan
   push yang siap disalin dari root repo. Untuk patch: `git apply --check --
   <path-patch>` lalu `git apply -- <path-patch>`. Untuk commit: `git add
