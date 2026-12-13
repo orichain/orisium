@@ -213,7 +213,8 @@ status_t handle_worker_ipc_info_jabatan(const char *label, master_context_t *mas
     ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
     ipc_worker_worker_info_jabatan_t *iinfoij = received_protocol->payload.ipc_worker_worker_info_jabatan;
     // Tugas logic pengirim belum selesai pada info jabatan ini dan pengirim harus menjadi inisiator task pertama,
-    // jadi calculate_avgtt pengirim tidak dihitung di sini.
+    // jadi calculate_avgtt pengirim baru dihitung setelah protocol LOGIC_TASK
+    // saat task berikutnya diserahkan ke logic lain.
     //if (calculate_avgtt(label, master_ctx, rcvd_wot, rcvd_index) != SUCCESS) {
     //    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
     //    return FAILURE;
