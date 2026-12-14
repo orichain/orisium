@@ -114,6 +114,13 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
                                     return FAILURE;
                                 }
+                                LOG_INFO("%sJobdesk Start.", worker_ctx->label);
+                                if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, 0x00) != SUCCESS) {
+                                    LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+                                    worker_ctx->shutdown_requested = 1;
+                                    CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+                                    return FAILURE;
+                                }
                                 break;
                             }
                             default: {
