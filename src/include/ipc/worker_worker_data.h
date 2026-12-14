@@ -30,6 +30,9 @@ static inline status_t ipc_serialize_worker_worker_data(const char *label, const
     if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
     memcpy(current_buffer + current_offset_local, &payload->dst_session_index, sizeof(uint8_t));
     current_offset_local += sizeof(uint8_t);
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    memcpy(current_buffer + current_offset_local, (uint8_t *)&payload->datatype, sizeof(uint8_t));
+    current_offset_local += sizeof(uint8_t);
     if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint16_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
     uint16_t len_be = htobe16(payload->len);
     memcpy(current_buffer + current_offset_local, &len_be, sizeof(uint16_t));
@@ -91,6 +94,13 @@ static inline status_t ipc_deserialize_worker_worker_data(const char *label, ipc
     memcpy(&payload->dst_session_index, cursor, sizeof(uint8_t));
     cursor += sizeof(uint8_t);
     current_offset += sizeof(uint8_t);
+    if (current_offset + sizeof(uint8_t) > total_buffer_len) {
+        LOG_ERROR("%sOut of bounds reading datatype.", label);
+        return FAILURE_OOBUF;
+    }
+    memcpy((uint8_t *)&payload->datatype, cursor, sizeof(uint8_t));
+    cursor += sizeof(uint8_t);
+    current_offset += sizeof(uint8_t);
     if (current_offset + sizeof(uint16_t) > total_buffer_len) {
         LOG_ERROR("%sOut of bounds reading len.", label);
         return FAILURE_OOBUF;
@@ -122,6 +132,7 @@ static inline ipc_protocol_t_status_t ipc_prepare_cmd_worker_worker_data(
         worker_type_t dst_wot,
         uint8_t dst_index,
         uint8_t dst_session_index,
+        ipcdata_type_t datatype,
         uint16_t len,
         uint8_t *data
         )
@@ -155,6 +166,7 @@ static inline ipc_protocol_t_status_t ipc_prepare_cmd_worker_worker_data(
     payload->dst_wot = dst_wot;
     payload->dst_index = dst_index;
     payload->dst_session_index = dst_session_index;
+    payload->datatype = datatype;
     payload->len = len;
     if (len != 0) memcpy(payload->data, data, len);
     result.r_ipc_protocol_t->payload.ipc_worker_worker_data = payload;

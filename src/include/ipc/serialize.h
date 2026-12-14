@@ -42,7 +42,7 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                          break;
                                      }
         case IPC_WORKER_WORKER_DATA: {
-                                         payload_fixed_size = sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint16_t);
+                                         payload_fixed_size = sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint16_t);
                                          break;
                                      }
         case IPC_WORKER_WORKER_INFO_JABATAN: {

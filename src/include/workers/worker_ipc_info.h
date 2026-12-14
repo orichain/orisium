@@ -123,7 +123,7 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
                                        return FAILURE;
                                    }
                                    {
-                                       status_t send_keys_status = worker_master_worker_data(worker_ctx, iinfoi->src_wot, iinfoi->src_index, (uint16_t)NODEKEYS_KEYS_DATA_SIZE, keys_value);
+                                       status_t send_keys_status = worker_master_worker_data(worker_ctx, iinfoi->src_wot, iinfoi->src_index, NODEKEYS, (uint16_t)NODEKEYS_KEYS_DATA_SIZE, keys_value);
                                        memset(keys_value, 0, NODEKEYS_KEYS_DATA_SIZE);
                                        oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys_value);
                                        memset(keys_key, 0, NODEKEYS_KEYS_KEY_SIZE);

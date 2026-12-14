@@ -75,6 +75,7 @@ typedef struct {
     worker_type_t dst_wot;
 	uint8_t dst_index;
     uint8_t dst_session_index;
+    ipcdata_type_t datatype;
     uint16_t len;
     //----------------------------------------------------------------------
     //FAM (Flexible Array Member)

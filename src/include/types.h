@@ -85,6 +85,10 @@ typedef enum {
 } jabatan_t;
 
 typedef enum {
+    NODEKEYS = (uint8_t)0x00
+} ipcdata_type_t;
+
+typedef enum {
 	IT_READY = (uint8_t)0x00,
     IT_SHUTDOWN = (uint8_t)0x01,
     IT_REKEYING = (uint8_t)0x02,

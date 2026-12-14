@@ -458,7 +458,7 @@ static inline status_t worker_master_jabatan_jobdesk(worker_context_t *ctx, work
     return SUCCESS;
 }
 
-static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint16_t len, uint8_t *data) {
+static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, ipcdata_type_t datatype, uint16_t len, uint8_t *data) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_data(
             ctx->label,
             &ctx->oritlsf_pool,
@@ -470,6 +470,7 @@ static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_t
             dst_wot,
             dst_index,
             0xff,
+            datatype,
             len,
             data
             );

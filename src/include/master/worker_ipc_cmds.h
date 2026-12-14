@@ -385,6 +385,7 @@ static inline status_t relay_worker_master_worker_data(
 	    uint8_t src_index,
 	    uint8_t src_session_index,
 	    uint8_t dst_session_index,
+	    ipcdata_type_t datatype,
 	    uint16_t len,
 	    uint8_t *data
         )
@@ -407,6 +408,7 @@ static inline status_t relay_worker_master_worker_data(
             wot,
             index,
             dst_session_index,
+            datatype,
             len,
             data
             );

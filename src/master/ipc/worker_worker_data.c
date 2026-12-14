@@ -52,6 +52,7 @@ status_t handle_worker_ipc_data(const char *label, master_context_t *master_ctx,
         idatai->src_index,
         idatai->src_session_index,
         idatai->dst_session_index,
+        idatai->datatype,
         idatai->len,
         idatai->data
     ) != SUCCESS
