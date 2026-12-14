@@ -107,32 +107,6 @@ status_t handle_master_ipc_info_jabatan(const char *label, master_context_t *mas
         case AB: {
                      master_ctx->jabatan = AB;
                      master_ctx->listen_port = 29876;
-                     async_delete_event(label, &master_ctx->master_async, &master_ctx->ipv4_udp, EIT_FD);
-                     CLOSE_FD(&master_ctx->ipv4_udp);
-                     async_delete_event(label, &master_ctx->master_async, &master_ctx->ipv6_udp, EIT_FD);
-                     CLOSE_FD(&master_ctx->ipv6_udp);
-                     if (setup_master_socket_udp(label, master_ctx) != SUCCESS) {
-                         LOG_ERROR("%sFailed to setup_master_socket_udp. Initiating graceful shutdown...", label);
-                         master_ctx->shutdown_requested = 1;
-                         master_workers_info(label, master_ctx, IT_SHUTDOWN);
-                         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
-                         return FAILURE;
-                     }
-                     if (async_create_in_event(label, &master_ctx->master_async, &master_ctx->ipv4_udp) != SUCCESS) {
-                         LOG_ERROR("%sFailed to async_create_inout_event socket_udp. Initiating graceful shutdown...", label);
-                         master_ctx->shutdown_requested = 1;
-                         master_workers_info(label, master_ctx, IT_SHUTDOWN);
-                         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
-                         return FAILURE;
-                     }
-                     if (async_create_in_event(label, &master_ctx->master_async, &master_ctx->ipv6_udp) != SUCCESS) {
-                         LOG_ERROR("%sFailed to async_create_inout_event socket_udp. Initiating graceful shutdown...", label);
-                         master_ctx->shutdown_requested = 1;
-                         master_workers_info(label, master_ctx, IT_SHUTDOWN);
-                         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
-                         return FAILURE;
-                     }
-                     LOG_INFO("%sPID %d UDP Server listening on port %d.", label, master_ctx->master_pid, master_ctx->listen_port);
                      LOG_INFO("%sJabatan AB received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
                      break;
                  }
@@ -142,6 +116,32 @@ status_t handle_master_ipc_info_jabatan(const char *label, master_context_t *mas
                      return FAILURE;
                  }
     }
+    async_delete_event(label, &master_ctx->master_async, &master_ctx->ipv4_udp, EIT_FD);
+    CLOSE_FD(&master_ctx->ipv4_udp);
+    async_delete_event(label, &master_ctx->master_async, &master_ctx->ipv6_udp, EIT_FD);
+    CLOSE_FD(&master_ctx->ipv6_udp);
+    if (setup_master_socket_udp(label, master_ctx) != SUCCESS) {
+        LOG_ERROR("%sFailed to setup_master_socket_udp. Initiating graceful shutdown...", label);
+        master_ctx->shutdown_requested = 1;
+        master_workers_info(label, master_ctx, IT_SHUTDOWN);
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE;
+    }
+    if (async_create_in_event(label, &master_ctx->master_async, &master_ctx->ipv4_udp) != SUCCESS) {
+        LOG_ERROR("%sFailed to async_create_inout_event socket_udp. Initiating graceful shutdown...", label);
+        master_ctx->shutdown_requested = 1;
+        master_workers_info(label, master_ctx, IT_SHUTDOWN);
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE;
+    }
+    if (async_create_in_event(label, &master_ctx->master_async, &master_ctx->ipv6_udp) != SUCCESS) {
+        LOG_ERROR("%sFailed to async_create_inout_event socket_udp. Initiating graceful shutdown...", label);
+        master_ctx->shutdown_requested = 1;
+        master_workers_info(label, master_ctx, IT_SHUTDOWN);
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE;
+    }
+    LOG_INFO("%sPID %d UDP Server listening on port %d.", label, master_ctx->master_pid, master_ctx->listen_port);
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
     return SUCCESS;
 }
