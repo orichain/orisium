@@ -34,7 +34,11 @@ static inline status_t ab_timesync_sample(const char *label, int64_t *median_off
             ntp_offsets[ntp_done++] = offset_ns;
         }
     }
-    if (ntp_done < 3) return FAILURE;
+    if (ntp_done < 3) {
+        LOG_ERROR("%sAB timesync: %u/%u server NTP memberi sampel valid, perlu minimal 3.",
+                label, (unsigned)ntp_done, (unsigned)ntp_server_count);
+        return FAILURE;
+    }
     for (uint8_t i = 0; i < ntp_done; i++) {
         for (uint8_t j = i + 1; j < ntp_done; j++) {
             if (ntp_offsets[j] < ntp_offsets[i]) {
@@ -160,14 +164,11 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												             }
 												         }
 												     } else {
-												         LOG_INFO("%sAB Jobdesk 1 belum deadline, akan menjalankan jobdesk %u.", worker_ctx->label, tasksaatini + 1);
-												         tasksaatini++;
-												         if (tasksaatini > MAX_AB_JOBDESK) {
-												             tasksaatini = 1;
-												         }
+												         LOG_INFO("%sAB Jobdesk 1 belum deadline, timesync dilewati.", worker_ctx->label);
 												     }
 												 }
-												 break;
+												 CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+												 return SUCCESS;
 											 }
 											 default: {
 												 LOG_INFO("%sAB jobdesk %u not defined yet.", worker_ctx->label, tasksaatini);
