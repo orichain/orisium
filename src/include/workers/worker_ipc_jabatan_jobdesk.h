@@ -22,7 +22,24 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
     ipc_jabatan_jobdesk_t *idatai = received_protocol->payload.ipc_jabatan_jobdesk;
     switch (*worker_ctx->wot) {
         case LOGIC: {
-                        LOG_INFO("%sJabatan jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
+                        switch (worker_ctx->jabatan) {
+                            case IRJEN: {
+                                            LOG_INFO("%sIRJEN jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
+                                            break;
+                                        }
+                            case PRESIDEN: {
+                                               LOG_INFO("%sPRESIDEN jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
+                                               break;
+                                           }
+                            case AB: {
+                                         LOG_INFO("%sAB jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
+                                         break;
+                                     }
+                            case NOBODY: {
+                                             LOG_INFO("%sNOBODY jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
+                                             break;
+                                         }
+                        }
                         break;
                     }
         default: {
