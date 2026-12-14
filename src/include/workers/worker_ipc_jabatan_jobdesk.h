@@ -22,42 +22,94 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
     ipc_jabatan_jobdesk_t *idatai = received_protocol->payload.ipc_jabatan_jobdesk;
     switch (*worker_ctx->wot) {
         case LOGIC: {
-                        uint8_t max_jobdesk = MAX_NOBODY_JOBDESK;
                         const char *jabatan_name = "NOBODY";
+                        uint8_t tasksaatini = idatai->last_task_finished + 1;
                         switch (worker_ctx->jabatan) {
                             case IRJEN: {
-                                            max_jobdesk = MAX_IRJEN_JOBDESK;
+											if (tasksaatini > MAX_IRJEN_JOBDESK) {
+												tasksaatini = 1;
+											}
                                             jabatan_name = "IRJEN";
                                             LOG_INFO("%sIRJEN jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
                                             break;
                                         }
                             case PRESIDEN: {
-                                               max_jobdesk = MAX_PRESIDEN_JOBDESK;
+                                               if (tasksaatini > MAX_PRESIDEN_JOBDESK) {
+													tasksaatini = 1;
+											   }
                                                jabatan_name = "PRESIDEN";
                                                LOG_INFO("%sPRESIDEN jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
                                                break;
                                            }
                             case AB: {
-                                         max_jobdesk = MAX_AB_JOBDESK;
+										 if (tasksaatini > MAX_AB_JOBDESK) {
+											tasksaatini = 1;
+									     }
                                          jabatan_name = "AB";
                                          LOG_INFO("%sAB jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
+                                         switch (tasksaatini) {
+											 case 1: {
+												 uint64_t_status_t now_rt = get_monotonic_time_ns(worker_ctx->label);
+												 if (now_rt.status != SUCCESS) {
+												     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+												     worker_ctx->shutdown_requested = 1;
+												     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+												     return FAILURE;
+												 }
+												 if (worker_ctx->first_start) {
+												     /* AB timesync: sampel NTP ke sumber luar dilakukan di sini pada tahap berikutnya. */
+												     worker_ctx->first_start = 0;
+												     worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
+												     LOG_INFO("%sAB Jobdesk 1 timesync selesai next_timesync_deadline %llu.", worker_ctx->label, (unsigned long long)worker_ctx->next_timesync_deadline);
+												     for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
+												         if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
+												             LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+												             worker_ctx->shutdown_requested = 1;
+												             CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+												             return FAILURE;
+												         }
+												     }
+												 } else {
+												     if (now_rt.r_uint64_t >= worker_ctx->next_timesync_deadline) {
+												         /* AB timesync: sampel NTP ke sumber luar dilakukan di sini pada tahap berikutnya. */
+												         worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
+												         LOG_INFO("%sAB Jobdesk 1 timesync selesai next_timesync_deadline %llu.", worker_ctx->label, (unsigned long long)worker_ctx->next_timesync_deadline);
+												         for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
+												             if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
+												                 LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+												                 worker_ctx->shutdown_requested = 1;
+												                 CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+												                 return FAILURE;
+												             }
+												         }
+												     } else {
+												         LOG_INFO("%sAB Jobdesk 1 belum deadline, akan menjalankan jobdesk %u.", worker_ctx->label, tasksaatini + 1);
+												         tasksaatini++;
+												         if (tasksaatini > MAX_AB_JOBDESK) {
+												             tasksaatini = 1;
+												         }
+												     }
+												 }
+												 break;
+											 }
+											 default: {
+												 LOG_INFO("%sAB jobdesk %u not defined yet.", worker_ctx->label, tasksaatini);
+												 break;
+											 }
+										 }
                                          break;
                                      }
                             case NOBODY: {
-                                             max_jobdesk = MAX_NOBODY_JOBDESK;
+											 if (tasksaatini > MAX_NOBODY_JOBDESK) {
+												tasksaatini = 1;
+											 }
                                              jabatan_name = "NOBODY";
                                              LOG_INFO("%sNOBODY jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
                                              break;
                                          }
                         }
-                        uint8_t tasksaatini = idatai->last_task_finished + 1;
-                        if (tasksaatini > max_jobdesk) {
-                            tasksaatini = 1;
-                        }
-                        for (uint32_t i = 1; i <= 1000; i++) {
-                            /* simulasi melakukan pekerjaan */
-                        }
                         LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
+                        /*
                         if (!worker_ctx->shutdown_requested) {
                             if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini) != SUCCESS) {
                                 LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
@@ -66,6 +118,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
                                 return FAILURE;
                             }
                         }
+                        */
                         break;
                     }
         default: {
