@@ -69,7 +69,7 @@ typedef struct {
 typedef struct {
     uint64_t local_id;
     uint64_t remote_id;
-    info_type_t flag;
+    orilink_info_type_t flag;
 } orilink_info_t;
 
 typedef struct {

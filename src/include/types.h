@@ -110,6 +110,11 @@ typedef enum {
 } info_type_t;
 
 typedef enum {
+	OIT_DISCONNECT = (uint8_t)0x00,
+    OIT_NOSPACE = (uint8_t)0xf1
+} orilink_info_type_t;
+
+typedef enum {
 	CONNECTED = (uint8_t)0x00,
     CANNOTCONNECT = (uint8_t)0x01,
     DISCONNECTED = (uint8_t)0x02

@@ -77,7 +77,7 @@ static inline orilink_protocol_t_status_t orilink_prepare_cmd_info(
         uint64_t id_connection,
         uint64_t local_id,
         uint64_t remote_id,
-        info_type_t flag,
+        orilink_info_type_t flag,
         uint8_t trycount
         )
 {
