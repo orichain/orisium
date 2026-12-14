@@ -204,6 +204,24 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                        result_pyld = ipc_deserialize_jabatan_jobdesk(label, p, buffer, len, &current_buffer_offset);
                                        break;
                                   }
+        case IPC_LOGIC_LOGIC_TIMESYNC: {
+                                       if (current_buffer_offset + fixed_payload_size > len) {
+                                           LOG_ERROR("%sBuffer terlalu kecil untuk IPC_LOGIC_LOGIC_TIMESYNC fixed header.", label);
+                                           CLOSE_IPC_PROTOCOL(pool, &p);
+                                           result.status = FAILURE_OOBUF;
+                                           return result;
+                                       }
+                                       ipc_logic_logic_timesync_t *payload = (ipc_logic_logic_timesync_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_logic_logic_timesync_t));
+                                       if (!payload) {
+                                           LOG_ERROR("%sFailed to allocate ipc_logic_logic_timesync_t without FAM. %s", label, strerror(errno));
+                                           CLOSE_IPC_PROTOCOL(pool, &p);
+                                           result.status = FAILURE_NOMEM;
+                                           return result;
+                                       }
+                                       p->payload.ipc_logic_logic_timesync = payload;
+                                       result_pyld = ipc_deserialize_logic_logic_timesync(label, p, buffer, len, &current_buffer_offset);
+                                       break;
+                                  }
         case IPC_WORKER_MASTER_HEARTBEAT: {
                                               if (current_buffer_offset + fixed_payload_size > len) {
                                                   LOG_ERROR("%sBuffer terlalu kecil untuk IPC_WORKER_MASTER_HEARTBEAT fixed header.", label);

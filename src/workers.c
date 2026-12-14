@@ -19,7 +19,7 @@ status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *
     ctx->wot = wot;
     ctx->index = index;
     ctx->jabatan = NOBODY;
-    ctx->first_start = true;
+    ctx->first_start = 1;
     ctx->next_timesync_deadline = 0;
     ctx->master_uds_fd = master_uds_fd;
     //----------------------------------------------------------------------

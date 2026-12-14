@@ -148,7 +148,7 @@ typedef struct {
     worker_type_t *wot;
     uint8_t *index;
     jabatan_t jabatan;
-    bool first_start;
+    uint8_t first_start;
     uint64_t next_timesync_deadline;
     int *master_uds_fd;
     sig_atomic_t shutdown_requested;
