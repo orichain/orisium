@@ -94,6 +94,14 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												     int64_t median_offset_ns = 0;
 												     if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
 												         LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
+												         if (!worker_ctx->shutdown_requested) {
+												             if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
+												                 LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+												                 worker_ctx->shutdown_requested = 1;
+												                 CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+												                 return FAILURE;
+												             }
+												         }
 												     } else {
 												         worker_ctx->first_start = 0;
 												         worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
@@ -112,6 +120,14 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												         int64_t median_offset_ns = 0;
 												         if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
 												             LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
+												             if (!worker_ctx->shutdown_requested) {
+												                 if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
+												                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+												                     worker_ctx->shutdown_requested = 1;
+												                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+												                     return FAILURE;
+												                 }
+												             }
 												         } else {
 												             worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
 												             LOG_INFO("%sAB Jobdesk 1 timesync selesai offset_ns %lld next_timesync_deadline %llu.", worker_ctx->label, (long long)median_offset_ns, (unsigned long long)worker_ctx->next_timesync_deadline);
@@ -151,16 +167,6 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
                                          }
                         }
                         LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
-                        /*
-                        if (!worker_ctx->shutdown_requested) {
-                            if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini) != SUCCESS) {
-                                LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
-                                worker_ctx->shutdown_requested = 1;
-                                CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-                                return FAILURE;
-                            }
-                        }
-                        */
                         break;
                     }
         default: {
