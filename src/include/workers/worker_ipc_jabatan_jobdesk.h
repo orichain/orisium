@@ -3,24 +3,38 @@
 
 #include "ipc.h"
 #include "types.h"
+#include "genesis.h"
 #include "workers/workers.h"
 
 static inline status_t ab_timesync_sample(const char *label, int64_t *median_offset_ns) {
-    const char *ntp_servers[] = {"pool.ntp.org", "time.google.com", "time.cloudflare.com"};
-    int64_t ntp_offsets[3];
+    uint8_t ntp_server_count = (uint8_t)(sizeof(ntp_servers_irjen) / sizeof(ntp_servers_irjen[0]));
+    int64_t ntp_offsets[5];
     uint8_t ntp_done = 0;
     if (!label || !median_offset_ns) {
         LOG_ERROR("%sInvalid input pointers.", label ? label : "[AB]: ");
         return FAILURE;
     }
-    for (uint8_t i = 0; i < 3; i++) {
+    char ntp_payload[128];
+    size_t ntp_payload_len = 0;
+    for (uint8_t i = 0; i < ntp_server_count; i++) {
+        size_t server_len = strlen(ntp_servers_irjen[i]);
+        if (ntp_payload_len + server_len + 1 > sizeof(ntp_payload)) return FAILURE;
+        memcpy(ntp_payload + ntp_payload_len, ntp_servers_irjen[i], server_len);
+        ntp_payload_len += server_len;
+        if (i + 1 < ntp_server_count) ntp_payload[ntp_payload_len++] = '\n';
+    }
+    if (SIGN_VERIFY_SIGNATURE(ntp_servers_signature_irjen, sizeof(ntp_servers_signature_irjen), (const uint8_t *)ntp_payload, ntp_payload_len, pksgn_irjen) != 0) {
+        LOG_ERROR("%sAB NTP server genesis signature tidak valid.", label);
+        return FAILURE;
+    }
+    for (uint8_t i = 0; i < ntp_server_count; i++) {
         int64_t offset_ns = 0;
         uint64_t rtt_ns = 0;
-        if (ntp_query_offset(label, ntp_servers[i], 123, 1000, &offset_ns, &rtt_ns) == SUCCESS) {
+        if (ntp_query_offset(label, ntp_servers_irjen[i], 123, 1000, &offset_ns, &rtt_ns) == SUCCESS) {
             ntp_offsets[ntp_done++] = offset_ns;
         }
     }
-    if (ntp_done == 0) return FAILURE;
+    if (ntp_done < 3) return FAILURE;
     for (uint8_t i = 0; i < ntp_done; i++) {
         for (uint8_t j = i + 1; j < ntp_done; j++) {
             if (ntp_offsets[j] < ntp_offsets[i]) {
@@ -30,12 +44,17 @@ static inline status_t ab_timesync_sample(const char *label, int64_t *median_off
             }
         }
     }
-    __int128 spread = (__int128)ntp_offsets[ntp_done - 1] - (__int128)ntp_offsets[0];
-    if (spread > 1000000000) {
-        LOG_ERROR("%sAB timesync sampel tersebar terlalu jauh: %lld ns.", label, (long long)spread);
+    *median_offset_ns = ntp_offsets[ntp_done / 2];
+    uint8_t ntp_inliers = 0;
+    for (uint8_t i = 0; i < ntp_done; i++) {
+        __int128 deviation = (__int128)ntp_offsets[i] - (__int128)*median_offset_ns;
+        if (deviation < 0) deviation = -deviation;
+        if (deviation <= 1000000000) ntp_inliers++;
+    }
+    if (ntp_inliers < 3) {
+        LOG_ERROR("%sAB timesync sampel dalam batas hanya %u.", label, ntp_inliers);
         return FAILURE;
     }
-    *median_offset_ns = ntp_offsets[ntp_done / 2];
     return SUCCESS;
 }
 
