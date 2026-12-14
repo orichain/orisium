@@ -5,6 +5,40 @@
 #include "types.h"
 #include "workers/workers.h"
 
+static inline status_t ab_timesync_sample(const char *label, int64_t *median_offset_ns) {
+    const char *ntp_servers[] = {"pool.ntp.org", "time.google.com", "time.cloudflare.com"};
+    int64_t ntp_offsets[3];
+    uint8_t ntp_done = 0;
+    if (!label || !median_offset_ns) {
+        LOG_ERROR("%sInvalid input pointers.", label ? label : "[AB]: ");
+        return FAILURE;
+    }
+    for (uint8_t i = 0; i < 3; i++) {
+        int64_t offset_ns = 0;
+        uint64_t rtt_ns = 0;
+        if (ntp_query_offset(label, ntp_servers[i], 123, 1000, &offset_ns, &rtt_ns) == SUCCESS) {
+            ntp_offsets[ntp_done++] = offset_ns;
+        }
+    }
+    if (ntp_done == 0) return FAILURE;
+    for (uint8_t i = 0; i < ntp_done; i++) {
+        for (uint8_t j = i + 1; j < ntp_done; j++) {
+            if (ntp_offsets[j] < ntp_offsets[i]) {
+                int64_t tmp = ntp_offsets[i];
+                ntp_offsets[i] = ntp_offsets[j];
+                ntp_offsets[j] = tmp;
+            }
+        }
+    }
+    __int128 spread = (__int128)ntp_offsets[ntp_done - 1] - (__int128)ntp_offsets[0];
+    if (spread > 1000000000) {
+        LOG_ERROR("%sAB timesync sampel tersebar terlalu jauh: %lld ns.", label, (long long)spread);
+        return FAILURE;
+    }
+    *median_offset_ns = ntp_offsets[ntp_done / 2];
+    return SUCCESS;
+}
+
 static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
             worker_ctx->aes_key, worker_ctx->remote_nonce, &worker_ctx->remote_ctr,
@@ -57,29 +91,37 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												     return FAILURE;
 												 }
 												 if (worker_ctx->first_start) {
-												     /* AB timesync: sampel NTP ke sumber luar dilakukan di sini pada tahap berikutnya. */
-												     worker_ctx->first_start = 0;
-												     worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
-												     LOG_INFO("%sAB Jobdesk 1 timesync selesai next_timesync_deadline %llu.", worker_ctx->label, (unsigned long long)worker_ctx->next_timesync_deadline);
-												     for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
-												         if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
-												             LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
-												             worker_ctx->shutdown_requested = 1;
-												             CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-												             return FAILURE;
-												         }
-												     }
-												 } else {
-												     if (now_rt.r_uint64_t >= worker_ctx->next_timesync_deadline) {
-												         /* AB timesync: sampel NTP ke sumber luar dilakukan di sini pada tahap berikutnya. */
+												     int64_t median_offset_ns = 0;
+												     if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
+												         LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
+												     } else {
+												         worker_ctx->first_start = 0;
 												         worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
-												         LOG_INFO("%sAB Jobdesk 1 timesync selesai next_timesync_deadline %llu.", worker_ctx->label, (unsigned long long)worker_ctx->next_timesync_deadline);
+												         LOG_INFO("%sAB Jobdesk 1 timesync selesai offset_ns %lld next_timesync_deadline %llu.", worker_ctx->label, (long long)median_offset_ns, (unsigned long long)worker_ctx->next_timesync_deadline);
 												         for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
 												             if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
 												                 LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
 												                 worker_ctx->shutdown_requested = 1;
 												                 CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
 												                 return FAILURE;
+												             }
+												         }
+												     }
+												 } else {
+												     if (now_rt.r_uint64_t >= worker_ctx->next_timesync_deadline) {
+												         int64_t median_offset_ns = 0;
+												         if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
+												             LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
+												         } else {
+												             worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
+												             LOG_INFO("%sAB Jobdesk 1 timesync selesai offset_ns %lld next_timesync_deadline %llu.", worker_ctx->label, (long long)median_offset_ns, (unsigned long long)worker_ctx->next_timesync_deadline);
+												             for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
+												                 if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
+												                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+												                     worker_ctx->shutdown_requested = 1;
+												                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+												                     return FAILURE;
+												                 }
 												             }
 												         }
 												     } else {

@@ -36,6 +36,7 @@
 #include "utilities/counter.h"
 #include "utilities/timing.h"
 #include "utilities/network.h"
+#include "utilities/ntp.h"
 #include "utilities/resources.h"
 
 #endif
