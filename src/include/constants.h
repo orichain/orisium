@@ -119,6 +119,7 @@
 #define ORILINK_VERSION_BYTES 2
 #define ORILINK_VERSION_MAJOR 0x00
 #define ORILINK_VERSION_MINOR 0x01
+#define ORILINK_AB_PORT 29876
 //======================================================================
 // 1200 Paling aman dari fragmentasi
 //======================================================================

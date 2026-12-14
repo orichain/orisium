@@ -4,9 +4,39 @@
 #include "ipc.h"
 #include "genesis.h"
 #include "node.h"
+#include "orilink/ab_queue.h"
 #include "types.h"
 #include "workers/master_ipc_cmds.h"
 #include "workers/workers.h"
+#include <arpa/inet.h>
+
+static inline status_t worker_load_genesis_ab_queue(worker_context_t *worker_ctx) {
+    if (worker_ctx->orilink_ab_queue_head) return SUCCESS;
+
+    const uint8_t *const ab_ips[] = {ip_ab0, ip_ab1};
+    const size_t ab_count = sizeof(ab_ips) / sizeof(ab_ips[0]);
+    struct sockaddr_in6 remote_addr = {
+        .sin6_family = AF_INET6,
+        .sin6_port = htons(ORILINK_AB_PORT),
+    };
+#if !defined(__linux__)
+    remote_addr.sin6_len = sizeof(remote_addr);
+#endif
+    orilink_ab_queue_t *head = NULL;
+    orilink_ab_queue_t *tail = NULL;
+    for (size_t i = 0; i < ab_count; i++) {
+        memcpy(&remote_addr.sin6_addr, ab_ips[i], IPV6_ADDRESS_LEN);
+        if (orilink_add_tail_ab_queue(
+                    worker_ctx->label, &worker_ctx->oritlsf_pool, &remote_addr, &head, &tail) != SUCCESS) {
+            orilink_cleanup_ab_queue(&worker_ctx->oritlsf_pool, &head, &tail);
+            return FAILURE;
+        }
+    }
+    worker_ctx->orilink_ab_queue_head = head;
+    worker_ctx->orilink_ab_queue_tail = tail;
+    LOG_INFO("%sAB queue loaded: %zu endpoints.", worker_ctx->label, ab_count);
+    return SUCCESS;
+}
 
 static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
@@ -84,9 +114,17 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 } else if (memcmp(keys->sgn_publickey, pksgn_ab1, sizeof(pksgn_ab1)) == 0) {
                                     worker_ctx->jabatan = AB;
                                 }
+                                memset(keys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
+                                memset(keys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
+                                oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys);
                                 LOG_INFO("%sHardcoded identity read: %s (%d).", worker_ctx->label,
                                          worker_ctx->jabatan == IRJEN ? "IRJEN" : worker_ctx->jabatan == PRESIDEN ? "PRESIDEN" : worker_ctx->jabatan == AB ? "AB" : "NOBODY",
                                          (int)worker_ctx->jabatan);
+                                if (worker_load_genesis_ab_queue(worker_ctx) != SUCCESS) {
+                                    worker_ctx->shutdown_requested = 1;
+                                    CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+                                    return FAILURE;
+                                }
                                 status_t broadcast_status = SUCCESS;
                                 for (uint8_t dst_index = 0; dst_index < MAX_SIO_WORKERS; dst_index++) {
                                     if (worker_master_worker_info_jabatan(worker_ctx, SIO, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
@@ -105,9 +143,6 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                     if (worker_master_worker_info_jabatan(worker_ctx, DBW, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
                                 }
                                 if (worker_master_info_jabatan(worker_ctx, 0xff, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
-                                memset(keys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
-                                memset(keys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
-                                oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys);
                                 if (broadcast_status != SUCCESS) {
                                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                     worker_ctx->shutdown_requested = 1;

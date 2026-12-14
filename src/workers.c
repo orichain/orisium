@@ -1,4 +1,5 @@
 #include "ipc/queue.h"
+#include "orilink/ab_queue.h"
 #include "workers/workers.h"
 #include "types.h"
 
@@ -7,6 +8,8 @@ status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *
     ctx->timer = (ori_timer_wheels_t){0};
     ctx->rekeying_queue_head = NULL;
     ctx->rekeying_queue_tail = NULL;
+    ctx->orilink_ab_queue_head = NULL;
+    ctx->orilink_ab_queue_tail = NULL;
     ctx->arena_buffer = (uint8_t *)calloc(1, WORKER_ARENA_SIZE);
     int result = oritlsf_setup_pool(&ctx->oritlsf_pool, ctx->arena_buffer, WORKER_ARENA_SIZE);
     if (result != 0) {
@@ -141,6 +144,7 @@ void cleanup_worker(worker_context_t *ctx) {
     ctx->hello2_ack_rcvd = false;
     ctx->is_rekeying = false;
     ipc_cleanup_protocol_queue(&ctx->oritlsf_pool, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
+    orilink_cleanup_ab_queue(&ctx->oritlsf_pool, &ctx->orilink_ab_queue_head, &ctx->orilink_ab_queue_tail);
     CLOSE_UDS(ctx->master_uds_fd);
     //----------------------------------------------------------------------
     async_timer_close(ctx->label, &ctx->async, &ctx->heartbeat_timer);

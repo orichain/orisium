@@ -109,7 +109,7 @@ status_t handle_master_ipc_info_jabatan(const char *label, master_context_t *mas
                        }
         case AB: {
                      master_ctx->jabatan = AB;
-                     master_ctx->listen_port = 29876;
+                     master_ctx->listen_port = ORILINK_AB_PORT;
                      LOG_INFO("%sJabatan AB received from %s %d session %d.", label, get_worker_name(rcvd_wot), rcvd_index, iinfoij->session_index);
                      break;
                  }
