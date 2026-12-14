@@ -2,6 +2,7 @@
 #define ORILINK_PROTOCOL_H
 
 #include "constants.h"
+#include "kalman.h"
 #include "oritlsf.h"
 #include "pqc.h"
 #include "types.h"
@@ -41,6 +42,26 @@ typedef struct {
     uint8_t local_session_index;
     uint64_t local_id;
 } orilink_identity_t;
+
+typedef struct {
+    double hb_interval;
+    double sum_hb_interval;
+    double count_ack;
+    uint64_t last_ack;
+    uint64_t last_checkhealthy;
+    uint64_t last_task_started;
+    uint64_t last_task_finished;
+    uint64_t longest_task_time;
+} node_metrics_t;
+
+typedef struct orilink_ab_queue_t {
+    struct sockaddr_in6 remote_addr;
+    oricle_double_t *healthy;
+    oricle_long_double_t *avgtt;
+    node_metrics_t *metrics;
+    struct orilink_ab_queue_t *next;
+    struct orilink_ab_queue_t *prev;
+} orilink_ab_queue_t;
 
 typedef struct {
     uint8_t *kem_publickey;

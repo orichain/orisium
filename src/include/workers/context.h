@@ -12,17 +12,6 @@
 #include <stdint.h>
 
 typedef struct {
-    double hb_interval;
-    double sum_hb_interval;
-    double count_ack;
-    uint64_t last_ack;
-    uint64_t last_checkhealthy;
-    uint64_t last_task_started;
-    uint64_t last_task_finished;
-    uint64_t longest_task_time;
-} node_metrics_t;
-
-typedef struct {
     bool sent;
     uint8_t sent_try_count;
     uint64_t sent_time;
@@ -99,15 +88,11 @@ typedef struct {
     // DATA
     //======================================================================
     packet_datas_t data;
-    //----------------------------------------------------------------------
-    node_metrics_t *metrics;
     //======================================================================
     // ORICLE
     //======================================================================
 	oricle_double_t *rtt;
     oricle_double_t *retry;
-    oricle_double_t *healthy;
-    oricle_long_double_t *avgtt;
 } sio_c_session_t;
 
 typedef struct {
@@ -132,15 +117,11 @@ typedef struct {
     // DATA
     //======================================================================
     packet_datas_t data;
-    //----------------------------------------------------------------------
-    node_metrics_t *metrics;
     //======================================================================
     // ORICLE
     //======================================================================
 	oricle_double_t *rtt;
     oricle_double_t *retry;
-    oricle_double_t *healthy;
-    oricle_long_double_t *avgtt;
 } cow_c_session_t;
 
 typedef struct {

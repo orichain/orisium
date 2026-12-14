@@ -2,7 +2,6 @@
 #define WORKERS_COW_SESSION_H
 
 #include "workers/control_packet.h"
-#include "workers/metrics.h"
 
 static inline status_t setup_cow_session(worker_context_t *ctx, cow_c_session_t *single_session, worker_type_t wot, uint8_t index, uint8_t session_index) {
     single_session->identity = (orilink_identity_t *)oritlsf_calloc(__FILE__, __LINE__,
@@ -15,11 +14,6 @@ static inline status_t setup_cow_session(worker_context_t *ctx, cow_c_session_t 
             1,
             sizeof(orilink_security_t)
             );
-    single_session->metrics = (node_metrics_t *)oritlsf_calloc(__FILE__, __LINE__,
-            &ctx->oritlsf_pool,
-            1,
-            sizeof(node_metrics_t)
-            );
     single_session->rtt = (oricle_double_t *)oritlsf_calloc(__FILE__, __LINE__,
             &ctx->oritlsf_pool,
             1,
@@ -30,18 +24,6 @@ static inline status_t setup_cow_session(worker_context_t *ctx, cow_c_session_t 
             1,
             sizeof(oricle_double_t)
             );
-    single_session->healthy = (oricle_double_t *)oritlsf_calloc(__FILE__, __LINE__,
-            &ctx->oritlsf_pool,
-            1,
-            sizeof(oricle_double_t)
-            );
-    single_session->avgtt = (oricle_long_double_t *)oritlsf_calloc(__FILE__, __LINE__,
-            &ctx->oritlsf_pool,
-            1,
-            sizeof(oricle_long_double_t)
-            );
-    //----------------------------------------------------------------------
-    initialize_node_metrics(ctx->label, single_session->metrics);
     //----------------------------------------------------------------------
     setup_control_packet(ctx->label, session_index, &single_session->hello1);
     setup_control_packet(ctx->label, session_index, &single_session->hello2);
@@ -66,8 +48,6 @@ static inline status_t setup_cow_session(worker_context_t *ctx, cow_c_session_t 
     //----------------------------------------------------------------------
     setup_oricle_double(single_session->retry, (double)0);
     setup_oricle_double(single_session->rtt, (double)0);
-    setup_oricle_long_double(single_session->avgtt, (long double)0);
-    setup_oricle_double(single_session->healthy, (double)100);
     orilink_identity_t *identity = single_session->identity;
     orilink_security_t *security = single_session->security;
     identity->id_connection = 0xffffffffffffffff;
@@ -196,8 +176,6 @@ static inline void cleanup_cow_session(worker_context_t *ctx, cow_c_session_t *s
     //----------------------------------------------------------------------
     cleanup_oricle_double(&ctx->oritlsf_pool, single_session->retry);
     cleanup_oricle_double(&ctx->oritlsf_pool, single_session->rtt);
-    cleanup_oricle_long_double(&ctx->oritlsf_pool, single_session->avgtt);
-    cleanup_oricle_double(&ctx->oritlsf_pool, single_session->healthy);
     orilink_identity_t *identity = single_session->identity;
     orilink_security_t *security = single_session->security;
     identity->id_connection = 0xffffffffffffffff;
@@ -250,11 +228,8 @@ static inline void cleanup_cow_session(worker_context_t *ctx, cow_c_session_t *s
 		oritlsf_free(&ctx->oritlsf_pool, (void **)&security->local_data_nonce[illp]);
 		oritlsf_free(&ctx->oritlsf_pool, (void **)&security->remote_data_nonce[illp]);
 	}
-    oritlsf_free(&ctx->oritlsf_pool, (void **)&single_session->metrics);
     oritlsf_free(&ctx->oritlsf_pool, (void **)&single_session->retry);
     oritlsf_free(&ctx->oritlsf_pool, (void **)&single_session->rtt);
-    oritlsf_free(&ctx->oritlsf_pool, (void **)&single_session->healthy);
-    oritlsf_free(&ctx->oritlsf_pool, (void **)&single_session->avgtt);
     oritlsf_free(&ctx->oritlsf_pool, (void **)&single_session->identity);
     oritlsf_free(&ctx->oritlsf_pool, (void **)&single_session->security);
 }

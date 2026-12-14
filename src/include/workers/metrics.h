@@ -3,21 +3,6 @@
 
 #include "workers/context.h"
 
-static inline void initialize_node_metrics(const char *label, node_metrics_t* metrics) {
-    uint64_t_status_t rt = get_monotonic_time_ns(label);
-    metrics->sum_hb_interval = (double)0;
-    metrics->hb_interval = (double)0;
-    metrics->count_ack = (double)0;
-    metrics->last_ack = rt.r_uint64_t;
-    metrics->last_checkhealthy = rt.r_uint64_t;
-    metrics->last_task_started = rt.r_uint64_t;
-    metrics->last_task_finished = rt.r_uint64_t;
-    metrics->longest_task_time = 0ULL;
-    metrics->hb_interval = (double)NODE_HEARTBEAT_INTERVAL;
-    metrics->sum_hb_interval = metrics->hb_interval;
-    metrics->count_ack = (double)0;
-}
-
 static inline void calculate_retry(worker_context_t *ctx, void *void_session, worker_type_t wot, double try_count) {
     switch (wot) {
         case COW: {

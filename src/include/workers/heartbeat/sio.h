@@ -180,11 +180,6 @@ static inline status_t handle_workers_ipc_udp_data_sio_heartbeat(worker_context_
     //----------------------------------------------------------------------
     CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received_orilink_protocol);
     //======================================================================
-    //session->metrics.last_ack = current_time->r_uint64_t;
-    //session->metrics.count_ack += (double)1;
-    //session->metrics.sum_hb_interval += session->heartbeat.heartbeat_interval;
-    //session->metrics.hb_interval = session->heartbeat.heartbeat_interval;
-    //======================================================================
     return SUCCESS;
 }
 
@@ -310,11 +305,6 @@ static inline status_t handle_workers_ipc_udp_data_sio_heartbeat_ack(worker_cont
     //======================================================================
     session->heartbeat.heartbeat.ack_rcvd = true;
     cleanup_control_packet(worker_ctx, &session->heartbeat.heartbeat, false, true);
-    //======================================================================
-    //session->metrics.last_ack = current_time.r_uint64_t;
-    //session->metrics.count_ack += (double)1;
-    //session->metrics.sum_hb_interval += session->heartbeat.heartbeat_interval;
-    //session->metrics.hb_interval = session->heartbeat.heartbeat_interval;
     //======================================================================
     return SUCCESS;
 }
