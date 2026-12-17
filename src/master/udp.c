@@ -147,11 +147,11 @@ status_t handle_master_udp_sock_event(
             //======================================================================
             switch (wot) {
                 case SIO: {
-                    if (worker_index > MAX_SIO_WORKERS) {
+                    if (worker_index >= MAX_SIO_WORKERS) {
                         CLOSE_ORILINK_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &orcvdo->r_orilink_raw_protocol_t);
                         return FAILURE;
                     }
-                    if (session_index > MAX_CONNECTION_PER_SIO_WORKER) {
+                    if (session_index >= MAX_CONNECTION_PER_SIO_WORKER) {
                         CLOSE_ORILINK_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &orcvdo->r_orilink_raw_protocol_t);
                         return FAILURE;
                     }
@@ -177,11 +177,11 @@ status_t handle_master_udp_sock_event(
                     break;
                 }
                 case COW: {
-                    if (worker_index > MAX_COW_WORKERS) {
+                    if (worker_index >= MAX_COW_WORKERS) {
                         CLOSE_ORILINK_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &orcvdo->r_orilink_raw_protocol_t);
                         return FAILURE;
                     }
-                    if (session_index > MAX_CONNECTION_PER_COW_WORKER) {
+                    if (session_index >= MAX_CONNECTION_PER_COW_WORKER) {
                         CLOSE_ORILINK_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &orcvdo->r_orilink_raw_protocol_t);
                         return FAILURE;
                     }
