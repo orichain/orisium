@@ -1,0 +1,41 @@
+# Orisium — Status pengembangan
+
+Snapshot 18 Desember 2026. Acuan: `origin/main` pada `8925a05`, sebelum
+perubahan pemuatan antrean AB yang menyertai catatan ini.
+
+## Sudah masuk ke acuan
+
+- `737a4d4`: `orilink_ab_queue_t` menyediakan `metrics`, `healthy`, dan `avgtt`
+  per AB agar riwayat bisa bertahan saat sesi COW/SIO berganti. RTT dan retry
+  tetap milik sesi.
+- `de65b1c`: timesync AB memperbaiki fallback alamat NTP dan mencatat jumlah
+  sampel valid saat kuorum kurang.
+- `be83347`: worker LOGIC memuat IP `ab0` dan `ab1` setelah verifikasi genesis.
+  Antrean memiliki `head`/`tail` di konteks worker, `next`/`prev` di tiap
+  entri, dan dibersihkan saat worker keluar.
+- `8925a05`: `temp/` di root repo menjadi lokasi berkas sementara proyek.
+
+## Perubahan yang menyertai catatan ini
+
+- `genesis_ab_entries` di `src/include/workers/worker_ipc_data.h` menjadi
+  daftar pasangan kunci publik dan IP untuk verifikasi tanda tangan genesis,
+  pencocokan jabatan AB, dan pengisian antrean.
+- Genesis saat ini tetap berisi `ab0` dan `ab1`. Mengaktifkan AB tambahan
+  memerlukan pasangan kunci publik dan IP di genesis, penambahan pasangan itu
+  ke daftar, serta tanda tangan IRJEN atas payload yang baru.
+
+## Belum tersambung
+
+- `metrics`, `healthy`, dan `avgtt` belum diinisialisasi pada entri antrean.
+  Handler heartbeat/ACK COW dan SIO belum memperbarui metrik per AB.
+- Antrean menyimpan alamat; pemilihan atau rotasi koneksi dari antrean belum
+  terhubung ke alur koneksi Orilink.
+
+## Verifikasi pengembangan
+
+- Kompilasi salinan kerja dengan `sh integrationtest/muse-run.sh build` lulus.
+- Uji antrean lulus untuk 2 entri genesis serta 5 dan 10 entri uji. Uji
+  memeriksa urutan FIFO, tautan dua arah, port, pemuatan ulang, dan pembersihan.
+- Tanda tangan genesis saat ini tetap valid. Daftar uji 5 dan 10 entri
+  menerima tanda tangan uji yang sesuai dan menolak IP yang diubah sesudah
+  penandatanganan.

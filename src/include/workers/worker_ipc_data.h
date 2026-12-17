@@ -10,11 +10,45 @@
 #include "workers/workers.h"
 #include <arpa/inet.h>
 
+typedef struct {
+    const uint8_t (*signing_public_key)[SIGN_PUBLICKEY_BYTES];
+    const uint8_t (*ip_address)[IPV6_ADDRESS_LEN];
+} genesis_ab_entry_t;
+
+/* Keep these key and address pairs in the order signed by IRJEN. */
+static const genesis_ab_entry_t genesis_ab_entries[] = {
+    { &pksgn_ab0, &ip_ab0 },
+    { &pksgn_ab1, &ip_ab1 },
+};
+enum { GENESIS_AB_COUNT = sizeof(genesis_ab_entries) / sizeof(genesis_ab_entries[0]) };
+
+static inline bool worker_verify_genesis_signature(void) {
+    uint8_t payload[sizeof(pksgn_irjen) + sizeof(pkkem_irjen) +
+                    sizeof(pksgn_presiden0) + sizeof(pkkem_presiden0) +
+                    GENESIS_AB_COUNT * (SIGN_PUBLICKEY_BYTES + IPV6_ADDRESS_LEN)];
+    size_t payload_offset = 0;
+    memcpy(payload + payload_offset, pksgn_irjen, sizeof(pksgn_irjen));
+    payload_offset += sizeof(pksgn_irjen);
+    memcpy(payload + payload_offset, pkkem_irjen, sizeof(pkkem_irjen));
+    payload_offset += sizeof(pkkem_irjen);
+    memcpy(payload + payload_offset, pksgn_presiden0, sizeof(pksgn_presiden0));
+    payload_offset += sizeof(pksgn_presiden0);
+    memcpy(payload + payload_offset, pkkem_presiden0, sizeof(pkkem_presiden0));
+    payload_offset += sizeof(pkkem_presiden0);
+    for (size_t i = 0; i < GENESIS_AB_COUNT; i++) {
+        const genesis_ab_entry_t *entry = &genesis_ab_entries[i];
+        memcpy(payload + payload_offset, *entry->signing_public_key, sizeof(*entry->signing_public_key));
+        payload_offset += sizeof(*entry->signing_public_key);
+        memcpy(payload + payload_offset, *entry->ip_address, sizeof(*entry->ip_address));
+        payload_offset += sizeof(*entry->ip_address);
+    }
+    return SIGN_VERIFY_SIGNATURE(genesis_signature_irjen, sizeof(genesis_signature_irjen),
+            payload, payload_offset, pksgn_irjen) == 0;
+}
+
 static inline status_t worker_load_genesis_ab_queue(worker_context_t *worker_ctx) {
     if (worker_ctx->orilink_ab_queue_head) return SUCCESS;
 
-    const uint8_t *const ab_ips[] = {ip_ab0, ip_ab1};
-    const size_t ab_count = sizeof(ab_ips) / sizeof(ab_ips[0]);
     struct sockaddr_in6 remote_addr = {
         .sin6_family = AF_INET6,
         .sin6_port = htons(ORILINK_AB_PORT),
@@ -24,8 +58,8 @@ static inline status_t worker_load_genesis_ab_queue(worker_context_t *worker_ctx
 #endif
     orilink_ab_queue_t *head = NULL;
     orilink_ab_queue_t *tail = NULL;
-    for (size_t i = 0; i < ab_count; i++) {
-        memcpy(&remote_addr.sin6_addr, ab_ips[i], IPV6_ADDRESS_LEN);
+    for (size_t i = 0; i < GENESIS_AB_COUNT; i++) {
+        memcpy(&remote_addr.sin6_addr, *genesis_ab_entries[i].ip_address, IPV6_ADDRESS_LEN);
         if (orilink_add_tail_ab_queue(
                     worker_ctx->label, &worker_ctx->oritlsf_pool, &remote_addr, &head, &tail) != SUCCESS) {
             orilink_cleanup_ab_queue(&worker_ctx->oritlsf_pool, &head, &tail);
@@ -34,7 +68,7 @@ static inline status_t worker_load_genesis_ab_queue(worker_context_t *worker_ctx
     }
     worker_ctx->orilink_ab_queue_head = head;
     worker_ctx->orilink_ab_queue_tail = tail;
-    LOG_INFO("%sAB queue loaded: %zu endpoints.", worker_ctx->label, ab_count);
+    LOG_INFO("%sAB queue loaded: %zu endpoints.", worker_ctx->label, (size_t)GENESIS_AB_COUNT);
     return SUCCESS;
 }
 
@@ -80,28 +114,16 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                     return FAILURE;
                                 }
                                 LOG_INFO("%sNodekeys received from %s %d.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index);
-                                {
-                                    uint8_t genesis_payload[sizeof(pksgn_irjen) + sizeof(pkkem_irjen) + sizeof(pksgn_presiden0) + sizeof(pkkem_presiden0) + sizeof(pksgn_ab0) + sizeof(ip_ab0) + sizeof(pksgn_ab1) + sizeof(ip_ab1)];
-                                    size_t genesis_off = 0;
-                                    memcpy(genesis_payload + genesis_off, pksgn_irjen, sizeof(pksgn_irjen)); genesis_off += sizeof(pksgn_irjen);
-                                    memcpy(genesis_payload + genesis_off, pkkem_irjen, sizeof(pkkem_irjen)); genesis_off += sizeof(pkkem_irjen);
-                                    memcpy(genesis_payload + genesis_off, pksgn_presiden0, sizeof(pksgn_presiden0)); genesis_off += sizeof(pksgn_presiden0);
-                                    memcpy(genesis_payload + genesis_off, pkkem_presiden0, sizeof(pkkem_presiden0)); genesis_off += sizeof(pkkem_presiden0);
-                                    memcpy(genesis_payload + genesis_off, pksgn_ab0, sizeof(pksgn_ab0)); genesis_off += sizeof(pksgn_ab0);
-                                    memcpy(genesis_payload + genesis_off, ip_ab0, sizeof(ip_ab0)); genesis_off += sizeof(ip_ab0);
-                                    memcpy(genesis_payload + genesis_off, pksgn_ab1, sizeof(pksgn_ab1)); genesis_off += sizeof(pksgn_ab1);
-                                    memcpy(genesis_payload + genesis_off, ip_ab1, sizeof(ip_ab1)); genesis_off += sizeof(ip_ab1);
-                                    if (SIGN_VERIFY_SIGNATURE(genesis_signature_irjen, sizeof(genesis_signature_irjen), genesis_payload, genesis_off, pksgn_irjen) != 0) {
-                                        LOG_ERROR("%sGenesis signature verification failed.", worker_ctx->label);
-                                        memset(keys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
-                                        memset(keys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
-                                        oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys);
-                                        worker_ctx->shutdown_requested = 1;
-                                        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-                                        return FAILURE;
-                                    }
-                                    LOG_INFO("%sGenesis signature verified.", worker_ctx->label);
+                                if (!worker_verify_genesis_signature()) {
+                                    LOG_ERROR("%sGenesis signature verification failed.", worker_ctx->label);
+                                    memset(keys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
+                                    memset(keys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
+                                    oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&keys);
+                                    worker_ctx->shutdown_requested = 1;
+                                    CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+                                    return FAILURE;
                                 }
+                                LOG_INFO("%sGenesis signature verified.", worker_ctx->label);
                                 worker_ctx->jabatan = NOBODY;
                                 if (memcmp(keys->sgn_publickey, pksgn_irjen, sizeof(pksgn_irjen)) == 0 &&
                                     memcmp(keys->kem_publickey, pkkem_irjen, sizeof(pkkem_irjen)) == 0) {
@@ -109,10 +131,14 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 } else if (memcmp(keys->sgn_publickey, pksgn_presiden0, sizeof(pksgn_presiden0)) == 0 &&
                                     memcmp(keys->kem_publickey, pkkem_presiden0, sizeof(pkkem_presiden0)) == 0) {
                                     worker_ctx->jabatan = PRESIDEN;
-                                } else if (memcmp(keys->sgn_publickey, pksgn_ab0, sizeof(pksgn_ab0)) == 0) {
-                                    worker_ctx->jabatan = AB;
-                                } else if (memcmp(keys->sgn_publickey, pksgn_ab1, sizeof(pksgn_ab1)) == 0) {
-                                    worker_ctx->jabatan = AB;
+                                } else {
+                                    for (size_t i = 0; i < GENESIS_AB_COUNT; i++) {
+                                        if (memcmp(keys->sgn_publickey, *genesis_ab_entries[i].signing_public_key,
+                                                    SIGN_PUBLICKEY_BYTES) == 0) {
+                                            worker_ctx->jabatan = AB;
+                                            break;
+                                        }
+                                    }
                                 }
                                 memset(keys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
                                 memset(keys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
