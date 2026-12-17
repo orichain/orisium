@@ -35,6 +35,12 @@ sistem, stage, commit, dan push. Shell diizinkan untuk pekerjaan di
 `integrationtest/`; secara teknis shell memiliki hak penuh user, jadi batas
 ini adalah batas aturan, bukan sandbox.
 
+## Berkas sementara proyek
+
+Gunakan `temp/` pada root repo untuk berkas sementara proyek. Jalur absolut
+`/temp` tidak digunakan. Git mengabaikan berkas sementara melalui
+`temp/.gitignore`. Batas tulis agen tetap mengikuti aturan di atas.
+
 ## Cara membuat draf
 
 Sebelum membuat patch untuk tugas baru, pastikan hasil setiap patch dari tugas
