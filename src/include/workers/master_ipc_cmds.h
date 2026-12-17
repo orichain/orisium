@@ -505,6 +505,51 @@ static inline status_t worker_master_logic_logic_timesync(worker_context_t *ctx,
     return SUCCESS;
 }
 
+static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, listop_type_t operation,
+        const struct sockaddr_in6 *remote_addr, const node_metrics_t *metrics)
+{
+    if (*ctx->wot != LOGIC || ctx->jabatan == AB || !remote_addr || (!metrics && operation != LOP_DELETE)) {
+        LOG_ERROR("%sInvalid LISTAB broadcast request.", ctx->label);
+        return FAILURE;
+    }
+    const node_metrics_t empty_metrics = {0};
+    if (!metrics) metrics = &empty_metrics;
+    const ipc_logic_logic_listab_t update = {
+        .src_wot = LOGIC,
+        .src_index = *ctx->index,
+        .src_session_index = 0xff,
+        .dst_wot = LOGIC,
+        .dst_index = 0xff,
+        .dst_session_index = 0xff,
+        .operation_type = operation,
+        .remote_addr = *remote_addr,
+        .hb_interval = metrics->hb_interval,
+        .sum_hb_interval = metrics->sum_hb_interval,
+        .count_ack = metrics->count_ack,
+        .last_ack = metrics->last_ack,
+        .last_checkhealthy = metrics->last_checkhealthy,
+        .last_task_started = metrics->last_task_started,
+        .last_task_finished = metrics->last_task_finished,
+        .longest_task_time = metrics->longest_task_time,
+    };
+    ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_logic_listab(
+            ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &update);
+    if (cmd.status != SUCCESS) return cmd.status;
+
+    if (ctx->is_rekeying) {
+        status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
+                ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
+        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+        return queued;
+    }
+    ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
+            ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
+            ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
+    CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+    if (sent.status != SUCCESS) LOG_ERROR("%sFailed to send LISTAB to master.", ctx->label);
+    return sent.status;
+}
+
 static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, ipcdata_type_t datatype, uint16_t len, uint8_t *data) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_data(
             ctx->label,

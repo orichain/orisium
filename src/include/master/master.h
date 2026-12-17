@@ -164,6 +164,7 @@ status_t handle_master_ipc_info_jabatan(const char *label, master_context_t *mas
 status_t handle_worker_ipc_info_jabatan(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_worker_ipc_jabatan_jobdesk(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_worker_ipc_logic_logic_timesync(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);
+status_t handle_worker_ipc_logic_logic_listab(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx, int *file_descriptor, et_buffer_t *buffer);
 status_t handle_master_ipc_closed_event(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index, int *file_descriptor);
 status_t handle_master_ipv4_udp_sock_event(const char *label, master_context_t *master_ctx);

@@ -6,6 +6,7 @@
 #include "workers/worker_ipc_data.h"
 #include "workers/worker_ipc_jabatan_jobdesk.h"
 #include "workers/worker_ipc_logic_logic_timesync.h"
+#include "workers/worker_ipc_logic_logic_listab.h"
 #include "workers/worker_ipc_heartbeat.h"
 #include "workers/worker_ipc_info.h"
 #include "workers/workers.h"
@@ -120,6 +121,12 @@ status_t handle_workers_ipc_event(worker_context_t *worker_ctx, void **worker_se
                         }
                         case IPC_LOGIC_LOGIC_TIMESYNC: {
                             if (handle_worker_workers_ipc_logic_logic_timesync(worker_ctx, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
+                        case IPC_LOGIC_LOGIC_LISTAB: {
+                            if (handle_worker_workers_ipc_logic_logic_listab(worker_ctx, &ircvdi) != SUCCESS) {
                                 return FAILURE;
                             }
                             break;

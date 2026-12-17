@@ -39,3 +39,32 @@ perubahan pemuatan antrean AB yang menyertai catatan ini.
 - Tanda tangan genesis saat ini tetap valid. Daftar uji 5 dan 10 entri
   menerima tanda tangan uji yang sesuai dan menolak IP yang diubah sesudah
   penandatanganan.
+
+## Pemuatan antrean AB menurut jabatan
+
+- Antrean alamat AB dimuat oleh worker berjabatan `IRJEN`, `PRESIDEN`, atau
+  `NOBODY`. Uji loader dengan genesis saat ini menghasilkan 0 entri untuk
+  `AB` dan 2 entri untuk masing-masing jabatan lain.
+
+## Sinkronisasi LISTAB antar-LOGIC
+
+- `IPC_LOGIC_LOGIC_LISTAB` (`0xf4`) membawa satu operasi `LOP_ADD`, `LOP_EDIT`,
+  atau `LOP_DELETE`, alamat AB, dan nilai `node_metrics_t`. Estimator
+  `healthy` dan `avgtt` tetap lokal.
+- Sesudah pemuatan genesis dan penyampaian jabatan, LOGIC pengirim
+  menyiarkan `LOP_ADD` untuk setiap entri. Master meneruskan perubahan ke
+  seluruh LOGIC lain tanpa menghitung `avgtt` atau mencatat tugas baru.
+- Setiap LOGIC penerima menyimpan salinan metriknya sendiri. Pengirim
+  heartbeat/ACK belum menerbitkan `LOP_EDIT` atau `LOP_DELETE`.
+
+## Rencana pengembangan
+
+### List kabinet untuk AB
+
+- Node berjabatan `AB` akan memiliki list kabinet tersendiri, dengan
+  `pubkey` sebagai kunci setiap entri.
+- Daftar disusun dari tabel era dan diperbarui mengikuti data era dari IRJEN.
+  `era_t` di `src/include/node/era.h` menyimpan hash kunci publik jabatan;
+  cara mendapatkan `pubkey` dari data era ditentukan saat implementasi.
+- Tahap pertama hanya memuat Presiden. Tahap berikutnya menambahkan Wapres
+  dan para menteri.

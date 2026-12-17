@@ -37,6 +37,12 @@ status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx
                     }
                     worker_type_t rcvd_wot = ircvdi.r_ipc_raw_protocol_t->wot;
                     uint8_t rcvd_index = ircvdi.r_ipc_raw_protocol_t->index;
+                    if (ircvdi.r_ipc_raw_protocol_t->type == IPC_LOGIC_LOGIC_LISTAB &&
+                        (rcvd_wot != LOGIC || rcvd_index >= MAX_LOGIC_WORKERS)) {
+                        LOG_ERROR("%sInvalid LISTAB sender.", label);
+                        CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi.r_ipc_raw_protocol_t);
+                        return FAILURE_IPYLD;
+                    }
                     master_worker_session_t *session = get_master_worker_session(master_ctx, rcvd_wot, rcvd_index);
                     if (session == NULL) {
                         CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi.r_ipc_raw_protocol_t);
@@ -137,6 +143,12 @@ status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx
                         }
                         case IPC_LOGIC_LOGIC_TIMESYNC: {
                             if (handle_worker_ipc_logic_logic_timesync(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
+                        case IPC_LOGIC_LOGIC_LISTAB: {
+                            if (handle_worker_ipc_logic_logic_listab(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
                                 return FAILURE;
                             }
                             break;

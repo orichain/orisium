@@ -34,9 +34,52 @@ static inline status_t orilink_add_tail_ab_queue(
         LOG_ERROR("%sFailed to allocate orilink_ab_queue_t.", label);
         return FAILURE;
     }
+    node->metrics = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*node->metrics));
+    if (!node->metrics) {
+        LOG_ERROR("%sFailed to allocate AB node metrics.", label);
+        oritlsf_free(pool, (void **)&node);
+        return FAILURE;
+    }
     node->remote_addr = *remote_addr;
     orilink_add_tail_ab_queue_internal(head, tail, node);
     return SUCCESS;
+}
+
+static inline orilink_ab_queue_t *orilink_find_ab_queue(
+        orilink_ab_queue_t *head,
+        const struct sockaddr_in6 *remote_addr
+        )
+{
+    for (orilink_ab_queue_t *node = head; node; node = node->next) {
+        const struct sockaddr_in6 *addr = &node->remote_addr;
+        if (addr->sin6_family == remote_addr->sin6_family &&
+            addr->sin6_port == remote_addr->sin6_port &&
+            addr->sin6_scope_id == remote_addr->sin6_scope_id &&
+            IN6_ARE_ADDR_EQUAL(&addr->sin6_addr, &remote_addr->sin6_addr)) {
+            return node;
+        }
+    }
+    return NULL;
+}
+
+static inline void orilink_unlink_ab_queue(
+        orilink_ab_queue_t **head,
+        orilink_ab_queue_t **tail,
+        orilink_ab_queue_t *node
+        )
+{
+    if (node->prev) {
+        node->prev->next = node->next;
+    } else {
+        *head = node->next;
+    }
+    if (node->next) {
+        node->next->prev = node->prev;
+    } else {
+        *tail = node->prev;
+    }
+    node->next = NULL;
+    node->prev = NULL;
 }
 
 static inline orilink_ab_queue_t *orilink_pop_head_ab_queue(
@@ -45,20 +88,15 @@ static inline orilink_ab_queue_t *orilink_pop_head_ab_queue(
         )
 {
     orilink_ab_queue_t *node = *head;
-    if (!node) return NULL;
-
-    *head = node->next;
-    if (*head) {
-        (*head)->prev = NULL;
-    } else {
-        *tail = NULL;
-    }
-    node->next = NULL;
-    node->prev = NULL;
+    if (node) orilink_unlink_ab_queue(head, tail, node);
     return node;
 }
 
-/* Address loading leaves the metric pointers unset. This releases the queue nodes. */
+static inline void orilink_free_ab_queue_node(oritlsf_pool_t *pool, orilink_ab_queue_t *node) {
+    oritlsf_free(pool, (void **)&node->metrics);
+    oritlsf_free(pool, (void **)&node);
+}
+
 static inline void orilink_cleanup_ab_queue(
         oritlsf_pool_t *pool,
         orilink_ab_queue_t **head,
@@ -67,7 +105,7 @@ static inline void orilink_cleanup_ab_queue(
 {
     orilink_ab_queue_t *node;
     while ((node = orilink_pop_head_ab_queue(head, tail)) != NULL) {
-        oritlsf_free(pool, (void **)&node);
+        orilink_free_ab_queue_node(pool, node);
     }
     *tail = NULL;
 }

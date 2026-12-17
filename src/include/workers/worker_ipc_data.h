@@ -47,7 +47,7 @@ static inline bool worker_verify_genesis_signature(void) {
 }
 
 static inline status_t worker_load_genesis_ab_queue(worker_context_t *worker_ctx) {
-    if (worker_ctx->orilink_ab_queue_head) return SUCCESS;
+    if (worker_ctx->jabatan == AB || worker_ctx->ab_queue_initialized) return SUCCESS;
 
     struct sockaddr_in6 remote_addr = {
         .sin6_family = AF_INET6,
@@ -68,6 +68,7 @@ static inline status_t worker_load_genesis_ab_queue(worker_context_t *worker_ctx
     }
     worker_ctx->orilink_ab_queue_head = head;
     worker_ctx->orilink_ab_queue_tail = tail;
+    worker_ctx->ab_queue_initialized = true;
     LOG_INFO("%sAB queue loaded: %zu endpoints.", worker_ctx->label, (size_t)GENESIS_AB_COUNT);
     return SUCCESS;
 }
@@ -146,6 +147,7 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 LOG_INFO("%sHardcoded identity read: %s (%d).", worker_ctx->label,
                                          worker_ctx->jabatan == IRJEN ? "IRJEN" : worker_ctx->jabatan == PRESIDEN ? "PRESIDEN" : worker_ctx->jabatan == AB ? "AB" : "NOBODY",
                                          (int)worker_ctx->jabatan);
+                                const bool ab_queue_was_initialized = worker_ctx->ab_queue_initialized;
                                 if (worker_load_genesis_ab_queue(worker_ctx) != SUCCESS) {
                                     worker_ctx->shutdown_requested = 1;
                                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
@@ -169,6 +171,12 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                     if (worker_master_worker_info_jabatan(worker_ctx, DBW, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
                                 }
                                 if (worker_master_info_jabatan(worker_ctx, 0xff, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                                if (broadcast_status == SUCCESS && !ab_queue_was_initialized && worker_ctx->ab_queue_initialized) {
+                                    for (const orilink_ab_queue_t *entry = worker_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
+                                        broadcast_status = worker_master_logic_logic_listab(worker_ctx, LOP_ADD, &entry->remote_addr, entry->metrics);
+                                        if (broadcast_status != SUCCESS) break;
+                                    }
+                                }
                                 if (broadcast_status != SUCCESS) {
                                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                     worker_ctx->shutdown_requested = 1;

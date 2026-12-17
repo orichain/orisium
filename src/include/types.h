@@ -85,6 +85,12 @@ typedef enum {
 } jabatan_t;
 
 typedef enum {
+    LOP_ADD = (uint8_t)0x00,
+    LOP_EDIT = (uint8_t)0x01,
+    LOP_DELETE = (uint8_t)0x02
+} listop_type_t;
+
+typedef enum {
     NODEKEYS = (uint8_t)0x00
 } ipcdata_type_t;
 
