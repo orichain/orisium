@@ -68,3 +68,15 @@ perubahan pemuatan antrean AB yang menyertai catatan ini.
   cara mendapatkan `pubkey` dari data era ditentukan saat implementasi.
 - Tahap pertama hanya memuat Presiden. Tahap berikutnya menambahkan Wapres
   dan para menteri.
+
+### Pengingat siaran daftar dan metrik
+
+- Setiap operasi `ADD`, `EDIT`, atau `DELETE` yang berhasil dan benar-benar
+  mengubah `LISTAB` atau list kabinet harus disiarkan ke seluruh LOGIC lain
+  melalui master. Penerima menerapkan perubahan tanpa menyiarkannya ulang.
+- Relay yang hanya menyinkronkan data atau menyampaikan informasi, seperti
+  `IPC_LOGIC_LOGIC_LISTAB`, list kabinet, timesync, dan info jabatan, tidak
+  memanggil `calculate_avgtt()` atau `new_task_metrics()`.
+- `calculate_avgtt()` dipanggil untuk worker yang benar-benar menyelesaikan
+  tugas tercatat. `new_task_metrics()` dipanggil untuk worker yang benar-benar
+  menerima tugas baru. Nilai kedua kondisi itu secara terpisah.
