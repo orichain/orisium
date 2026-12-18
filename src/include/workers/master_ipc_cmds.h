@@ -550,6 +550,39 @@ static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, l
     return sent.status;
 }
 
+static inline status_t worker_master_logic_cow_connect(worker_context_t *ctx,
+        const struct sockaddr_in6 *remote_addr)
+{
+    if (*ctx->wot != LOGIC || !remote_addr) return FAILURE_IPYLD;
+
+    const ipc_logic_cow_connect_t request = {
+        .src_wot = LOGIC,
+        .src_index = *ctx->index,
+        .src_session_index = 0xff,
+        .dst_wot = COW,
+        .dst_index = 0xff,
+        .dst_session_index = 0xff,
+        .session_index = 0xff,
+        .id_connection = UINT64_MAX,
+        .remote_addr = *remote_addr,
+    };
+    ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_cow_connect(
+            ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &request);
+    if (cmd.status != SUCCESS) return cmd.status;
+
+    if (ctx->is_rekeying) {
+        status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
+                ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
+        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+        return queued;
+    }
+    ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
+            ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
+            ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
+    CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+    return sent.status;
+}
+
 static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, ipcdata_type_t datatype, uint16_t len, uint8_t *data) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_data(
             ctx->label,

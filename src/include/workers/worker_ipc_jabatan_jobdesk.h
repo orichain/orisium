@@ -4,6 +4,7 @@
 #include "ipc.h"
 #include "types.h"
 #include "genesis.h"
+#include "workers/master_ipc_cmds.h"
 #include "workers/workers.h"
 
 static inline status_t ab_timesync_sample(const char *label, int64_t *median_offset_ns) {
@@ -96,6 +97,26 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 											   }
                                                jabatan_name = "PRESIDEN";
                                                LOG_INFO("%sPRESIDEN jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
+                                               switch (tasksaatini) {
+													case 1: {
+														const orilink_ab_queue_t *ab = worker_ctx->orilink_ab_queue_head;
+														if (!ab) {
+															LOG_INFO("%sPRESIDEN jobdesk 1: LISTAB kosong, koneksi AB dilewati.", worker_ctx->label);
+															break;
+														}
+														if (worker_master_logic_cow_connect(worker_ctx, &ab->remote_addr) != SUCCESS) {
+															LOG_ERROR("%sPRESIDEN jobdesk 1 gagal meminta koneksi AB. Initiating graceful shutdown...", worker_ctx->label);
+															worker_ctx->shutdown_requested = 1;
+															CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+															return FAILURE;
+														}
+														break;
+													}
+													default: {
+														 LOG_INFO("%sPRESIDEN jobdesk %u not defined yet.", worker_ctx->label, tasksaatini);
+														 break;
+													 }
+											   }
                                                break;
                                            }
                             case AB: {

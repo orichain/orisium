@@ -12,25 +12,54 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
         CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
     }
     ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
-    ipc_master_cow_connect_t *icow_connecti = received_protocol->payload.ipc_master_cow_connect;
+    uint8_t slot_found;
+    uint64_t id_connection;
+    const struct sockaddr_in6 *remote_addr;
+    if (received_protocol->type == IPC_LOGIC_COW_CONNECT) {
+        const ipc_logic_cow_connect_t *request = received_protocol->payload.ipc_logic_cow_connect;
+        if (request->src_wot != LOGIC || request->src_index >= MAX_LOGIC_WORKERS ||
+            request->dst_wot != COW || request->dst_index != *worker_ctx->index ||
+            request->dst_session_index != request->session_index) {
+            LOG_ERROR("%sInvalid LOGIC COW CONNECT assignment.", worker_ctx->label);
+            CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+            return FAILURE_IPYLD;
+        }
+        slot_found = request->session_index;
+        id_connection = request->id_connection;
+        remote_addr = &request->remote_addr;
+    } else {
+        const ipc_master_cow_connect_t *request = received_protocol->payload.ipc_master_cow_connect;
+        slot_found = request->session_index;
+        id_connection = request->id_connection;
+        remote_addr = &request->remote_addr;
+    }
     //----------------------------------------------------------------------
-    uint16_t slot_found = icow_connecti->session_index;
+    if (*worker_ctx->wot != COW || !worker_sessions || slot_found >= MAX_CONNECTION_PER_COW_WORKER) {
+        LOG_ERROR("%sInvalid COW connection slot %u.", worker_ctx->label, (unsigned)slot_found);
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE_IPYLD;
+    }
     cow_c_session_t *session = ((cow_c_session_t **)worker_sessions)[slot_found];
+    if (!session || !session->identity || !session->security) {
+        LOG_ERROR("%sCOW connection slot %u is not initialized.", worker_ctx->label, (unsigned)slot_found);
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE;
+    }
     orilink_identity_t *identity = session->identity;
     orilink_security_t *security = session->security;
-    memcpy(&identity->remote_addr, &icow_connecti->remote_addr, sizeof(struct sockaddr_in6));
+    identity->remote_addr = *remote_addr;
     //======================================================================
     // Initalize Or FAILURE Now
     //----------------------------------------------------------------------
     uint64_t_status_t current_time = get_monotonic_time_ns(worker_ctx->label);
     if (current_time.status != SUCCESS) {
-        CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE;
     }
     session->hello1.sent_try_count++;
     session->hello1.sent_time = current_time.r_uint64_t;
     //======================================================================
-    identity->id_connection = icow_connecti->id_connection;
+    identity->id_connection = id_connection;
     orilink_protocol_t_status_t orilink_cmd_result = orilink_prepare_cmd_hello1(
         worker_ctx->label,
         &worker_ctx->oritlsf_pool,
@@ -65,7 +94,7 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
         orilink_cmd_result.r_orilink_protocol_t
     );
     CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &orilink_cmd_result.r_orilink_protocol_t);
-    if (session->hello1.udp_data->status != SUCCESS) {
+    if (!session->hello1.udp_data || session->hello1.udp_data->status != SUCCESS) {
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE;
     }
