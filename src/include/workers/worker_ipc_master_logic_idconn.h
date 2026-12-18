@@ -3,6 +3,7 @@
 
 #include "ipc.h"
 #include "orilink/ab_queue.h"
+#include "workers/master_ipc_cmds.h"
 #include "workers/workers.h"
 
 static inline status_t handle_worker_master_logic_idconn(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
@@ -30,6 +31,7 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         return FAILURE_NOTFOUND;
     }
 
+    const uint64_t previous_id = entry->id_connection;
     if (update->operation_type == IOP_ADD) {
         entry->id_connection = update->id_connection;
         LOG_INFO("%sIDCONN ADD AB port %u id %llu.", worker_ctx->label,
@@ -40,6 +42,11 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         LOG_INFO("%sIDCONN DELETE AB port %u id %llu.", worker_ctx->label,
                 (unsigned)ntohs(update->remote_addr.sin6_port),
                 (unsigned long long)update->id_connection);
+    }
+    if (entry->id_connection != previous_id &&
+        worker_master_logic_logic_listab(worker_ctx, LOP_EDIT, &entry->remote_addr,
+                entry->metrics, entry->id_connection) != SUCCESS) {
+        LOG_ERROR("%sFailed to broadcast AB queue update to other LOGIC.", worker_ctx->label);
     }
     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
     return SUCCESS;
