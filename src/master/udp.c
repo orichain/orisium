@@ -64,7 +64,22 @@ status_t handle_master_udp_sock_event(
             uint8_t worker_index = 0xff;
             uint8_t session_index = 0xff;
             uint8_t trycount = orcvdo->r_orilink_raw_protocol_t->trycount;
-            if (trycount == 0x01) {
+            bool is_new_connection = (trycount == 0x01);
+            if (!is_new_connection) {
+                for (uint16_t i = 0; i < MAX_MASTER_SIO_SESSIONS; ++i) {
+                    master_sio_c_session_t *candidate = &master_ctx->sio_c_session[i];
+                    if (candidate->in_use &&
+                        candidate->id_connection == id_connection &&
+                        sockaddr_equal((const struct sockaddr *)remote_addr,
+                                        (const struct sockaddr *)&candidate->remote_addr)) {
+                        worker_index = candidate->sio_index;
+                        session_index = (uint8_t)(i % MAX_CONNECTION_PER_SIO_WORKER);
+                        break;
+                    }
+                }
+                if (worker_index == 0xff) is_new_connection = true;
+            }
+            if (is_new_connection) {
                 worker_index = select_best_worker(label, master_ctx, SIO);
                 if (worker_index == 0xff) {
                     LOG_ERROR("%sFailed to select an SIO worker for new task.", label);
@@ -93,20 +108,6 @@ status_t handle_master_udp_sock_event(
                 c_session = &master_ctx->sio_c_session[(worker_index * MAX_CONNECTION_PER_SIO_WORKER) + session_index];
                 c_session->id_connection = id_connection;
                 memcpy(&c_session->remote_addr, remote_addr, sizeof(struct sockaddr_in6));
-            } else {
-                worker_index = orcvdo->r_orilink_raw_protocol_t->remote_index;
-                session_index = orcvdo->r_orilink_raw_protocol_t->remote_session_index;
-                c_session = &master_ctx->sio_c_session[worker_index];
-                if (!sockaddr_equal((const struct sockaddr *)remote_addr, (const struct sockaddr *)&c_session->remote_addr)) {
-                    LOG_ERROR("%sDiferent Connection From Ip Address %s Port %s.", label, host_str, port_str);
-                    CLOSE_ORILINK_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &orcvdo->r_orilink_raw_protocol_t);
-                    return FAILURE;
-                }
-                if (c_session->id_connection != id_connection) {
-                    LOG_ERROR("%sDiferent Id Connection %llu.", label, (unsigned long long)c_session->id_connection);
-                    CLOSE_ORILINK_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &orcvdo->r_orilink_raw_protocol_t);
-                    return FAILURE;
-                }
             }
             if (master_worker_udp_data(
                 label,

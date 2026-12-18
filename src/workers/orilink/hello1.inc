@@ -26,7 +26,7 @@ status_t handle_workers_ipc_udp_data_cow_hello1(worker_context_t *worker_ctx, ip
             CLOSE_ORILINK_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &oudp_datao);
             return FAILURE_IVLDTRY;
         }
-        isretry = true;
+        isretry = (session->hello1_ack.udp_data != NULL);
     }
     //----------------------------------------------------------------------
     session->hello1_ack.last_trycount = trycount;
