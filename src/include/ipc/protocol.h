@@ -252,8 +252,10 @@ typedef struct {
         ipc_worker_master_info_t *ipc_worker_master_info;
         ipc_worker_master_info_jabatan_t *ipc_worker_master_info_jabatan;
 		ipc_master_worker_info_t *ipc_master_worker_info;
+        ipc_master_worker_info_jabatan_t *ipc_master_worker_info_jabatan;
 		ipc_worker_master_heartbeat_t *ipc_worker_master_heartbeat;
         ipc_master_logic_idconn_t *ipc_master_logic_idconn;
+        ipc_master_logic_listab_t *ipc_master_logic_listab;
         ipc_logic_master_timesync_t *ipc_logic_master_timesync;
         ipc_master_logic_timesync_t *ipc_master_logic_timesync;
         ipc_udp_data_t *ipc_udp_data;
@@ -307,6 +309,10 @@ static inline void CLOSE_IPC_PROTOCOL(oritlsf_pool_t *pool, ipc_protocol_t **pro
 				oritlsf_free(pool, (void **)&x->payload.ipc_logic_master_timesync);
 			} else if (x->type == IPC_MASTER_LOGIC_TIMESYNC) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_master_logic_timesync);
+			} else if (x->type == IPC_MASTER_LOGIC_LISTAB) {
+				oritlsf_free(pool, (void **)&x->payload.ipc_master_logic_listab);
+			} else if (x->type == IPC_MASTER_WORKER_INFO_JABATAN) {
+				oritlsf_free(pool, (void **)&x->payload.ipc_master_worker_info_jabatan);
 			} else if (x->type == IPC_WORKER_WORKER_DATA) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_worker_data);
 			} else if (x->type == IPC_UDP_DATA) {

@@ -91,6 +91,25 @@ static inline status_t handle_master_workers_ipc_info(worker_context_t *worker_c
     return SUCCESS;
 }
 
+static inline status_t handle_master_workers_ipc_info_jabatan(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
+    ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
+            worker_ctx->aes_key, worker_ctx->remote_nonce, &worker_ctx->remote_ctr,
+            ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n
+            );
+    if (deserialized_ircvdi.status != SUCCESS) {
+        LOG_ERROR("%sipc_deserialize gagal dengan status %d.", worker_ctx->label, deserialized_ircvdi.status);
+        CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+        return FAILURE;
+    }
+    CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+    ipc_protocol_t *received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
+    ipc_master_worker_info_jabatan_t *iinfoij = received_protocol->payload.ipc_master_worker_info_jabatan;
+    worker_ctx->jabatan = iinfoij->jabatan;
+    LOG_INFO("%sJabatan %d received from Master.", worker_ctx->label, (int)worker_ctx->jabatan);
+    CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+    return SUCCESS;
+}
+
 static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
             worker_ctx->aes_key, worker_ctx->remote_nonce, &worker_ctx->remote_ctr,

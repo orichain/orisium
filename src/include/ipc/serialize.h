@@ -2,10 +2,12 @@
 #define IPC_SERIALIZE_H
 
 #include "ipc/master_logic_idconn.h"
+#include "ipc/master_logic_listab.h"
 #include "ipc/master_logic_timesync.h"
 #include "ipc/master_worker_hello1_ack.h"
 #include "ipc/master_worker_hello2_ack.h"
 #include "ipc/master_worker_info.h"
+#include "ipc/master_worker_info_jabatan.h"
 #include "ipc/protocol.h"
 #include "ipc/udp_data.h"
 #include "ipc/udp_data_ack.h"
@@ -87,6 +89,14 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                            payload_fixed_size = IPC_MASTER_LOGIC_TIMESYNC_SIZE;
                                            break;
                                        }
+        case IPC_MASTER_LOGIC_LISTAB: {
+                                         payload_fixed_size = IPC_MASTER_LOGIC_LISTAB_SIZE;
+                                         break;
+                                     }
+        case IPC_MASTER_WORKER_INFO_JABATAN: {
+                                                 payload_fixed_size = IPC_MASTER_WORKER_INFO_JABATAN_SIZE;
+                                                 break;
+                                             }
         case IPC_WORKER_MASTER_HEARTBEAT: {
                                               payload_fixed_size = DOUBLE_ARRAY_SIZE;
                                               break;
@@ -263,6 +273,12 @@ static inline ssize_t_status_t ipc_serialize(const char *label, oritlsf_pool_t *
             break;
         case IPC_MASTER_LOGIC_TIMESYNC:
             result_pyld = ipc_serialize_master_logic_timesync(label, p->payload.ipc_master_logic_timesync, current_buffer, buffer_size, &offset);
+            break;
+        case IPC_MASTER_LOGIC_LISTAB:
+            result_pyld = ipc_serialize_master_logic_listab(label, p->payload.ipc_master_logic_listab, current_buffer, buffer_size, &offset);
+            break;
+        case IPC_MASTER_WORKER_INFO_JABATAN:
+            result_pyld = ipc_serialize_master_worker_info_jabatan(label, p->payload.ipc_master_worker_info_jabatan, current_buffer, buffer_size, &offset);
             break;
         case IPC_WORKER_WORKER_DATA:
             result_pyld = ipc_serialize_worker_worker_data(label, p->payload.ipc_worker_worker_data, current_buffer, buffer_size, &offset);

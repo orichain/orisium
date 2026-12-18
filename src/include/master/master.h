@@ -53,6 +53,7 @@ typedef struct {
     bool isactive;
     bool ishealthy;
     bool isready;
+    bool resync_pending;
     uint16_t task_count;
     uds_pair_pid_t *upp;
     worker_metrics_t *metrics;
@@ -166,6 +167,7 @@ void cleanup_workers(const char *label, master_context_t *master_ctx);
 status_t calculate_avgtt(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index);
 status_t check_workers_healthy(const char *label, master_context_t *master_ctx);
 status_t recreate_worker(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index);
+status_t restore_worker_state(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index);
 status_t handle_master_ipc_hello1(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, const char *worker_name, int *worker_uds_fd, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, worker_rekeying_t *rekeying, const char *worker_name, int *worker_uds_fd, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_master_ipc_heartbeat(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);

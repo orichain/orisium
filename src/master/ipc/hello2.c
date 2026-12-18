@@ -260,6 +260,9 @@ status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ct
         }
     }
     //----------------------------------------------------------------------
+    if (restore_worker_state(label, master_ctx, rcvd_wot, rcvd_index) != SUCCESS) {
+        LOG_ERROR("%sFailed to restore worker state.", label);
+    }
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
     return SUCCESS;
 }

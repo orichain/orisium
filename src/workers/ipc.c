@@ -5,6 +5,8 @@
 #include "workers/master_ipc_cmds.h"
 #include "workers/worker_ipc_data.h"
 #include "workers/worker_ipc_master_logic_idconn.h"
+#include "workers/worker_ipc_master_logic_listab.h"
+#include "workers/worker_ipc_master_logic_timesync.h"
 #include "workers/worker_ipc_jabatan_jobdesk.h"
 #include "workers/worker_ipc_logic_logic_timesync.h"
 #include "workers/worker_ipc_logic_logic_listab.h"
@@ -98,6 +100,24 @@ status_t handle_workers_ipc_event(worker_context_t *worker_ctx, void **worker_se
                         }
                         case IPC_MASTER_LOGIC_IDCONN: {
                             if (handle_worker_master_logic_idconn(worker_ctx, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
+                        case IPC_MASTER_LOGIC_LISTAB: {
+                            if (handle_worker_master_logic_listab(worker_ctx, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
+                        case IPC_MASTER_LOGIC_TIMESYNC: {
+                            if (handle_worker_master_logic_timesync(worker_ctx, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
+                        case IPC_MASTER_WORKER_INFO_JABATAN: {
+                            if (handle_master_workers_ipc_info_jabatan(worker_ctx, &ircvdi) != SUCCESS) {
                                 return FAILURE;
                             }
                             break;

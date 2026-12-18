@@ -62,6 +62,7 @@ status_t create_socket_pair(const char *label, master_context_t *master_ctx, wor
     session->isactive = true;
     session->ishealthy = true;
     session->isready = false;
+    session->resync_pending = false;
     security->kem_publickey = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
             &master_ctx->oritlsf_pool,
             KEM_PUBLICKEY_BYTES,
@@ -358,8 +359,48 @@ status_t recreate_worker(const char *label, master_context_t *master_ctx, worker
     if (setup_fork_worker(label, master_ctx, wot, index) != SUCCESS) {
         return FAILURE;
     }
+    master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
+    if (session == NULL) return FAILURE;
+    session->resync_pending = true;
     if (master_worker_info(label, master_ctx, wot, index, IT_READY) != SUCCESS) {
         return FAILURE;
     }
+    return SUCCESS;
+}
+
+status_t restore_worker_state(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index) {
+    master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
+    if (!session || !session->resync_pending) return SUCCESS;
+    if (master_worker_info_jabatan(label, master_ctx, wot, index, master_ctx->jabatan) != SUCCESS) {
+        LOG_ERROR("%sFailed to restore Jabatan to %s %u.", label, get_worker_name(wot), (unsigned)index);
+        return FAILURE;
+    }
+    if (wot == LOGIC) {
+        for (const orilink_ab_queue_t *entry = master_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
+            const ipc_master_logic_listab_t update = {
+                .operation_type = LOP_ADD,
+                .id_connection = entry->id_connection,
+                .remote_addr = entry->remote_addr,
+                .hb_interval = entry->metrics->hb_interval,
+                .sum_hb_interval = entry->metrics->sum_hb_interval,
+                .count_ack = entry->metrics->count_ack,
+                .last_ack = entry->metrics->last_ack,
+                .last_checkhealthy = entry->metrics->last_checkhealthy,
+                .last_task_started = entry->metrics->last_task_started,
+                .last_task_finished = entry->metrics->last_task_finished,
+                .longest_task_time = entry->metrics->longest_task_time,
+            };
+            if (master_logic_listab(label, master_ctx, index, &update) != SUCCESS) {
+                LOG_ERROR("%sFailed to restore LISTAB to LOGIC %u.", label, (unsigned)index);
+                return FAILURE;
+            }
+        }
+        if (master_logic_timesync(label, master_ctx, index) != SUCCESS) {
+            LOG_ERROR("%sFailed to restore TIMESYNC to LOGIC %u.", label, (unsigned)index);
+            return FAILURE;
+        }
+    }
+    session->resync_pending = false;
+    LOG_INFO("%sRestored state for %s %u.", label, get_worker_name(wot), (unsigned)index);
     return SUCCESS;
 }
