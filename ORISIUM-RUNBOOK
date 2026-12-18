@@ -1,6 +1,6 @@
 # Orisium — Status pengembangan
 
-Snapshot 19 Desember 2026. Acuan: `origin/main` pada `7d050b6`.
+Snapshot 19 Desember 2026. Acuan: `origin/main` pada `efa6b79`.
 
 ## Sudah masuk ke acuan
 
@@ -31,6 +31,15 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `7d050b6`.
   shared secret dan `id_connection`. COW memverifikasinya dengan PK genesis
   hanya untuk koneksi `CCN_AB`; SIO hanya menandatangani bila jabatannya AB.
   ACK duplikat diabaikan sebagai non-fatal.
+- `9ecc71e`: worker yang di-recreate menerima kembali state-nya setelah
+  `HELLO2` selesai. Jabatan dipulihkan untuk semua tipe worker; LOGIC juga
+  menerima snapshot LISTAB dan timesync dari master.
+- `ae5b6a2`: `first_start` dan `next_timesync_deadline` di `master_context_t`
+  diinisialisasi saat setup, karena konteks itu berada di stack.
+- `6695125`: saat worker COW/SIO di-recreate, slot `cow_c_session`/`sio_c_session`
+  miliknya dilepas dan LOGIC asal menerima `IDCONN DELETE`.
+- `efa6b79`: blok bootstrap lama yang seluruhnya dikomentari di event loop
+  master dihapus.
 
 ## Perubahan yang menyertai catatan ini
 
@@ -47,7 +56,6 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `7d050b6`.
   Handler heartbeat/ACK COW dan SIO belum memperbarui metrik per AB.
 - Antrean menyimpan alamat; pemilihan atau rotasi koneksi dari antrean belum
   terhubung ke alur koneksi Orilink.
-- Snapshot master belum dikirim kembali ke worker LOGIC yang respawn.
 - `IDCONN ADD` masih dikirim saat id ditugaskan, belum saat koneksi benar-benar
   secure atau heartbeat pertama; `IT_SECURE` belum dikirim worker mana pun.
 - Looping jobdesk setelah status koneksi diterima belum ada.
@@ -98,6 +106,16 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `7d050b6`.
   keduanya. Perubahan IP berarti mengubah genesis, menandatangani ulang dengan
   kunci IRJEN, lalu membangun dan men-deploy binary baru.
 - Snapshot master bersifat runtime dan tidak disimpan ke `dataab`.
+
+## Restore worker yang respawn
+
+- `recreate_worker()` menandai sesi `resync_pending`; setelah `HELLO2` worker
+  selesai, master mengirim jabatan ke worker itu.
+- Untuk LOGIC, master juga mengirim snapshot antrean AB dan snapshot timesync.
+- Slot COW/SIO lama dibersihkan; bila slot COW masih `in_use`, LOGIC asal
+  menerima `IDCONN DELETE`.
+- Uji kill PID di VM: LOGIC 0 dan COW 0 kembali, menerima jabatan, dan LOGIC 0
+  menerima dua entri LISTAB serta timesync dari master.
 
 ## Rencana pengembangan
 
