@@ -89,6 +89,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 											}
                                             jabatan_name = "IRJEN";
                                             LOG_INFO("%sIRJEN jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
+                                            LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
                                             break;
                                         }
                             case PRESIDEN: {
@@ -102,6 +103,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 														const orilink_ab_queue_t *ab = worker_ctx->orilink_ab_queue_head;
 														if (!ab) {
 															LOG_INFO("%sPRESIDEN jobdesk 1: LISTAB kosong, koneksi AB dilewati.", worker_ctx->label);
+															LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
 															break;
 														}
 														if (worker_master_logic_cow_connect(worker_ctx, &ab->remote_addr) != SUCCESS) {
@@ -110,6 +112,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 															CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
 															return FAILURE;
 														}
+														// Jobdesk 1 belum selesai: menunggu status koneksi dari COW.
 														break;
 													}
 													default: {
@@ -127,6 +130,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
                                          LOG_INFO("%sAB jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
                                          switch (tasksaatini) {
 											 case 1: {
+												 bool jobdesk_selesai = true;
 												 uint64_t_status_t now_rt = get_monotonic_time_ns(worker_ctx->label);
 												 if (now_rt.status != SUCCESS) {
 												     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
@@ -138,6 +142,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												     int64_t median_offset_ns = 0;
 												     if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
 												         LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
+												         jobdesk_selesai = false;
 												         if (!worker_ctx->shutdown_requested) {
 												             if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
 												                 LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
@@ -164,6 +169,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												         int64_t median_offset_ns = 0;
 												         if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
 												             LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
+												             jobdesk_selesai = false;
 												             if (!worker_ctx->shutdown_requested) {
 												                 if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
 												                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
@@ -188,6 +194,9 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												         LOG_INFO("%sAB Jobdesk 1 belum deadline, timesync dilewati.", worker_ctx->label);
 												     }
 												 }
+												 if (jobdesk_selesai) {
+												     LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
+												 }
 												 CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
 												 return SUCCESS;
 											 }
@@ -204,10 +213,10 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 											 }
                                              jabatan_name = "NOBODY";
                                              LOG_INFO("%sNOBODY jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
+                                             LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
                                              break;
                                          }
                         }
-                        LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
                         break;
                     }
         default: {
