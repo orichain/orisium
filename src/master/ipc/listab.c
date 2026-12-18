@@ -122,7 +122,16 @@ status_t handle_master_ipc_logic_master_listab(const char *label, master_context
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
         return FAILURE_IPYLD;
     }
+    LOG_INFO("%sLISTAB snapshot received from LOGIC %u: operation %u AB port %u id %llu.",
+            label, (unsigned)rcvd_index, (unsigned)update->operation_type,
+            (unsigned)ntohs(update->remote_addr.sin6_port),
+            (unsigned long long)update->id_connection);
     status_t status = apply_master_listab_snapshot(label, master_ctx, update);
+    if (status == SUCCESS) {
+        LOG_INFO("%sLISTAB snapshot applied from LOGIC %u: operation %u AB port %u.",
+                label, (unsigned)rcvd_index, (unsigned)update->operation_type,
+                (unsigned)ntohs(update->remote_addr.sin6_port));
+    }
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
     return status;
 }
