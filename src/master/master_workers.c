@@ -349,10 +349,51 @@ status_t setup_workers(const char *label, master_context_t *master_ctx) {
     return SUCCESS;
 }
 
+static void cleanup_worker_c_sessions(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index) {
+    if (wot == COW) {
+        for (uint8_t slot = 0; slot < MAX_CONNECTION_PER_COW_WORKER; ++slot) {
+            master_cow_c_session_t *session = &master_ctx->cow_c_session[(index * MAX_CONNECTION_PER_COW_WORKER) + slot];
+            if (!session->in_use) continue;
+            if (session->logic_index < MAX_LOGIC_WORKERS) {
+                const ipc_master_logic_idconn_t idconn = {
+                    .operation_type = IOP_DELETE,
+                    .connection_type = session->connection_type,
+                    .id_connection = session->id_connection,
+                    .remote_addr = session->remote_addr,
+                };
+                if (master_logic_idconn(label, master_ctx, session->logic_index, &idconn) != SUCCESS) {
+                    LOG_ERROR("%sFailed to notify LOGIC %u about removed Id Connection %llu.", label,
+                            (unsigned)session->logic_index, (unsigned long long)session->id_connection);
+                }
+            }
+            *session = (master_cow_c_session_t){
+                .cow_index = 0xff,
+                .logic_index = 0xff,
+                .in_use = false,
+                .in_secure = false,
+                .connection_type = CCN_UNKNOWN,
+                .id_connection = UINT64_MAX,
+            };
+        }
+    } else if (wot == SIO) {
+        for (uint8_t slot = 0; slot < MAX_CONNECTION_PER_SIO_WORKER; ++slot) {
+            master_sio_c_session_t *session = &master_ctx->sio_c_session[(index * MAX_CONNECTION_PER_SIO_WORKER) + slot];
+            if (!session->in_use) continue;
+            *session = (master_sio_c_session_t){
+                .sio_index = 0xff,
+                .in_use = false,
+                .in_secure = false,
+                .id_connection = UINT64_MAX,
+            };
+        }
+    }
+}
+
 status_t recreate_worker(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index) {
     if (close_worker(label, master_ctx, wot, index) != SUCCESS) {
         return FAILURE;
     }
+    cleanup_worker_c_sessions(label, master_ctx, wot, index);
     if (create_socket_pair(label, master_ctx, wot, index) != SUCCESS) {
         return FAILURE;
     }
