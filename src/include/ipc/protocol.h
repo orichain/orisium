@@ -14,6 +14,10 @@ typedef enum {
     IPC_WORKER_MASTER_HELLO2 = (uint8_t)0x02,
     IPC_MASTER_WORKER_HELLO2_ACK = (uint8_t)0x03,
 
+	IPC_LOGIC_MASTER_TIMESYNC = (uint8_t)0xed,
+	IPC_MASTER_LOGIC_LISTAB = (uint8_t)0xee,
+	IPC_MASTER_WORKER_INFO_JABATAN = (uint8_t)0xef,
+	IPC_MASTER_LOGIC_TIMESYNC = (uint8_t)0xf0,
 	IPC_LOGIC_MASTER_LISTAB = (uint8_t)0xf1,
 	IPC_MASTER_LOGIC_IDCONN = (uint8_t)0xf2,
 	IPC_LOGIC_COW_CONNECT = (uint8_t)0xf3,
@@ -30,6 +34,35 @@ typedef enum {
     IPC_WORKER_MASTER_HEARTBEAT = (uint8_t)0xfe,
     IPC_MASTER_WORKER_INFO = (uint8_t)0xff
 } ipc_protocol_type_t;
+
+typedef struct {
+	uint8_t session_index;
+	uint8_t first_start;
+    uint64_t next_timesync_deadline;
+} ipc_logic_master_timesync_t;
+
+typedef struct {
+	listop_type_t operation_type;
+    uint64_t id_connection;
+    struct sockaddr_in6 remote_addr;
+    double hb_interval;
+    double sum_hb_interval;
+    double count_ack;
+    uint64_t last_ack;
+    uint64_t last_checkhealthy;
+    uint64_t last_task_started;
+    uint64_t last_task_finished;
+    uint64_t longest_task_time;
+} ipc_master_logic_listab_t;
+
+typedef struct {
+	jabatan_t jabatan;
+} ipc_master_worker_info_jabatan_t;
+
+typedef struct {
+	uint8_t first_start;
+    uint64_t next_timesync_deadline;
+} ipc_master_logic_timesync_t;
 
 typedef struct {
     uint8_t session_index;
@@ -221,6 +254,8 @@ typedef struct {
 		ipc_master_worker_info_t *ipc_master_worker_info;
 		ipc_worker_master_heartbeat_t *ipc_worker_master_heartbeat;
         ipc_master_logic_idconn_t *ipc_master_logic_idconn;
+        ipc_logic_master_timesync_t *ipc_logic_master_timesync;
+        ipc_master_logic_timesync_t *ipc_master_logic_timesync;
         ipc_udp_data_t *ipc_udp_data;
         ipc_udp_data_ack_t *ipc_udp_data_ack;
         ipc_worker_master_hello1_t *ipc_worker_master_hello1;
@@ -268,6 +303,10 @@ static inline void CLOSE_IPC_PROTOCOL(oritlsf_pool_t *pool, ipc_protocol_t **pro
 				oritlsf_free(pool, (void **)&x->payload.ipc_logic_cow_connect);
 			} else if (x->type == IPC_MASTER_LOGIC_IDCONN) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_master_logic_idconn);
+			} else if (x->type == IPC_LOGIC_MASTER_TIMESYNC) {
+				oritlsf_free(pool, (void **)&x->payload.ipc_logic_master_timesync);
+			} else if (x->type == IPC_MASTER_LOGIC_TIMESYNC) {
+				oritlsf_free(pool, (void **)&x->payload.ipc_master_logic_timesync);
 			} else if (x->type == IPC_WORKER_WORKER_DATA) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_worker_data);
 			} else if (x->type == IPC_UDP_DATA) {

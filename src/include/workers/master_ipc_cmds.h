@@ -458,6 +458,32 @@ static inline status_t worker_master_jabatan_jobdesk(worker_context_t *ctx, work
     return SUCCESS;
 }
 
+static inline status_t worker_master_snapshot_timesync(worker_context_t *ctx)
+{
+    if (*ctx->wot != LOGIC) return FAILURE_IPYLD;
+    const ipc_logic_master_timesync_t update = {
+        .session_index = 0xff,
+        .first_start = ctx->first_start,
+        .next_timesync_deadline = ctx->next_timesync_deadline,
+    };
+    ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_master_timesync(
+            ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &update);
+    if (cmd.status != SUCCESS) return cmd.status;
+
+    if (ctx->is_rekeying) {
+        status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
+                ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
+        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+        return queued;
+    }
+    ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
+            ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
+            ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
+    CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+    if (sent.status != SUCCESS) LOG_ERROR("%sFailed to send timesync snapshot to master.", ctx->label);
+    return sent.status;
+}
+
 static inline status_t worker_master_logic_logic_timesync(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t first_start, uint64_t next_timesync_deadline) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_logic_timesync(
             ctx->label,

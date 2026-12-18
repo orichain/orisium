@@ -2,6 +2,7 @@
 #define IPC_SERIALIZE_H
 
 #include "ipc/master_logic_idconn.h"
+#include "ipc/master_logic_timesync.h"
 #include "ipc/master_worker_hello1_ack.h"
 #include "ipc/master_worker_hello2_ack.h"
 #include "ipc/master_worker_info.h"
@@ -20,6 +21,7 @@
 #include "ipc/logic_logic_timesync.h"
 #include "ipc/logic_logic_listab.h"
 #include "ipc/logic_master_listab.h"
+#include "ipc/logic_master_timesync.h"
 #include "ipc/logic_cow_connect.h"
 #include "log.h"
 #include "utilities.h"
@@ -69,6 +71,10 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                           payload_fixed_size = IPC_LOGIC_MASTER_LISTAB_SIZE;
                                           break;
                                       }
+        case IPC_LOGIC_MASTER_TIMESYNC: {
+                                           payload_fixed_size = IPC_LOGIC_MASTER_TIMESYNC_SIZE;
+                                           break;
+                                       }
         case IPC_LOGIC_COW_CONNECT: {
                                          payload_fixed_size = IPC_LOGIC_COW_CONNECT_SIZE;
                                          break;
@@ -77,6 +83,10 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                           payload_fixed_size = IPC_MASTER_LOGIC_IDCONN_SIZE;
                                           break;
                                       }
+        case IPC_MASTER_LOGIC_TIMESYNC: {
+                                           payload_fixed_size = IPC_MASTER_LOGIC_TIMESYNC_SIZE;
+                                           break;
+                                       }
         case IPC_WORKER_MASTER_HEARTBEAT: {
                                               payload_fixed_size = DOUBLE_ARRAY_SIZE;
                                               break;
@@ -242,11 +252,17 @@ static inline ssize_t_status_t ipc_serialize(const char *label, oritlsf_pool_t *
         case IPC_LOGIC_MASTER_LISTAB:
             result_pyld = ipc_serialize_logic_master_listab(label, p->payload.ipc_logic_master_listab, current_buffer, buffer_size, &offset);
             break;
+        case IPC_LOGIC_MASTER_TIMESYNC:
+            result_pyld = ipc_serialize_logic_master_timesync(label, p->payload.ipc_logic_master_timesync, current_buffer, buffer_size, &offset);
+            break;
         case IPC_LOGIC_COW_CONNECT:
             result_pyld = ipc_serialize_logic_cow_connect(label, p->payload.ipc_logic_cow_connect, current_buffer, buffer_size, &offset);
             break;
         case IPC_MASTER_LOGIC_IDCONN:
             result_pyld = ipc_serialize_master_logic_idconn(label, p->payload.ipc_master_logic_idconn, current_buffer, buffer_size, &offset);
+            break;
+        case IPC_MASTER_LOGIC_TIMESYNC:
+            result_pyld = ipc_serialize_master_logic_timesync(label, p->payload.ipc_master_logic_timesync, current_buffer, buffer_size, &offset);
             break;
         case IPC_WORKER_WORKER_DATA:
             result_pyld = ipc_serialize_worker_worker_data(label, p->payload.ipc_worker_worker_data, current_buffer, buffer_size, &offset);

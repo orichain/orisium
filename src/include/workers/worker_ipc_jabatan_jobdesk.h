@@ -163,6 +163,9 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												                 return FAILURE;
 												             }
 												         }
+												         if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {
+												             LOG_ERROR("%sFailed to send timesync snapshot to master.", worker_ctx->label);
+												         }
 												     }
 												 } else {
 												     if (now_rt.r_uint64_t >= worker_ctx->next_timesync_deadline) {
@@ -188,6 +191,9 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
 												                     return FAILURE;
 												                 }
+												             }
+												             if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {
+												                 LOG_ERROR("%sFailed to send timesync snapshot to master.", worker_ctx->label);
 												             }
 												         }
 												     } else {

@@ -258,6 +258,24 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                           result_pyld = ipc_deserialize_logic_master_listab(label, p, buffer, len, &current_buffer_offset);
                                           break;
                                       }
+        case IPC_LOGIC_MASTER_TIMESYNC: {
+                                           if (len - current_buffer_offset != fixed_payload_size) {
+                                               LOG_ERROR("%sUkuran payload IPC_LOGIC_MASTER_TIMESYNC tidak valid.", label);
+                                               CLOSE_IPC_PROTOCOL(pool, &p);
+                                               result.status = FAILURE_IPYLD;
+                                               return result;
+                                           }
+                                           ipc_logic_master_timesync_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                           if (!payload) {
+                                               LOG_ERROR("%sFailed to allocate IPC_LOGIC_MASTER_TIMESYNC payload.", label);
+                                               CLOSE_IPC_PROTOCOL(pool, &p);
+                                               result.status = FAILURE_NOMEM;
+                                               return result;
+                                           }
+                                           p->payload.ipc_logic_master_timesync = payload;
+                                           result_pyld = ipc_deserialize_logic_master_timesync(label, p, buffer, len, &current_buffer_offset);
+                                           break;
+                                       }
         case IPC_LOGIC_COW_CONNECT: {
                                          if (len - current_buffer_offset != fixed_payload_size) {
                                              LOG_ERROR("%sUkuran payload IPC_LOGIC_COW_CONNECT tidak valid.", label);
@@ -294,6 +312,24 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                           result_pyld = ipc_deserialize_master_logic_idconn(label, p, buffer, len, &current_buffer_offset);
                                           break;
                                       }
+        case IPC_MASTER_LOGIC_TIMESYNC: {
+                                           if (len - current_buffer_offset != fixed_payload_size) {
+                                               LOG_ERROR("%sUkuran payload IPC_MASTER_LOGIC_TIMESYNC tidak valid.", label);
+                                               CLOSE_IPC_PROTOCOL(pool, &p);
+                                               result.status = FAILURE_IPYLD;
+                                               return result;
+                                           }
+                                           ipc_master_logic_timesync_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                           if (!payload) {
+                                               LOG_ERROR("%sFailed to allocate IPC_MASTER_LOGIC_TIMESYNC payload.", label);
+                                               CLOSE_IPC_PROTOCOL(pool, &p);
+                                               result.status = FAILURE_NOMEM;
+                                               return result;
+                                           }
+                                           p->payload.ipc_master_logic_timesync = payload;
+                                           result_pyld = ipc_deserialize_master_logic_timesync(label, p, buffer, len, &current_buffer_offset);
+                                           break;
+                                       }
         case IPC_WORKER_MASTER_HEARTBEAT: {
                                               if (current_buffer_offset + fixed_payload_size > len) {
                                                   LOG_ERROR("%sBuffer terlalu kecil untuk IPC_WORKER_MASTER_HEARTBEAT fixed header.", label);

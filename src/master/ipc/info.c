@@ -442,3 +442,28 @@ status_t handle_worker_ipc_logic_logic_timesync(const char *label, master_contex
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
     return SUCCESS;
 }
+
+status_t handle_master_ipc_logic_master_timesync(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
+    ipc_protocol_t_status_t deserialized = ipc_deserialize(label, &master_ctx->oritlsf_pool,
+            security->aes_key, security->remote_nonce, &security->remote_ctr,
+            ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n);
+    CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+    if (deserialized.status != SUCCESS) {
+        LOG_ERROR("%sFailed to deserialize IPC_LOGIC_MASTER_TIMESYNC.", label);
+        return deserialized.status;
+    }
+    ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
+    const ipc_logic_master_timesync_t *update = received->payload.ipc_logic_master_timesync;
+    if (rcvd_wot != LOGIC || rcvd_index >= MAX_LOGIC_WORKERS || update->session_index != 0xff) {
+        LOG_ERROR("%sInvalid LOGIC MASTER TIMESYNC route.", label);
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
+        return FAILURE_IPYLD;
+    }
+    master_ctx->first_start = update->first_start;
+    master_ctx->next_timesync_deadline = update->next_timesync_deadline;
+    LOG_INFO("%sTIMESYNC snapshot received from LOGIC %u: first_start %u next_timesync_deadline %llu.",
+            label, (unsigned)rcvd_index, (unsigned)update->first_start,
+            (unsigned long long)update->next_timesync_deadline);
+    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
+    return SUCCESS;
+}
