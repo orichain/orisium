@@ -91,7 +91,13 @@ typedef enum {
 } listop_type_t;
 
 typedef enum {
-    CCN_AB = (uint8_t)0x00
+    IOP_ADD = (uint8_t)0x00,
+    IOP_DELETE = (uint8_t)0x01
+} idcop_type_t;
+
+typedef enum {
+	CCN_UNKNOWN = (uint8_t)0x00,
+    CCN_AB = (uint8_t)0x01
 } cowconn_type_t;
 
 typedef enum {
