@@ -26,12 +26,22 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
             }
             switch (rcvd_wot) {
                 case SIO: {
+                    if (iinfoi->session_index >= MAX_CONNECTION_PER_SIO_WORKER) {
+                        LOG_ERROR("%sIndeks sesi %s %d di luar batas.", label, get_worker_name(rcvd_wot), iinfoi->session_index);
+                        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+                        return FAILURE;
+                    }
                     master_ctx->sio_c_session[(rcvd_index * MAX_CONNECTION_PER_SIO_WORKER) + iinfoi->session_index].sio_index = 0xff;
                     master_ctx->sio_c_session[(rcvd_index * MAX_CONNECTION_PER_SIO_WORKER) + iinfoi->session_index].in_use = false;
                     master_ctx->sio_c_session[(rcvd_index * MAX_CONNECTION_PER_SIO_WORKER) + iinfoi->session_index].in_secure = false;
                     break;
                 }
                 case COW: {
+                    if (iinfoi->session_index >= MAX_CONNECTION_PER_COW_WORKER) {
+                        LOG_ERROR("%sIndeks sesi %s %d di luar batas.", label, get_worker_name(rcvd_wot), iinfoi->session_index);
+                        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+                        return FAILURE;
+                    }
                     master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index].cow_index = 0xff;
                     master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index].in_use = false;
                     master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index].in_secure = false;
@@ -46,10 +56,20 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
         case IT_SECURE: {
             switch (rcvd_wot) {
                 case SIO: {
+                    if (iinfoi->session_index >= MAX_CONNECTION_PER_SIO_WORKER) {
+                        LOG_ERROR("%sIndeks sesi %s %d di luar batas.", label, get_worker_name(rcvd_wot), iinfoi->session_index);
+                        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+                        return FAILURE;
+                    }
                     master_ctx->sio_c_session[(rcvd_index * MAX_CONNECTION_PER_SIO_WORKER) + iinfoi->session_index].in_secure = true;
                     break;
                 }
                 case COW: {
+                    if (iinfoi->session_index >= MAX_CONNECTION_PER_COW_WORKER) {
+                        LOG_ERROR("%sIndeks sesi %s %d di luar batas.", label, get_worker_name(rcvd_wot), iinfoi->session_index);
+                        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+                        return FAILURE;
+                    }
                     master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index].in_secure = true;
                     break;
                 }

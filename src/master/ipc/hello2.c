@@ -190,7 +190,7 @@ status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ct
         master_ctx->all_workers_is_ready = true;
         for (uint8_t indexrdy = 0; indexrdy < MAX_SIO_WORKERS; ++indexrdy) {
             master_worker_session_t *indexrdy_session = get_master_worker_session(master_ctx, SIO, indexrdy);
-            if (session == NULL) {
+            if (indexrdy_session == NULL) {
                 CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
                 return FAILURE;
             }
@@ -202,7 +202,7 @@ status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ct
         if (master_ctx->all_workers_is_ready) {
             for (uint8_t indexrdy = 0; indexrdy < MAX_LOGIC_WORKERS; ++indexrdy) {
                 master_worker_session_t *indexrdy_session = get_master_worker_session(master_ctx, LOGIC, indexrdy);
-                if (session == NULL) {
+                if (indexrdy_session == NULL) {
                     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
                     return FAILURE;
                 }
@@ -215,7 +215,7 @@ status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ct
         if (master_ctx->all_workers_is_ready) {
             for (uint8_t indexrdy = 0; indexrdy < MAX_COW_WORKERS; ++indexrdy) {
                 master_worker_session_t *indexrdy_session = get_master_worker_session(master_ctx, COW, indexrdy);
-                if (session == NULL) {
+                if (indexrdy_session == NULL) {
                     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
                     return FAILURE;
                 }
@@ -228,7 +228,7 @@ status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ct
         if (master_ctx->all_workers_is_ready) {
             for (uint8_t indexrdy = 0; indexrdy < MAX_DBR_WORKERS; ++indexrdy) {
                 master_worker_session_t *indexrdy_session = get_master_worker_session(master_ctx, DBR, indexrdy);
-                if (session == NULL) {
+                if (indexrdy_session == NULL) {
                     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
                     return FAILURE;
                 }
@@ -241,7 +241,7 @@ status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ct
         if (master_ctx->all_workers_is_ready) {
             for (uint8_t indexrdy = 0; indexrdy < MAX_DBW_WORKERS; ++indexrdy) {
                 master_worker_session_t *indexrdy_session = get_master_worker_session(master_ctx, DBW, indexrdy);
-                if (session == NULL) {
+                if (indexrdy_session == NULL) {
                     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
                     return FAILURE;
                 }
