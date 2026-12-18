@@ -374,5 +374,9 @@ status_t handle_workers_ipc_udp_data_sio_hello4_ack(worker_context_t *worker_ctx
     session->heartbeat.heartbeat_ack.ack_sent = true;
     session->heartbeat.heartbeat_ack.rcvd = false;
     //======================================================================
+    if (worker_master_info(worker_ctx, identity->local_session_index, IT_SECURE) != SUCCESS) {
+        LOG_ERROR("%sFailed to send IT_SECURE to Master.", worker_ctx->label);
+    }
+    //======================================================================
     return SUCCESS;
 }

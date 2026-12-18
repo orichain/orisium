@@ -435,6 +435,10 @@ status_t handle_workers_ipc_udp_data_cow_hello4(worker_context_t *worker_ctx, ip
 		security->remote_data_ctr[illp] = security->remote_ctr;
 	}
     //======================================================================
+    if (worker_master_info(worker_ctx, identity->local_session_index, IT_SECURE) != SUCCESS) {
+        LOG_ERROR("%sFailed to send IT_SECURE to Master.", worker_ctx->label);
+    }
+    //======================================================================
     session->hello4_ack.rcvd_time = current_time.r_uint64_t;
     uint64_t interval_ull;
     uint8_t strycount;
