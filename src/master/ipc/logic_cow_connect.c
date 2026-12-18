@@ -47,7 +47,8 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
         request.src_wot != LOGIC || request.src_index != rcvd_index ||
         request.src_session_index != 0xff || request.dst_wot != COW ||
         request.dst_index != 0xff || request.dst_session_index != 0xff ||
-        request.session_index != 0xff || request.id_connection != UINT64_MAX ||
+        request.session_index != 0xff || request.connection_type != CCN_AB ||
+        request.id_connection != UINT64_MAX ||
         request.remote_addr.sin6_port == 0) {
         LOG_ERROR("%sInvalid LOGIC COW CONNECT request.", label);
         return FAILURE_IPYLD;

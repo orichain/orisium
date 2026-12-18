@@ -6,7 +6,7 @@
 #include "utilities.h"
 
 enum {
-    IPC_LOGIC_COW_CONNECT_SIZE = 7 * sizeof(uint8_t) + sizeof(uint64_t) + SOCKADDR_IN6_SIZE
+    IPC_LOGIC_COW_CONNECT_SIZE = 8 * sizeof(uint8_t) + sizeof(uint64_t) + SOCKADDR_IN6_SIZE
 };
 
 static inline status_t ipc_serialize_logic_cow_connect(
@@ -27,6 +27,7 @@ static inline status_t ipc_serialize_logic_cow_connect(
     *cursor++ = payload->dst_index;
     *cursor++ = payload->dst_session_index;
     *cursor++ = payload->session_index;
+    *cursor++ = (uint8_t)payload->connection_type;
 
     const uint64_t id_connection_be = htobe64(payload->id_connection);
     memcpy(cursor, &id_connection_be, sizeof(id_connection_be));
@@ -54,6 +55,7 @@ static inline status_t ipc_deserialize_logic_cow_connect(
     payload->dst_index = *cursor++;
     payload->dst_session_index = *cursor++;
     payload->session_index = *cursor++;
+    payload->connection_type = (cowconn_type_t)*cursor++;
 
     uint64_t id_connection_be;
     memcpy(&id_connection_be, cursor, sizeof(id_connection_be));

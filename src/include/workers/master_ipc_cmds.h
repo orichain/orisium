@@ -506,7 +506,7 @@ static inline status_t worker_master_logic_logic_timesync(worker_context_t *ctx,
 }
 
 static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, listop_type_t operation,
-        const struct sockaddr_in6 *remote_addr, const node_metrics_t *metrics)
+        const struct sockaddr_in6 *remote_addr, const node_metrics_t *metrics, uint64_t id_connection)
 {
     if (*ctx->wot != LOGIC || ctx->jabatan == AB || !remote_addr || (!metrics && operation != LOP_DELETE)) {
         LOG_ERROR("%sInvalid LISTAB broadcast request.", ctx->label);
@@ -522,6 +522,7 @@ static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, l
         .dst_index = 0xff,
         .dst_session_index = 0xff,
         .operation_type = operation,
+        .id_connection = id_connection,
         .remote_addr = *remote_addr,
         .hb_interval = metrics->hb_interval,
         .sum_hb_interval = metrics->sum_hb_interval,
@@ -563,6 +564,7 @@ static inline status_t worker_master_logic_cow_connect(worker_context_t *ctx,
         .dst_index = 0xff,
         .dst_session_index = 0xff,
         .session_index = 0xff,
+        .connection_type = CCN_AB,
         .id_connection = UINT64_MAX,
         .remote_addr = *remote_addr,
     };

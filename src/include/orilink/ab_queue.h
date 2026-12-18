@@ -40,6 +40,7 @@ static inline status_t orilink_add_tail_ab_queue(
         oritlsf_free(pool, (void **)&node);
         return FAILURE;
     }
+    node->id_connection = UINT64_MAX;
     node->remote_addr = *remote_addr;
     orilink_add_tail_ab_queue_internal(head, tail, node);
     return SUCCESS;

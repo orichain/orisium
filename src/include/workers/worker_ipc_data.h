@@ -173,7 +173,7 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 if (worker_master_info_jabatan(worker_ctx, 0xff, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
                                 if (broadcast_status == SUCCESS && !ab_queue_was_initialized && worker_ctx->ab_queue_initialized) {
                                     for (const orilink_ab_queue_t *entry = worker_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
-                                        broadcast_status = worker_master_logic_logic_listab(worker_ctx, LOP_ADD, &entry->remote_addr, entry->metrics);
+                                        broadcast_status = worker_master_logic_logic_listab(worker_ctx, LOP_ADD, &entry->remote_addr, entry->metrics, entry->id_connection);
                                         if (broadcast_status != SUCCESS) break;
                                     }
                                 }

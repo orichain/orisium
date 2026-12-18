@@ -23,7 +23,8 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
     const ipc_logic_cow_connect_t *request = received_protocol->payload.ipc_logic_cow_connect;
     if (request->src_wot != LOGIC || request->src_index >= MAX_LOGIC_WORKERS ||
         request->dst_wot != COW || request->dst_index != *worker_ctx->index ||
-        request->dst_session_index != request->session_index) {
+        request->dst_session_index != request->session_index ||
+        request->connection_type != CCN_AB) {
         LOG_ERROR("%sInvalid LOGIC COW CONNECT assignment.", worker_ctx->label);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_IPYLD;
