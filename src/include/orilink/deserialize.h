@@ -372,6 +372,12 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
         result.status = FAILURE_OPYLD;
         return result;
     }
+    if (current_buffer_offset != len) {
+        LOG_ERROR("%sTrailing %zu byte after Orilink payload.", label, len - current_buffer_offset);
+        CLOSE_ORILINK_PROTOCOL(pool, &p);
+        result.status = FAILURE_OPYLD;
+        return result;
+    }
     if (memcmp(
                 key_aes,
                 key0,

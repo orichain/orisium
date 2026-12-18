@@ -508,6 +508,12 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
         result.status = FAILURE_IPYLD;
         return result;
     }
+    if (current_buffer_offset != len) {
+        LOG_ERROR("%sTrailing %zu byte after IPC payload.", label, len - current_buffer_offset);
+        CLOSE_IPC_PROTOCOL(pool, &p);
+        result.status = FAILURE_IPYLD;
+        return result;
+    }
     if (memcmp(
                 key_aes,
                 key0,
