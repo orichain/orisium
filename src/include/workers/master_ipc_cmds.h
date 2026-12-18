@@ -638,7 +638,7 @@ static inline status_t worker_master_logic_cow_connect(worker_context_t *ctx,
         .dst_index = 0xff,
         .dst_session_index = 0xff,
         .session_index = 0xff,
-        .connection_type = CCN_AB,
+        .connection_type = CCN_AB_TIMESYNC,
         .id_connection = UINT64_MAX,
         .remote_addr = *remote_addr,
     };

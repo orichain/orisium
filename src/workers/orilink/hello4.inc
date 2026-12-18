@@ -315,7 +315,7 @@ status_t handle_workers_ipc_udp_data_cow_hello4(worker_context_t *worker_ctx, ip
     session->hello4_ack.ack_sent_try_count++;
     session->hello4_ack.ack_sent_time = current_time.r_uint64_t;
     //======================================================================
-    // Tanda tangan identitas AB untuk koneksi CCN_AB
+    // Tanda tangan identitas AB untuk koneksi CCN_AB_TIMESYNC
     //======================================================================
     uint8_t ab_signature[SIGN_GENERATE_SIGNATURE_BBYTES];
     memset(ab_signature, 0, sizeof(ab_signature));

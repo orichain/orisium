@@ -18,7 +18,7 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
 
     ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
     const ipc_master_logic_idconn_t *update = received->payload.ipc_master_logic_idconn;
-    if (*worker_ctx->wot != LOGIC || !update || update->connection_type != CCN_AB) {
+    if (*worker_ctx->wot != LOGIC || !update || update->connection_type != CCN_AB_TIMESYNC) {
         LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_IDCONN route.", worker_ctx->label);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
         return FAILURE_IPYLD;

@@ -211,9 +211,9 @@ status_t handle_workers_ipc_udp_data_sio_hello4_ack(worker_context_t *worker_ctx
     memcpy(&remote_id_be, decrypted_remote_identity + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t), sizeof(uint64_t));
     uint64_t remote_id = be64toh(remote_id_be);
     //----------------------------------------------------------------------
-    // Verifikasi identitas AB untuk koneksi CCN_AB
+    // Verifikasi identitas AB untuk koneksi CCN_AB_TIMESYNC
     //----------------------------------------------------------------------
-    if (session->connection_type == CCN_AB) {
+    if (session->connection_type == CCN_AB_TIMESYNC) {
         const uint8_t (*ab_signing_public_key)[SIGN_PUBLICKEY_BYTES] = NULL;
         for (size_t i = 0; i < GENESIS_AB_COUNT; i++) {
             if (memcmp(&remote_addr->sin6_addr, *genesis_ab_entries[i].ip_address, IPV6_ADDRESS_LEN) == 0) {
