@@ -165,6 +165,7 @@ typedef struct {
             sizeof(uint64_t) +
             AES_TAG_BYTES
     ];
+    uint8_t ab_signature[SIGN_GENERATE_SIGNATURE_BBYTES];
 } orilink_hello4_ack_t;
 
 typedef struct {

@@ -315,6 +315,39 @@ status_t handle_workers_ipc_udp_data_cow_hello4(worker_context_t *worker_ctx, ip
     session->hello4_ack.ack_sent_try_count++;
     session->hello4_ack.ack_sent_time = current_time.r_uint64_t;
     //======================================================================
+    // Tanda tangan identitas AB untuk koneksi CCN_AB
+    //======================================================================
+    uint8_t ab_signature[SIGN_GENERATE_SIGNATURE_BBYTES];
+    memset(ab_signature, 0, sizeof(ab_signature));
+    {
+        uint8_t ab_auth_message[ORILINK_AB_AUTH_MESSAGE_SIZE];
+        size_t ab_auth_len = orilink_ab_auth_message(ab_auth_message, security->kem_sharedsecret, identity->id_connection);
+        nodekeys_t *own_keys = NULL;
+        int nk_rc = nodekeys_keys_get_last(worker_ctx->label, &worker_ctx->oritlsf_pool, g_nodekeys_env, g_nodekeys_keys, &own_keys);
+        if (nk_rc != MDB_SUCCESS || !own_keys) {
+            LOG_ERROR("%sFailed to read nodekeys for AB signature.", worker_ctx->label);
+            memset(ab_auth_message, 0, sizeof(ab_auth_message));
+            CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+            CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received_orilink_protocol);
+            return FAILURE;
+        }
+        size_t ab_signature_len = sizeof(ab_signature);
+        if (SIGN_GENERATE_SIGNATURE(ab_signature, &ab_signature_len, ab_auth_message, ab_auth_len, own_keys->sgn_privatekey) != 0) {
+            LOG_ERROR("%sFailed to sign AB handshake identity.", worker_ctx->label);
+            memset(own_keys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
+            memset(own_keys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
+            oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&own_keys);
+            memset(ab_auth_message, 0, sizeof(ab_auth_message));
+            CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+            CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received_orilink_protocol);
+            return FAILURE;
+        }
+        memset(own_keys->sgn_privatekey, 0, SIGN_PRIVATEKEY_BYTES);
+        memset(own_keys->kem_privatekey, 0, KEM_PRIVATEKEY_BYTES);
+        oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&own_keys);
+        memset(ab_auth_message, 0, sizeof(ab_auth_message));
+    }
+    //======================================================================
     l_inc_ctr = 0x01;
     orilink_protocol_t_status_t orilink_cmd_result = orilink_prepare_cmd_hello4_ack(
         worker_ctx->label,
@@ -329,6 +362,7 @@ status_t handle_workers_ipc_udp_data_cow_hello4(worker_context_t *worker_ctx, ip
         identity->id_connection,
         encrypted_remote_identity1,
         encrypted_local_identity1,
+        ab_signature,
         session->hello4_ack.ack_sent_try_count
     );
     if (orilink_cmd_result.status != SUCCESS) {

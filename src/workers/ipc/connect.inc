@@ -46,6 +46,7 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
     }
     orilink_identity_t *identity = session->identity;
     orilink_security_t *security = session->security;
+    session->connection_type = request->connection_type;
     identity->remote_addr = *remote_addr;
     //======================================================================
     // Initalize Or FAILURE Now

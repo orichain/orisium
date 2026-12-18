@@ -48,6 +48,7 @@ static inline status_t setup_cow_session(worker_context_t *ctx, cow_c_session_t 
     //----------------------------------------------------------------------
     setup_oricle_double(single_session->retry, (double)0);
     setup_oricle_double(single_session->rtt, (double)0);
+    single_session->connection_type = CCN_UNKNOWN;
     orilink_identity_t *identity = single_session->identity;
     orilink_security_t *security = single_session->security;
     identity->id_connection = 0xffffffffffffffff;

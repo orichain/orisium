@@ -211,6 +211,36 @@ status_t handle_workers_ipc_udp_data_sio_hello4_ack(worker_context_t *worker_ctx
     memcpy(&remote_id_be, decrypted_remote_identity + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t), sizeof(uint64_t));
     uint64_t remote_id = be64toh(remote_id_be);
     //----------------------------------------------------------------------
+    // Verifikasi identitas AB untuk koneksi CCN_AB
+    //----------------------------------------------------------------------
+    if (session->connection_type == CCN_AB) {
+        const uint8_t (*ab_signing_public_key)[SIGN_PUBLICKEY_BYTES] = NULL;
+        for (size_t i = 0; i < GENESIS_AB_COUNT; i++) {
+            if (memcmp(&remote_addr->sin6_addr, *genesis_ab_entries[i].ip_address, IPV6_ADDRESS_LEN) == 0) {
+                ab_signing_public_key = genesis_ab_entries[i].signing_public_key;
+                break;
+            }
+        }
+        if (!ab_signing_public_key) {
+            LOG_ERROR("%sAB address is not registered in genesis.", worker_ctx->label);
+            CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+            CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received_orilink_protocol);
+            return FAILURE;
+        }
+        uint8_t ab_auth_message[ORILINK_AB_AUTH_MESSAGE_SIZE];
+        size_t ab_auth_len = orilink_ab_auth_message(ab_auth_message, security->kem_sharedsecret, identity->id_connection);
+        status_t ab_auth = SIGN_VERIFY_SIGNATURE(ohello4_ack->ab_signature, sizeof(ohello4_ack->ab_signature),
+                ab_auth_message, ab_auth_len, *ab_signing_public_key) == 0 ? SUCCESS : FAILURE;
+        memset(ab_auth_message, 0, sizeof(ab_auth_message));
+        if (ab_auth != SUCCESS) {
+            LOG_ERROR("%sAB signature verification failed.", worker_ctx->label);
+            CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+            CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received_orilink_protocol);
+            return FAILURE;
+        }
+        LOG_INFO("%sAB identity verified.", worker_ctx->label);
+    }
+    //----------------------------------------------------------------------
     uint64_t_status_t current_time = get_monotonic_time_ns(worker_ctx->label);
     if (current_time.status != SUCCESS) {
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);

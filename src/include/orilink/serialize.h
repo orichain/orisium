@@ -70,7 +70,8 @@ static inline size_t calculate_orilink_payload_fixed_size(const char *label, ori
                                          sizeof(uint8_t) +
                                          sizeof(uint8_t) +
                                          sizeof(uint64_t) +
-                                         AES_TAG_BYTES;
+                                         AES_TAG_BYTES +
+                                         SIGN_GENERATE_SIGNATURE_BBYTES;
                                      break;
                                  }
         case ORILINK_HEARTBEAT: {

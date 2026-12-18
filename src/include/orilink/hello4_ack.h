@@ -6,6 +6,22 @@
 #include "types.h"
 #include "utilities.h"
 
+enum {
+    ORILINK_AB_AUTH_MESSAGE_SIZE = sizeof("ORILINK-AB-AUTH") - 1 + KEM_SHAREDSECRET_BYTES + sizeof(uint64_t)
+};
+
+static inline size_t orilink_ab_auth_message(uint8_t *message, const uint8_t *shared_secret, uint64_t id_connection) {
+    size_t offset = 0;
+    memcpy(message + offset, "ORILINK-AB-AUTH", sizeof("ORILINK-AB-AUTH") - 1);
+    offset += sizeof("ORILINK-AB-AUTH") - 1;
+    memcpy(message + offset, shared_secret, KEM_SHAREDSECRET_BYTES);
+    offset += KEM_SHAREDSECRET_BYTES;
+    const uint64_t id_connection_be = htobe64(id_connection);
+    memcpy(message + offset, &id_connection_be, sizeof(id_connection_be));
+    offset += sizeof(id_connection_be);
+    return offset;
+}
+
 static inline status_t orilink_serialize_hello4_ack(const char *label, const orilink_hello4_ack_t* payload, uint8_t* current_buffer, size_t buffer_size, size_t* offset) {
     if (!payload || !current_buffer || !offset) {
         LOG_ERROR("%sInvalid input pointers.", label);
@@ -58,6 +74,9 @@ static inline status_t orilink_serialize_hello4_ack(const char *label, const ori
         sizeof(uint8_t) +
         sizeof(uint64_t) +
         AES_TAG_BYTES;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, SIGN_GENERATE_SIGNATURE_BBYTES, buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    memcpy(current_buffer + current_offset_local, payload->ab_signature, SIGN_GENERATE_SIGNATURE_BBYTES);
+    current_offset_local += SIGN_GENERATE_SIGNATURE_BBYTES;
     *offset = current_offset_local;
     return SUCCESS;
 }
@@ -134,6 +153,13 @@ static inline status_t orilink_deserialize_hello4_ack(const char *label, orilink
         sizeof(uint8_t) +
         sizeof(uint64_t) +
         AES_TAG_BYTES;
+    if (current_offset + SIGN_GENERATE_SIGNATURE_BBYTES > total_buffer_len) {
+        LOG_ERROR("%sOut of bounds reading ab_signature.", label);
+        return FAILURE_OOBUF;
+    }
+    memcpy(payload->ab_signature, cursor, SIGN_GENERATE_SIGNATURE_BBYTES);
+    cursor += SIGN_GENERATE_SIGNATURE_BBYTES;
+    current_offset += SIGN_GENERATE_SIGNATURE_BBYTES;
     *offset_ptr = current_offset;
     return SUCCESS;
 }
@@ -151,6 +177,7 @@ static inline orilink_protocol_t_status_t orilink_prepare_cmd_hello4_ack(
         uint64_t id_connection,
         uint8_t *encrypted_remote_identity,
         uint8_t *encrypted_local_identity,
+        const uint8_t *ab_signature,
         uint8_t trycount
         )
 {
@@ -193,6 +220,7 @@ static inline orilink_protocol_t_status_t orilink_prepare_cmd_hello4_ack(
             sizeof(uint64_t) +
             AES_TAG_BYTES
           );
+    memcpy(payload->ab_signature, ab_signature, SIGN_GENERATE_SIGNATURE_BBYTES);
 	result.r_orilink_protocol_t->payload.orilink_hello4_ack = payload;
 	result.status = SUCCESS;
 	return result;

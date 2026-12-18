@@ -102,6 +102,7 @@ typedef struct {
 	orilink_identity_t *identity;
 	uint8_t *kem_privatekey;
 	orilink_security_t *security;
+    cowconn_type_t connection_type;
     //======================================================================
     // HELLO
     //======================================================================
