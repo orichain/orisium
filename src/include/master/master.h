@@ -4,6 +4,7 @@
 #include "async.h"
 #include "ipc/protocol.h"
 #include "kalman.h"
+#include "orilink/protocol.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <sys/types.h>
@@ -99,6 +100,8 @@ typedef struct {
     sig_atomic_t shutdown_requested;
     uint16_t hb_check_times;
     jabatan_t jabatan;
+    orilink_ab_queue_t *orilink_ab_queue_head;
+    orilink_ab_queue_t *orilink_ab_queue_tail;
     //----------------------------------------------------------------------
     bool all_workers_is_ready;
     bool is_rekeying;
@@ -172,6 +175,7 @@ status_t handle_worker_ipc_info_jabatan(const char *label, master_context_t *mas
 status_t handle_worker_ipc_jabatan_jobdesk(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_worker_ipc_logic_logic_timesync(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_worker_ipc_logic_logic_listab(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);
+status_t handle_master_ipc_logic_master_listab(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t *master_ctx,
         worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security,
         ipc_raw_protocol_t_status_t *ircvdi);

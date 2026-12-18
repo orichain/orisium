@@ -153,6 +153,12 @@ status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx
                             }
                             break;
                         }
+                        case IPC_LOGIC_MASTER_LISTAB: {
+                            if (handle_master_ipc_logic_master_listab(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
                         case IPC_LOGIC_COW_CONNECT: {
                             if (handle_worker_ipc_logic_cow_connect(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
                                 return FAILURE;

@@ -1,3 +1,5 @@
+#include "orilink/ab_queue.h"
+
 void cleanup_master(const char *label, master_context_t *master_ctx) {
     for (uint8_t ixxxx=0;ixxxx<MAX_SIO_WORKERS;++ixxxx) {
         oritlsf_free(&master_ctx->oritlsf_pool, (void **)&master_ctx->sio_session[ixxxx].rekeying);
@@ -69,6 +71,7 @@ void cleanup_master(const char *label, master_context_t *master_ctx) {
     }
     oritlsf_free(&master_ctx->oritlsf_pool, (void **)&master_ctx->sio_c_session);
     oritlsf_free(&master_ctx->oritlsf_pool, (void **)&master_ctx->cow_c_session);
+    orilink_cleanup_ab_queue(&master_ctx->oritlsf_pool, &master_ctx->orilink_ab_queue_head, &master_ctx->orilink_ab_queue_tail);
     master_ctx->shutdown_requested = 0;
     master_ctx->hb_check_times = (uint16_t)0;
     master_ctx->is_rekeying = false;

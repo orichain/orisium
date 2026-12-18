@@ -505,6 +505,31 @@ static inline status_t worker_master_logic_logic_timesync(worker_context_t *ctx,
     return SUCCESS;
 }
 
+static inline status_t worker_master_logic_master_listab(worker_context_t *ctx,
+        const ipc_logic_master_listab_t *update)
+{
+    if (*ctx->wot != LOGIC || !update) {
+        LOG_ERROR("%sInvalid LISTAB snapshot request.", ctx->label);
+        return FAILURE;
+    }
+    ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_master_listab(
+            ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, update);
+    if (cmd.status != SUCCESS) return cmd.status;
+
+    if (ctx->is_rekeying) {
+        status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
+                ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
+        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+        return queued;
+    }
+    ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
+            ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
+            ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
+    CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+    if (sent.status != SUCCESS) LOG_ERROR("%sFailed to send LISTAB snapshot to master.", ctx->label);
+    return sent.status;
+}
+
 static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, listop_type_t operation,
         const struct sockaddr_in6 *remote_addr, const node_metrics_t *metrics, uint64_t id_connection)
 {
@@ -540,15 +565,38 @@ static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, l
     if (ctx->is_rekeying) {
         status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
                 ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
-        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-        return queued;
+        if (queued != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+            return queued;
+        }
+    } else {
+        ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
+                ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
+                ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
+        CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+        if (sent.status != SUCCESS) {
+            LOG_ERROR("%sFailed to send LISTAB to master.", ctx->label);
+            return sent.status;
+        }
     }
-    ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
-            ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
-            ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
-    CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-    if (sent.status != SUCCESS) LOG_ERROR("%sFailed to send LISTAB to master.", ctx->label);
-    return sent.status;
+    const ipc_logic_master_listab_t snapshot = {
+        .session_index = 0xff,
+        .operation_type = operation,
+        .id_connection = id_connection,
+        .remote_addr = *remote_addr,
+        .hb_interval = metrics->hb_interval,
+        .sum_hb_interval = metrics->sum_hb_interval,
+        .count_ack = metrics->count_ack,
+        .last_ack = metrics->last_ack,
+        .last_checkhealthy = metrics->last_checkhealthy,
+        .last_task_started = metrics->last_task_started,
+        .last_task_finished = metrics->last_task_finished,
+        .longest_task_time = metrics->longest_task_time,
+    };
+    if (worker_master_logic_master_listab(ctx, &snapshot) != SUCCESS) {
+        LOG_ERROR("%sFailed to send LISTAB snapshot to master.", ctx->label);
+    }
+    return SUCCESS;
 }
 
 static inline status_t worker_master_logic_cow_connect(worker_context_t *ctx,
