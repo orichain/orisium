@@ -91,6 +91,10 @@ typedef enum {
 } listop_type_t;
 
 typedef enum {
+    CCN_AB = (uint8_t)0x00
+} cowconn_type_t;
+
+typedef enum {
     NODEKEYS = (uint8_t)0x00
 } ipcdata_type_t;
 

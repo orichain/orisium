@@ -88,6 +88,7 @@ typedef struct {
 	uint8_t dst_index;
     uint8_t dst_session_index;
     listop_type_t operation_type;
+    uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
     double hb_interval;
     double sum_hb_interval;
@@ -107,6 +108,7 @@ typedef struct {
 	uint8_t dst_index;
     uint8_t dst_session_index;
     uint8_t session_index;
+    cowconn_type_t connection_type;
     uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
 } ipc_logic_cow_connect_t;
