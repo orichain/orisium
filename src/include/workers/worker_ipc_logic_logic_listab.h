@@ -70,7 +70,6 @@ static inline status_t handle_worker_workers_ipc_logic_logic_listab(worker_conte
     if (ctx->jabatan != AB) {
         status = worker_apply_logic_logic_listab(ctx, update);
         if (status == SUCCESS) {
-            ctx->ab_queue_initialized = true;
             LOG_INFO("%sApplied LISTAB operation %u from LOGIC %u.", ctx->label,
                     (unsigned)update->operation_type, (unsigned)update->src_index);
         }

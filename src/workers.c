@@ -8,7 +8,6 @@ status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *
     ctx->timer = (ori_timer_wheels_t){0};
     ctx->rekeying_queue_head = NULL;
     ctx->rekeying_queue_tail = NULL;
-    ctx->ab_queue_initialized = false;
     ctx->orilink_ab_queue_head = NULL;
     ctx->orilink_ab_queue_tail = NULL;
     ctx->arena_buffer = (uint8_t *)calloc(1, WORKER_ARENA_SIZE);

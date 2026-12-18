@@ -153,7 +153,6 @@ typedef struct {
     bool is_rekeying;
     ipc_protocol_queue_t *rekeying_queue_head;
     ipc_protocol_queue_t *rekeying_queue_tail;
-    bool ab_queue_initialized;
     orilink_ab_queue_t *orilink_ab_queue_head;
     orilink_ab_queue_t *orilink_ab_queue_tail;
     ori_timer_wheels_t timer;
