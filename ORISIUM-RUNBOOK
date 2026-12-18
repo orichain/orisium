@@ -1,7 +1,6 @@
 # Orisium — Status pengembangan
 
-Snapshot 18 Desember 2026. Acuan: `origin/main` pada `8925a05`, sebelum
-perubahan pemuatan antrean AB yang menyertai catatan ini.
+Snapshot 19 Desember 2026. Acuan: `origin/main` pada `7d050b6`.
 
 ## Sudah masuk ke acuan
 
@@ -19,6 +18,19 @@ perubahan pemuatan antrean AB yang menyertai catatan ini.
   belum ada, paket diperlakukan sebagai koneksi baru dan SIO memprosesnya
   sebagai `HELLO1` awal, sehingga kehilangan `HELLO1` atau `HELLO1_ACK` pertama
   tidak menghentikan handshake.
+- `782acee`, `b798c81`: `id_connection` dan `connection_type` ditambahkan pada
+  payload `LISTAB`, entri antrean AB, dan permintaan COW connect.
+- `29e833a`, `642e413`: `IPC_MASTER_LOGIC_IDCONN` (`0xf2`) memberi tahu LOGIC
+  saat `id_connection` AB ditugaskan atau dilepas. Master menyimpan snapshot
+  antrean AB, dan LOGIC menyiarkan perubahannya ke LOGIC lain lewat `LISTAB`.
+- `84f98a1`, `f363c85`: `IPC_LOGIC_MASTER_LISTAB` (`0xf1`) memperbarui snapshot
+  master; master mencatat pesan yang diterima dan yang berhasil diterapkan.
+- `c81fa09`: `ab_queue_initialized` dihapus; keberadaan entri antrean menjadi
+  penanda bahwa antrean sudah dimuat.
+- `47a7261`, `2c90563`, `7d050b6`: `HELLO4_ACK` membawa tanda tangan AB atas
+  shared secret dan `id_connection`. COW memverifikasinya dengan PK genesis
+  hanya untuk koneksi `CCN_AB`; SIO hanya menandatangani bila jabatannya AB.
+  ACK duplikat diabaikan sebagai non-fatal.
 
 ## Perubahan yang menyertai catatan ini
 
@@ -35,6 +47,12 @@ perubahan pemuatan antrean AB yang menyertai catatan ini.
   Handler heartbeat/ACK COW dan SIO belum memperbarui metrik per AB.
 - Antrean menyimpan alamat; pemilihan atau rotasi koneksi dari antrean belum
   terhubung ke alur koneksi Orilink.
+- Snapshot master belum dikirim kembali ke worker LOGIC yang respawn.
+- `IDCONN ADD` masih dikirim saat id ditugaskan, belum saat koneksi benar-benar
+  secure atau heartbeat pertama; `IT_SECURE` belum dikirim worker mana pun.
+- Looping jobdesk setelah status koneksi diterima belum ada.
+- Perubahan IP AB masih lewat `genesis.h`: perlu tanda tangan ulang IRJEN dan
+  binary baru, bukan pembaruan runtime.
 
 ## Verifikasi pengembangan
 
@@ -61,6 +79,25 @@ perubahan pemuatan antrean AB yang menyertai catatan ini.
   seluruh LOGIC lain tanpa menghitung `avgtt` atau mencatat tugas baru.
 - Setiap LOGIC penerima menyimpan salinan metriknya sendiri. Pengirim
   heartbeat/ACK belum menerbitkan `LOP_EDIT` atau `LOP_DELETE`.
+
+## Autentikasi AB di Orilink
+
+- AB menandatangani `"ORILINK-AB-AUTH" || shared secret || id_connection`
+  dengan `sgn_privatekey` dari nodekeys; kunci di-zeroize setelah dipakai.
+- COW mencocokkan alamat peer dengan `genesis_ab_entries`, lalu memverifikasi
+  tanda tangan memakai `pksgn_ab*`. Alamat yang tidak terdaftar ditolak.
+- Verifikasi hanya untuk `connection_type == CCN_AB`. Autentikasi baru satu
+  arah: COW belum membuktikan identitasnya ke AB.
+- Biaya SQIsign sign + verify sekitar 100 ms di VM ini. Sampel `HELLO4` ikut
+  masuk estimator RTT, sehingga prediksi awal tinggi dan turun saat sampel
+  heartbeat berikutnya masuk.
+
+## Sumber alamat AB
+
+- `src/include/genesis.h` memuat pasangan PK + IP dan tanda tangan IRJEN atas
+  keduanya. Perubahan IP berarti mengubah genesis, menandatangani ulang dengan
+  kunci IRJEN, lalu membangun dan men-deploy binary baru.
+- Snapshot master bersifat runtime dan tidak disimpan ke `dataab`.
 
 ## Rencana pengembangan
 
