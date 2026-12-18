@@ -14,6 +14,11 @@ perubahan pemuatan antrean AB yang menyertai catatan ini.
   Antrean memiliki `head`/`tail` di konteks worker, `next`/`prev` di tiap
   entri, dan dibersihkan saat worker keluar.
 - `8925a05`: `temp/` di root repo menjadi lokasi berkas sementara proyek.
+- `a738718`: retry `HELLO1` di master mencari sesi SIO yang sudah ada lewat
+  `id_connection` dan alamat peer, lalu memakai worker/slot sesi itu. Bila sesi
+  belum ada, paket diperlakukan sebagai koneksi baru dan SIO memprosesnya
+  sebagai `HELLO1` awal, sehingga kehilangan `HELLO1` atau `HELLO1_ACK` pertama
+  tidak menghentikan handshake.
 
 ## Perubahan yang menyertai catatan ini
 
