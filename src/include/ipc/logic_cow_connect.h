@@ -1,0 +1,107 @@
+#ifndef IPC_LOGIC_COW_CONNECT_H
+#define IPC_LOGIC_COW_CONNECT_H
+
+#include "ipc/protocol.h"
+#include "log.h"
+#include "utilities.h"
+
+enum {
+    IPC_LOGIC_COW_CONNECT_SIZE = 7 * sizeof(uint8_t) + sizeof(uint64_t) + SOCKADDR_IN6_SIZE
+};
+
+static inline status_t ipc_serialize_logic_cow_connect(
+        const char *label, const ipc_logic_cow_connect_t *payload,
+        uint8_t *buffer, size_t buffer_size, size_t *offset)
+{
+    if (!payload || !buffer || !offset || payload->remote_addr.sin6_family != AF_INET6) {
+        LOG_ERROR("%sInvalid IPC_LOGIC_COW_CONNECT payload.", label);
+        return FAILURE_IPYLD;
+    }
+    if (*offset > buffer_size || IPC_LOGIC_COW_CONNECT_SIZE > buffer_size - *offset) return FAILURE_OOBUF;
+
+    uint8_t *cursor = buffer + *offset;
+    *cursor++ = (uint8_t)payload->src_wot;
+    *cursor++ = payload->src_index;
+    *cursor++ = payload->src_session_index;
+    *cursor++ = (uint8_t)payload->dst_wot;
+    *cursor++ = payload->dst_index;
+    *cursor++ = payload->dst_session_index;
+    *cursor++ = payload->session_index;
+
+    const uint64_t id_connection_be = htobe64(payload->id_connection);
+    memcpy(cursor, &id_connection_be, sizeof(id_connection_be));
+    cursor += sizeof(id_connection_be);
+    serialize_sockaddr_in6(&payload->remote_addr, cursor);
+    *offset += IPC_LOGIC_COW_CONNECT_SIZE;
+    return SUCCESS;
+}
+
+static inline status_t ipc_deserialize_logic_cow_connect(
+        const char *label, ipc_protocol_t *p, const uint8_t *buffer, size_t len, size_t *offset)
+{
+    if (!p || !p->payload.ipc_logic_cow_connect || !buffer || !offset) {
+        LOG_ERROR("%sInvalid IPC_LOGIC_COW_CONNECT input.", label);
+        return FAILURE_IPYLD;
+    }
+    if (*offset > len || len - *offset != IPC_LOGIC_COW_CONNECT_SIZE) return FAILURE_OOBUF;
+
+    ipc_logic_cow_connect_t *payload = p->payload.ipc_logic_cow_connect;
+    const uint8_t *cursor = buffer + *offset;
+    payload->src_wot = (worker_type_t)*cursor++;
+    payload->src_index = *cursor++;
+    payload->src_session_index = *cursor++;
+    payload->dst_wot = (worker_type_t)*cursor++;
+    payload->dst_index = *cursor++;
+    payload->dst_session_index = *cursor++;
+    payload->session_index = *cursor++;
+
+    uint64_t id_connection_be;
+    memcpy(&id_connection_be, cursor, sizeof(id_connection_be));
+    payload->id_connection = be64toh(id_connection_be);
+    cursor += sizeof(id_connection_be);
+    deserialize_sockaddr_in6(cursor, &payload->remote_addr);
+    if (payload->remote_addr.sin6_family != AF_INET6) {
+        LOG_ERROR("%sInvalid IPC_LOGIC_COW_CONNECT address family.", label);
+        return FAILURE_IPYLD;
+    }
+#if !defined(__linux__)
+    payload->remote_addr.sin6_len = sizeof(payload->remote_addr);
+#endif
+    *offset += IPC_LOGIC_COW_CONNECT_SIZE;
+    return SUCCESS;
+}
+
+static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_cow_connect(
+        const char *label, oritlsf_pool_t *pool, worker_type_t wot, uint8_t index,
+        const ipc_logic_cow_connect_t *request)
+{
+    ipc_protocol_t_status_t result = { .status = FAILURE };
+    if (!request || request->remote_addr.sin6_family != AF_INET6) {
+        LOG_ERROR("%sInvalid IPC_LOGIC_COW_CONNECT payload.", label);
+        return result;
+    }
+    ipc_protocol_t *p = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*p));
+    if (!p) {
+        LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_CONNECT protocol.", label);
+        return result;
+    }
+    p->version[0] = IPC_VERSION_MAJOR;
+    p->version[1] = IPC_VERSION_MINOR;
+    p->wot = wot;
+    p->index = index;
+    p->type = IPC_LOGIC_COW_CONNECT;
+
+    ipc_logic_cow_connect_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+    if (!payload) {
+        LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_CONNECT payload.", label);
+        CLOSE_IPC_PROTOCOL(pool, &p);
+        return result;
+    }
+    *payload = *request;
+    p->payload.ipc_logic_cow_connect = payload;
+    result.r_ipc_protocol_t = p;
+    result.status = SUCCESS;
+    return result;
+}
+
+#endif

@@ -19,6 +19,7 @@
 #include "ipc/jabatan_jobdesk.h"
 #include "ipc/logic_logic_timesync.h"
 #include "ipc/logic_logic_listab.h"
+#include "ipc/logic_cow_connect.h"
 #include "log.h"
 #include "utilities.h"
 #include <stdbool.h>
@@ -61,6 +62,10 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                      }
         case IPC_LOGIC_LOGIC_LISTAB: {
                                          payload_fixed_size = IPC_LOGIC_LOGIC_LISTAB_SIZE;
+                                         break;
+                                     }
+        case IPC_LOGIC_COW_CONNECT: {
+                                         payload_fixed_size = IPC_LOGIC_COW_CONNECT_SIZE;
                                          break;
                                      }
         case IPC_WORKER_MASTER_HEARTBEAT: {
@@ -228,6 +233,9 @@ static inline ssize_t_status_t ipc_serialize(const char *label, oritlsf_pool_t *
             break;
         case IPC_LOGIC_LOGIC_LISTAB:
             result_pyld = ipc_serialize_logic_logic_listab(label, p->payload.ipc_logic_logic_listab, current_buffer, buffer_size, &offset);
+            break;
+        case IPC_LOGIC_COW_CONNECT:
+            result_pyld = ipc_serialize_logic_cow_connect(label, p->payload.ipc_logic_cow_connect, current_buffer, buffer_size, &offset);
             break;
         case IPC_WORKER_WORKER_DATA:
             result_pyld = ipc_serialize_worker_worker_data(label, p->payload.ipc_worker_worker_data, current_buffer, buffer_size, &offset);
