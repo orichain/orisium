@@ -319,7 +319,7 @@ status_t handle_workers_ipc_udp_data_cow_hello4(worker_context_t *worker_ctx, ip
     //======================================================================
     uint8_t ab_signature[SIGN_GENERATE_SIGNATURE_BBYTES];
     memset(ab_signature, 0, sizeof(ab_signature));
-    {
+    if (worker_ctx->jabatan == AB) {
         uint8_t ab_auth_message[ORILINK_AB_AUTH_MESSAGE_SIZE];
         size_t ab_auth_len = orilink_ab_auth_message(ab_auth_message, security->kem_sharedsecret, identity->id_connection);
         nodekeys_t *own_keys = NULL;
