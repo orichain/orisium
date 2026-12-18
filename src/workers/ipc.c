@@ -4,6 +4,7 @@
 #include "types.h"
 #include "workers/master_ipc_cmds.h"
 #include "workers/worker_ipc_data.h"
+#include "workers/worker_ipc_master_logic_idconn.h"
 #include "workers/worker_ipc_jabatan_jobdesk.h"
 #include "workers/worker_ipc_logic_logic_timesync.h"
 #include "workers/worker_ipc_logic_logic_listab.h"
@@ -91,6 +92,12 @@ status_t handle_workers_ipc_event(worker_context_t *worker_ctx, void **worker_se
                     switch (ircvdi.r_ipc_raw_protocol_t->type) {
                         case IPC_MASTER_WORKER_INFO: {
                             if (handle_master_workers_ipc_info(worker_ctx, &ircvdi) != SUCCESS) {
+                                return FAILURE;
+                            }
+                            break;
+                        }
+                        case IPC_MASTER_LOGIC_IDCONN: {
+                            if (handle_worker_master_logic_idconn(worker_ctx, &ircvdi) != SUCCESS) {
                                 return FAILURE;
                             }
                             break;

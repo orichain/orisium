@@ -14,6 +14,7 @@ typedef enum {
     IPC_WORKER_MASTER_HELLO2 = (uint8_t)0x02,
     IPC_MASTER_WORKER_HELLO2_ACK = (uint8_t)0x03,
 
+	IPC_MASTER_LOGIC_IDCONN = (uint8_t)0xf2,
 	IPC_LOGIC_COW_CONNECT = (uint8_t)0xf3,
 	IPC_LOGIC_LOGIC_LISTAB = (uint8_t)0xf4,
 	IPC_LOGIC_LOGIC_TIMESYNC = (uint8_t)0xf5,
@@ -114,6 +115,13 @@ typedef struct {
 } ipc_logic_cow_connect_t;
 
 typedef struct {
+	idcop_type_t operation_type;
+    cowconn_type_t connection_type;
+    uint64_t id_connection;
+    struct sockaddr_in6 remote_addr;
+} ipc_master_logic_idconn_t;
+
+typedef struct {
 	worker_type_t src_wot;
 	uint8_t src_index;
 	uint8_t src_session_index;
@@ -195,6 +203,7 @@ typedef struct {
         ipc_worker_master_info_jabatan_t *ipc_worker_master_info_jabatan;
 		ipc_master_worker_info_t *ipc_master_worker_info;
 		ipc_worker_master_heartbeat_t *ipc_worker_master_heartbeat;
+        ipc_master_logic_idconn_t *ipc_master_logic_idconn;
         ipc_udp_data_t *ipc_udp_data;
         ipc_udp_data_ack_t *ipc_udp_data_ack;
         ipc_worker_master_hello1_t *ipc_worker_master_hello1;
@@ -238,6 +247,8 @@ static inline void CLOSE_IPC_PROTOCOL(oritlsf_pool_t *pool, ipc_protocol_t **pro
 				oritlsf_free(pool, (void **)&x->payload.ipc_logic_logic_listab);
 			} else if (x->type == IPC_LOGIC_COW_CONNECT) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_logic_cow_connect);
+			} else if (x->type == IPC_MASTER_LOGIC_IDCONN) {
+				oritlsf_free(pool, (void **)&x->payload.ipc_master_logic_idconn);
 			} else if (x->type == IPC_WORKER_WORKER_DATA) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_worker_data);
 			} else if (x->type == IPC_UDP_DATA) {

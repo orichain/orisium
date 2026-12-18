@@ -91,10 +91,22 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
     if (status == SUCCESS) {
         sessions[slot] = (master_cow_c_session_t){
             .cow_index = cow_index,
+            .logic_index = rcvd_index,
             .in_use = true,
+            .connection_type = request.connection_type,
             .id_connection = request.id_connection,
             .remote_addr = request.remote_addr,
         };
+        const ipc_master_logic_idconn_t idconn = {
+            .operation_type = IOP_ADD,
+            .connection_type = request.connection_type,
+            .id_connection = request.id_connection,
+            .remote_addr = request.remote_addr,
+        };
+        if (master_logic_idconn(label, master_ctx, rcvd_index, &idconn) != SUCCESS) {
+            LOG_ERROR("%sFailed to notify LOGIC %u about Id Connection %llu.",
+                    label, (unsigned)rcvd_index, (unsigned long long)request.id_connection);
+        }
         status = new_task_metrics(label, master_ctx, COW, cow_index);
     }
     if (status != SUCCESS) {

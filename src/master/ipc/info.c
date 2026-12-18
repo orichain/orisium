@@ -42,9 +42,23 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
                         return FAILURE;
                     }
-                    master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index].cow_index = 0xff;
-                    master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index].in_use = false;
-                    master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index].in_secure = false;
+                    master_cow_c_session_t *cow_session = &master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index];
+                    if (cow_session->in_use && cow_session->logic_index < MAX_LOGIC_WORKERS) {
+                        const ipc_master_logic_idconn_t idconn = {
+                            .operation_type = IOP_DELETE,
+                            .connection_type = cow_session->connection_type,
+                            .id_connection = cow_session->id_connection,
+                            .remote_addr = cow_session->remote_addr,
+                        };
+                        if (master_logic_idconn(label, master_ctx, cow_session->logic_index, &idconn) != SUCCESS) {
+                            LOG_ERROR("%sFailed to notify LOGIC %u about deleted Id Connection %llu.",
+                                    label, (unsigned)cow_session->logic_index, (unsigned long long)cow_session->id_connection);
+                        }
+                    }
+                    cow_session->cow_index = 0xff;
+                    cow_session->logic_index = 0xff;
+                    cow_session->in_use = false;
+                    cow_session->in_secure = false;
                     break;
                 }
                 default:
