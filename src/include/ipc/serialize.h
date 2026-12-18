@@ -1,7 +1,6 @@
 #ifndef IPC_SERIALIZE_H
 #define IPC_SERIALIZE_H
 
-#include "ipc/master_cow_connect.h"
 #include "ipc/master_worker_hello1_ack.h"
 #include "ipc/master_worker_hello2_ack.h"
 #include "ipc/master_worker_info.h"
@@ -72,10 +71,6 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                               payload_fixed_size = DOUBLE_ARRAY_SIZE;
                                               break;
                                           }
-        case IPC_MASTER_COW_CONNECT: {
-                                         payload_fixed_size = sizeof(uint8_t) + sizeof(uint64_t) + SOCKADDR_IN6_SIZE;
-                                         break;
-                                     }
         case IPC_UDP_DATA: {
                                payload_fixed_size = sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + SOCKADDR_IN6_SIZE + sizeof(uint16_t);
                                break;
@@ -242,9 +237,6 @@ static inline ssize_t_status_t ipc_serialize(const char *label, oritlsf_pool_t *
             break;
         case IPC_WORKER_MASTER_HEARTBEAT:
             result_pyld = ipc_serialize_worker_master_heartbeat(label, p->payload.ipc_worker_master_heartbeat, current_buffer, buffer_size, &offset);
-            break;
-        case IPC_MASTER_COW_CONNECT:
-            result_pyld = ipc_serialize_master_cow_connect(label, p->payload.ipc_master_cow_connect, current_buffer, buffer_size, &offset);
             break;
         case IPC_UDP_DATA:
             result_pyld = ipc_serialize_udp_data(label, p->payload.ipc_udp_data, current_buffer, buffer_size, &offset);

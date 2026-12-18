@@ -73,43 +73,6 @@ static inline status_t master_workers_info(const char *label, master_context_t *
 	return SUCCESS;
 }
 
-static inline status_t master_cow_connect(const char *label, master_context_t *master_ctx, struct sockaddr_in6 *addr, uint8_t index, uint8_t session_index, uint64_t id_addr) {
-    master_worker_session_t *session = &master_ctx->cow_session[index];
-    worker_rekeying_t *rekeying = session->rekeying;
-    if (!rekeying) return FAILURE;
-	ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_master_cow_connect(label, &master_ctx->oritlsf_pool, COW, index, session_index, id_addr, addr);
-    if (cmd_result.status != SUCCESS) {
-        return FAILURE;
-    }
-    if (rekeying->is_rekeying) {
-        if (ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, COW, index, &master_ctx->cow_session[index].upp->uds[0], master_ctx->cow_session[index].buffer, cmd_result.r_ipc_protocol_t, &rekeying->rekeying_queue_head, &rekeying->rekeying_queue_tail) != SUCCESS) {
-            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-            return FAILURE;
-        }
-    } else {
-        ssize_t_status_t send_result = send_ipc_protocol_message(
-                label,
-                &master_ctx->oritlsf_pool,
-                master_ctx->cow_session[index].security->aes_key,
-                master_ctx->cow_session[index].security->mac_key,
-                master_ctx->cow_session[index].security->local_nonce,
-                &master_ctx->cow_session[index].security->local_ctr,
-                &master_ctx->cow_session[index].upp->uds[0],
-                master_ctx->cow_session[index].buffer,
-                cmd_result.r_ipc_protocol_t
-                );
-        if (send_result.status != SUCCESS) {
-            LOG_ERROR("%sFailed to sent master_cow_connect to COW %ld.", label, index);
-            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-            return FAILURE;
-        } else {
-            LOG_DEBUG("%sSent master_cow_connect to COW %ld.", label, index);
-        }
-        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-    }
-	return SUCCESS;
-}
-
 static inline status_t master_worker_hello1_ack(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index, worker_security_t *security, const char *worker_name, int *worker_uds_fd, uint8_t local_nonce[]) {
     if (!security || *worker_uds_fd == -1) return FAILURE;
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);

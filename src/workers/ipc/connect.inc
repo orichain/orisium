@@ -15,24 +15,22 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
     uint8_t slot_found;
     uint64_t id_connection;
     const struct sockaddr_in6 *remote_addr;
-    if (received_protocol->type == IPC_LOGIC_COW_CONNECT) {
-        const ipc_logic_cow_connect_t *request = received_protocol->payload.ipc_logic_cow_connect;
-        if (request->src_wot != LOGIC || request->src_index >= MAX_LOGIC_WORKERS ||
-            request->dst_wot != COW || request->dst_index != *worker_ctx->index ||
-            request->dst_session_index != request->session_index) {
-            LOG_ERROR("%sInvalid LOGIC COW CONNECT assignment.", worker_ctx->label);
-            CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-            return FAILURE_IPYLD;
-        }
-        slot_found = request->session_index;
-        id_connection = request->id_connection;
-        remote_addr = &request->remote_addr;
-    } else {
-        const ipc_master_cow_connect_t *request = received_protocol->payload.ipc_master_cow_connect;
-        slot_found = request->session_index;
-        id_connection = request->id_connection;
-        remote_addr = &request->remote_addr;
+    if (received_protocol->type != IPC_LOGIC_COW_CONNECT) {
+        LOG_ERROR("%sInvalid COW connect protocol %u.", worker_ctx->label, (unsigned)received_protocol->type);
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE_IPYLD;
     }
+    const ipc_logic_cow_connect_t *request = received_protocol->payload.ipc_logic_cow_connect;
+    if (request->src_wot != LOGIC || request->src_index >= MAX_LOGIC_WORKERS ||
+        request->dst_wot != COW || request->dst_index != *worker_ctx->index ||
+        request->dst_session_index != request->session_index) {
+        LOG_ERROR("%sInvalid LOGIC COW CONNECT assignment.", worker_ctx->label);
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+        return FAILURE_IPYLD;
+    }
+    slot_found = request->session_index;
+    id_connection = request->id_connection;
+    remote_addr = &request->remote_addr;
     //----------------------------------------------------------------------
     if (*worker_ctx->wot != COW || !worker_sessions || slot_found >= MAX_CONNECTION_PER_COW_WORKER) {
         LOG_ERROR("%sInvalid COW connection slot %u.", worker_ctx->label, (unsigned)slot_found);
