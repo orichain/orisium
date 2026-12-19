@@ -123,7 +123,6 @@ typedef enum {
     IT_APPNDERA = (uint8_t)0x0d,
     IT_APPNDERA_SUCCESS = (uint8_t)0x0e,
     IT_APPNDERA_FAILURE = (uint8_t)0x0f,
-    IT_DISCONNECT = (uint8_t)0x10,
 
     IT_WAKEUP = (uint8_t)0xff
 } info_type_t;

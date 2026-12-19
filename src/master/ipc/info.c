@@ -130,50 +130,6 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
             }
             break;
         }
-        case IT_DISCONNECT: {
-            if (calculate_avgtt(label, master_ctx, rcvd_wot, rcvd_index) != SUCCESS) {
-                CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
-                return FAILURE;
-            }
-            if (rcvd_wot == COW) {
-                if (iinfoi->session_index >= MAX_CONNECTION_PER_COW_WORKER) { CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol); return FAILURE; }
-                master_cow_c_session_t *cow_session = &master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index];
-                if (cow_session->in_use) {
-                    for (uint16_t i = 0; i < MAX_MASTER_SIO_SESSIONS; ++i) {
-                        master_sio_c_session_t *sio_session = &master_ctx->sio_c_session[i];
-                        if (sio_session->in_use && sio_session->id_connection == cow_session->id_connection &&
-                            sockaddr_equal((const struct sockaddr *)&sio_session->remote_addr, (const struct sockaddr *)&cow_session->remote_addr)) {
-                            sio_session->sio_index = 0xff; sio_session->in_use = false; sio_session->in_secure = false; break;
-                        }
-                    }
-                    uint8_t logic_index = select_best_worker(label, master_ctx, LOGIC);
-                    if (logic_index < MAX_LOGIC_WORKERS) {
-                        const ipc_master_logic_idconn_t idconn = { .operation_type = IOP_DELETE, .connection_type = CDCN_AB_TIMESYNC, .id_connection = cow_session->id_connection, .remote_addr = cow_session->remote_addr, .src_wot = COW, .src_index = rcvd_index, .src_session_index = iinfoi->session_index };
-                        if (master_logic_idconn(label, master_ctx, logic_index, &idconn) != SUCCESS) LOG_ERROR("%sFailed to notify LOGIC %u about ended Id Connection %llu.", label, (unsigned)logic_index, (unsigned long long)cow_session->id_connection);
-                    }
-                    cow_session->cow_index = 0xff; cow_session->logic_index = 0xff; cow_session->in_use = false; cow_session->in_secure = false;
-                }
-            } else if (rcvd_wot == SIO) {
-                if (iinfoi->session_index >= MAX_CONNECTION_PER_SIO_WORKER) { CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol); return FAILURE; }
-                master_sio_c_session_t *sio_session = &master_ctx->sio_c_session[(rcvd_index * MAX_CONNECTION_PER_SIO_WORKER) + iinfoi->session_index];
-                if (sio_session->in_use) {
-                    for (uint16_t i = 0; i < MAX_MASTER_COW_SESSIONS; ++i) {
-                        master_cow_c_session_t *cow_session = &master_ctx->cow_c_session[i];
-                        if (cow_session->in_use && cow_session->id_connection == sio_session->id_connection &&
-                            sockaddr_equal((const struct sockaddr *)&cow_session->remote_addr, (const struct sockaddr *)&sio_session->remote_addr)) {
-                            uint8_t logic_index = select_best_worker(label, master_ctx, LOGIC);
-                            if (logic_index < MAX_LOGIC_WORKERS) {
-                                const ipc_master_logic_idconn_t idconn = { .operation_type = IOP_DELETE, .connection_type = CDCN_AB_TIMESYNC, .id_connection = cow_session->id_connection, .remote_addr = cow_session->remote_addr, .src_wot = COW, .src_index = cow_session->cow_index, .src_session_index = (uint8_t)(i % MAX_CONNECTION_PER_COW_WORKER) };
-                                if (master_logic_idconn(label, master_ctx, logic_index, &idconn) != SUCCESS) LOG_ERROR("%sFailed to notify LOGIC %u about ended Id Connection %llu.", label, (unsigned)logic_index, (unsigned long long)cow_session->id_connection);
-                            }
-                            cow_session->cow_index = 0xff; cow_session->logic_index = 0xff; cow_session->in_use = false; cow_session->in_secure = false; break;
-                        }
-                    }
-                    sio_session->sio_index = 0xff; sio_session->in_use = false; sio_session->in_secure = false;
-                }
-            } else { CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol); return FAILURE; }
-            break;
-        }
         case IT_WAKEUP: {
             LOG_INFO("%sIT_WAKEUP received...", label);
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);

@@ -131,7 +131,8 @@ static inline status_t handle_worker_session_timer_event(
                           uint8_t d_index = d_identity->local_index;
                           uint8_t d_session_index = d_identity->local_session_index;
                           if (session->disconnect.sent_try_count > (uint8_t)MAX_RETRY_CNT) {
-                              if (worker_master_info(worker_ctx, d_session_index, IT_DISCONNECT) != SUCCESS) return FAILURE;
+                              const double d_rtt = (session->rtt->value_prediction > 0.0 && session->rtt->value_prediction < 1e300) ? session->rtt->value_prediction : (double)0;
+                              if (worker_master_disconnect(worker_ctx, d_session_index, session->disconnect.sent_try_count, d_rtt) != SUCCESS) return FAILURE;
                               cleanup_cow_session(worker_ctx, session);
                               if (setup_cow_session(worker_ctx, session, d_wot, d_index, d_session_index) != SUCCESS) return FAILURE;
                               return SUCCESS;
