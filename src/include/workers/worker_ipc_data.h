@@ -173,12 +173,6 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 if (broadcast_status == SUCCESS && !had_ab_queue && worker_ctx->orilink_ab_queue_head) {
                                     for (const orilink_ab_queue_t *entry = worker_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
                                         broadcast_status = worker_master_logic_logic_listab(worker_ctx, LOP_ADD, &entry->remote_addr, entry->metrics, entry->id_connection);
-                                        if (broadcast_status == SUCCESS) {
-                                            const ipc_logic_master_listab_t snapshot = { .session_index = 0xff, .operation_type = LOP_ADD, .id_connection = entry->id_connection, .remote_addr = entry->remote_addr, .try_count = entry->metrics->try_count, .rtt = entry->metrics->rtt };
-                                            if (worker_master_logic_master_listab(worker_ctx, &snapshot) != SUCCESS) {
-                                                LOG_ERROR("%sFailed to send LISTAB snapshot to master.", worker_ctx->label);
-                                            }
-                                        }
                                         if (broadcast_status != SUCCESS) break;
                                     }
                                 }
@@ -187,6 +181,14 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                     worker_ctx->shutdown_requested = 1;
                                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
                                     return FAILURE;
+                                }
+                                if (!had_ab_queue && worker_ctx->orilink_ab_queue_head) {
+                                    for (const orilink_ab_queue_t *entry = worker_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
+                                        const ipc_logic_master_listab_t snapshot = { .session_index = 0xff, .operation_type = LOP_ADD, .id_connection = entry->id_connection, .remote_addr = entry->remote_addr, .try_count = entry->metrics->try_count, .rtt = entry->metrics->rtt };
+                                        if (worker_master_logic_master_listab(worker_ctx, &snapshot) != SUCCESS) {
+                                            LOG_ERROR("%sFailed to send LISTAB snapshot to master.", worker_ctx->label);
+                                        }
+                                    }
                                 }
                                 LOG_INFO("%sJobdesk Start.", worker_ctx->label);
                                 if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, 0x00) != SUCCESS) {
