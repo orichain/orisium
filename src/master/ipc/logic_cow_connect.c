@@ -49,25 +49,8 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
         return FAILURE;
     }
-    //----------------------------------------------------------------------
-    // Master mengisi indeks COW dan indeks sesi sebelum relay.
-    //----------------------------------------------------------------------
-    if (rcvd_wot != LOGIC || request.src_wot != LOGIC || request.src_index != rcvd_index ||
-        request.src_session_index != 0xff || request.dst_wot != COW ||
-        request.dst_index != 0xff || request.dst_session_index != 0xff ||
-        request.session_index != 0xff || request.remote_addr.sin6_port == 0) {
-        LOG_ERROR("%sInvalid LOGIC COW CONNECT request.", label);
-        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
-        return FAILURE_IPYLD;
-    }
-
     switch (request.connection_type) {
         case CDCN_AB_TIMESYNC: {
-            if (request.id_connection == UINT64_MAX) {
-                LOG_ERROR("%sInvalid LOGIC COW CONNECT request.", label);
-                CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
-                return FAILURE_IPYLD;
-            }
             uint16_t found = 0;
             for (; found < MAX_MASTER_COW_SESSIONS; ++found) {
                 const master_cow_c_session_t *session = &master_ctx->cow_c_session[found];
@@ -91,24 +74,6 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
             return status;
         }
         case CCN_AB_TIMESYNC: {
-            if (request.id_connection != UINT64_MAX) {
-                LOG_ERROR("%sInvalid LOGIC COW CONNECT request.", label);
-                CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
-                return FAILURE_IPYLD;
-            }
-            const struct sockaddr_in6 *remote_addr = &request.remote_addr;
-            for (uint16_t existing_slot = 0; existing_slot < MAX_MASTER_COW_SESSIONS; ++existing_slot) {
-                const master_cow_c_session_t *session = &master_ctx->cow_c_session[existing_slot];
-                if (session->in_use && session->remote_addr.sin6_port == remote_addr->sin6_port &&
-                    session->remote_addr.sin6_scope_id == remote_addr->sin6_scope_id &&
-                    sockaddr_equal((const struct sockaddr *)&session->remote_addr,
-                            (const struct sockaddr *)remote_addr)) {
-                    LOG_DEBUG("%sCOW connection to this endpoint already assigned.", label);
-                    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
-                    return SUCCESS;
-                }
-            }
-
             uint8_t cow_index = select_best_worker(label, master_ctx, COW);
             if (cow_index >= MAX_COW_WORKERS) {
                 LOG_WARN("%sNo COW worker available for LOGIC COW CONNECT.", label);
@@ -127,7 +92,6 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
                 CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
                 return FAILURE_NOTFOUND;
             }
-
             request.dst_index = cow_index;
             request.dst_session_index = slot;
             request.session_index = slot;
