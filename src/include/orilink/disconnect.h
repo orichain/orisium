@@ -6,23 +6,6 @@
 #include "types.h"
 #include "utilities.h"
 
-static inline status_t orilink_disconnect_ids_crypt(const char *label, oritlsf_pool_t *pool,
-        uint8_t *key_aes, uint8_t *nonce, uint64_t *local_id, uint64_t *remote_id) {
-    uint32_t ctr = (uint32_t)0;
-    uint8_t plain[2 * sizeof(uint64_t)];
-    uint8_t result[2 * sizeof(uint64_t)];
-    memcpy(plain, local_id, sizeof(uint64_t));
-    memcpy(plain + sizeof(uint64_t), remote_id, sizeof(uint64_t));
-    status_t status = encrypt_decrypt_256(label, pool, key_aes, nonce, &ctr, plain, result, sizeof(result));
-    if (status == SUCCESS) {
-        memcpy(local_id, result, sizeof(uint64_t));
-        memcpy(remote_id, result + sizeof(uint64_t), sizeof(uint64_t));
-    }
-    memset(plain, 0, sizeof(plain));
-    memset(result, 0, sizeof(result));
-    return status;
-}
-
 static inline status_t orilink_serialize_disconnect(const char *label, const orilink_disconnect_t *payload, uint8_t *current_buffer, size_t buffer_size, size_t *offset) {
     if (!payload || !current_buffer || !offset) {
         LOG_ERROR("%sInvalid input pointers.", label);

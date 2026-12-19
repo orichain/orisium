@@ -11,16 +11,10 @@ status_t cow_disconnect_start(worker_context_t *worker_ctx, cow_c_session_t *ses
         identity->local_wot, identity->local_index, identity->local_session_index,
         identity->id_connection, identity->local_id, identity->remote_id);
     if (cmd.status != SUCCESS) return FAILURE;
-    if (orilink_disconnect_ids_crypt(worker_ctx->label, &worker_ctx->oritlsf_pool, security->aes_key,
-                security->local_disconnect_nonce,
-                &cmd.r_orilink_protocol_t->payload.orilink_disconnect->local_id,
-                &cmd.r_orilink_protocol_t->payload.orilink_disconnect->remote_id) != SUCCESS) {
-        CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &cmd.r_orilink_protocol_t);
-        return FAILURE;
-    }
+    uint32_t disconnect_ctr = 0;
     session->disconnect.udp_data = create_orilink_raw_protocol_packet(
         worker_ctx->label, &worker_ctx->oritlsf_pool, security->aes_key, security->mac_key,
-        security->local_nonce, &security->local_ctr, cmd.r_orilink_protocol_t);
+        security->local_disconnect_nonce, &disconnect_ctr, cmd.r_orilink_protocol_t);
     CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &cmd.r_orilink_protocol_t);
     if (!session->disconnect.udp_data || session->disconnect.udp_data->status != SUCCESS) return FAILURE;
     if (worker_master_udp_data_send_ipc(worker_ctx->label, worker_ctx,
@@ -44,8 +38,15 @@ status_t handle_workers_ipc_udp_data_cow_disconnect(worker_context_t *worker_ctx
         CLOSE_ORILINK_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &oudp_datao);
         return FAILURE;
     }
+    uint32_t fin_ctr = 0;
+    status_t rhd = orilink_read_header(worker_ctx->label, &worker_ctx->oritlsf_pool, security->mac_key, security->remote_disconnect_nonce, &fin_ctr, oudp_datao);
+    if (rhd != SUCCESS) {
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+        CLOSE_ORILINK_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &oudp_datao);
+        return FAILURE;
+    }
     orilink_protocol_t_status_t deserialized = orilink_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
-            security->aes_key, security->remote_nonce, &security->remote_ctr,
+            security->aes_key, security->remote_disconnect_nonce, &fin_ctr,
             (uint8_t *)oudp_datao->recv_buffer, oudp_datao->n);
     if (deserialized.status != SUCCESS) {
         LOG_ERROR("%sorilink_deserialize gagal dengan status %d.", worker_ctx->label, deserialized.status);
@@ -56,13 +57,6 @@ status_t handle_workers_ipc_udp_data_cow_disconnect(worker_context_t *worker_ctx
     CLOSE_ORILINK_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &oudp_datao);
     orilink_protocol_t *received = deserialized.r_orilink_protocol_t;
     orilink_disconnect_t *odisconnect = received->payload.orilink_disconnect;
-    if (orilink_disconnect_ids_crypt(worker_ctx->label, &worker_ctx->oritlsf_pool, security->aes_key,
-                security->remote_disconnect_nonce,
-                &odisconnect->local_id, &odisconnect->remote_id) != SUCCESS) {
-        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-        CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
-        return FAILURE;
-    }
     if (identity->local_id != odisconnect->remote_id || identity->remote_id != odisconnect->local_id) {
         LOG_ERROR("%sId berbeda pada DISCONNECT: paket local %llu remote %llu, sesi local %llu remote %llu.",
                 worker_ctx->label,
@@ -80,18 +74,10 @@ status_t handle_workers_ipc_udp_data_cow_disconnect(worker_context_t *worker_ctx
         CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
         return FAILURE;
     }
-    if (orilink_disconnect_ids_crypt(worker_ctx->label, &worker_ctx->oritlsf_pool, security->aes_key,
-                security->local_disconnect_nonce,
-                &ack.r_orilink_protocol_t->payload.orilink_disconnect_ack->local_id,
-                &ack.r_orilink_protocol_t->payload.orilink_disconnect_ack->remote_id) != SUCCESS) {
-        CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &ack.r_orilink_protocol_t);
-        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-        CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
-        return FAILURE;
-    }
+    uint32_t ack_ctr = 0;
     session->disconnect_ack.udp_data = create_orilink_raw_protocol_packet(
         worker_ctx->label, &worker_ctx->oritlsf_pool, security->aes_key, security->mac_key,
-        security->local_nonce, &security->local_ctr, ack.r_orilink_protocol_t);
+        security->local_disconnect_nonce, &ack_ctr, ack.r_orilink_protocol_t);
     CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &ack.r_orilink_protocol_t);
     if (!session->disconnect_ack.udp_data || session->disconnect_ack.udp_data->status != SUCCESS) {
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);

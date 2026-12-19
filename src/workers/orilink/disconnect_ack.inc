@@ -5,8 +5,15 @@ status_t handle_workers_ipc_udp_data_sio_disconnect_ack(worker_context_t *worker
         CLOSE_ORILINK_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &oudp_datao);
         return FAILURE;
     }
+    uint32_t disconnect_ctr = 0;
+    status_t rhd = orilink_read_header(worker_ctx->label, &worker_ctx->oritlsf_pool, security->mac_key, security->remote_disconnect_nonce, &disconnect_ctr, oudp_datao);
+    if (rhd != SUCCESS) {
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+        CLOSE_ORILINK_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &oudp_datao);
+        return FAILURE;
+    }
     orilink_protocol_t_status_t deserialized = orilink_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
-            security->aes_key, security->remote_nonce, &security->remote_ctr,
+            security->aes_key, security->remote_disconnect_nonce, &disconnect_ctr,
             (uint8_t *)oudp_datao->recv_buffer, oudp_datao->n);
     if (deserialized.status != SUCCESS) {
         LOG_ERROR("%sorilink_deserialize gagal dengan status %d.", worker_ctx->label, deserialized.status);
@@ -17,13 +24,6 @@ status_t handle_workers_ipc_udp_data_sio_disconnect_ack(worker_context_t *worker
     CLOSE_ORILINK_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &oudp_datao);
     orilink_protocol_t *received = deserialized.r_orilink_protocol_t;
     orilink_disconnect_ack_t *odisconnect_ack = received->payload.orilink_disconnect_ack;
-    if (orilink_disconnect_ids_crypt(worker_ctx->label, &worker_ctx->oritlsf_pool, security->aes_key,
-                security->remote_disconnect_nonce,
-                &odisconnect_ack->local_id, &odisconnect_ack->remote_id) != SUCCESS) {
-        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-        CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
-        return FAILURE;
-    }
     if (identity->local_id != odisconnect_ack->remote_id || identity->remote_id != odisconnect_ack->local_id) {
         LOG_ERROR("%sId berbeda pada DISCONNECT_ACK: paket local %llu remote %llu, sesi local %llu remote %llu.",
                 worker_ctx->label,
