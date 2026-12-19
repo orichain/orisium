@@ -94,7 +94,7 @@ static inline void calculate_oricle(const char *label, oritlsf_pool_t *pool, con
     if (!o->kalman_filter.is_initialized) {
         if (o->kalman_initialized_count == 0) {
             o->temp_ewma_value = value;
-            o->kalman_filter.last_timestamp_us = current_time.r_uint64_t;
+            o->kalman_filter.last_timestamp_ns = current_time.r_uint64_t;
         }
         if (o->kalman_calibration_samples && o->kalman_initialized_count < KALMAN_CALIBRATION_SAMPLES) {
             o->kalman_calibration_samples[o->kalman_initialized_count] = value;
@@ -154,7 +154,7 @@ static inline void calculate_oricle_double(const char *label, oritlsf_pool_t *po
     if (!o->kalman_filter.is_initialized) {
         if (o->kalman_initialized_count == 0) {
             o->temp_ewma_value = value;
-            o->kalman_filter.last_timestamp_us = current_time.r_uint64_t;
+            o->kalman_filter.last_timestamp_ns = current_time.r_uint64_t;
         }
         if (o->kalman_calibration_samples && o->kalman_initialized_count < KALMAN_CALIBRATION_SAMPLES) {
             o->kalman_calibration_samples[o->kalman_initialized_count] = value;
@@ -215,7 +215,7 @@ static inline void calculate_oricle_doubleX(const char *label, oritlsf_pool_t *p
     if (!o->kalman_filter.is_initialized) {
         if (o->kalman_initialized_count == 0) {
             o->temp_ewma_value = value;
-            o->kalman_filter.last_timestamp_us = current_time.r_uint64_t;
+            o->kalman_filter.last_timestamp_ns = current_time.r_uint64_t;
         }
         if (o->kalman_calibration_samples && o->kalman_initialized_count < KALMAN_CALIBRATION_SAMPLES) {
             o->kalman_calibration_samples[o->kalman_initialized_count] = value;
@@ -276,7 +276,7 @@ static inline void calculate_oricle_long_double(const char *label, oritlsf_pool_
     if (!o->kalman_filter.is_initialized) {
         if (o->kalman_initialized_count == 0) {
             o->temp_ewma_value = value;
-            o->kalman_filter.last_timestamp_us = current_time.r_uint64_t;
+            o->kalman_filter.last_timestamp_ns = current_time.r_uint64_t;
         }
         if (o->kalman_calibration_samples && o->kalman_initialized_count < KALMAN_CALIBRATION_SAMPLES) {
             o->kalman_calibration_samples[o->kalman_initialized_count] = value;

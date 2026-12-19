@@ -17,7 +17,7 @@ typedef struct {
     float estimated_error;
     float P_vel_vel;
     float P_pos_vel;
-    uint64_t last_timestamp_us;
+    uint64_t last_timestamp_ns;
     uint8_t is_initialized;
 } kalman_t;
 
@@ -30,7 +30,7 @@ typedef struct {
     double estimated_error;
     double P_vel_vel;
     double P_pos_vel;
-    uint64_t last_timestamp_us;
+    uint64_t last_timestamp_ns;
     uint8_t is_initialized;
 } kalman_double_t;
 
@@ -43,7 +43,7 @@ typedef struct {
     long double estimated_error;
     long double P_vel_vel;
     long double P_pos_vel;
-    uint64_t last_timestamp_us;
+    uint64_t last_timestamp_ns;
     uint8_t is_initialized;
 } kalman_long_double_t;
 
@@ -62,7 +62,7 @@ static inline void kalman_init(
     filter->value_velocity          = 0.0f;
     filter->P_vel_vel               = initial_estimated_error;
     filter->P_pos_vel               = 0.0f;
-    filter->last_timestamp_us       = (uint64_t)0;
+    filter->last_timestamp_ns       = (uint64_t)0;
     filter->is_initialized          = false;
 }
 
@@ -81,7 +81,7 @@ static inline void kalman_double_init(
     filter->value_velocity          = 0.0;
     filter->P_vel_vel               = initial_estimated_error;
     filter->P_pos_vel               = 0.0;
-    filter->last_timestamp_us       = (uint64_t)0;
+    filter->last_timestamp_ns       = (uint64_t)0;
     filter->is_initialized          = false;
 }
 
@@ -100,16 +100,16 @@ static inline void kalman_long_double_init(
     filter->value_velocity          = 0.0L;
     filter->P_vel_vel               = initial_estimated_error;
     filter->P_pos_vel               = 0.0L;
-    filter->last_timestamp_us       = (uint64_t)0;
+    filter->last_timestamp_ns       = (uint64_t)0;
     filter->is_initialized          = false;
 }
 
-static inline float kalman_filter(kalman_t *filter, float measurement, uint64_t current_timestamp_us) {
+static inline float kalman_filter(kalman_t *filter, float measurement, uint64_t current_timestamp_ns) {
     float delta_t = 0.0f;
-    if (filter->last_timestamp_us != (uint64_t)0) {
-        delta_t = (float)(current_timestamp_us - filter->last_timestamp_us) / (float)1e9;
+    if (filter->last_timestamp_ns != (uint64_t)0) {
+        delta_t = (float)(current_timestamp_ns - filter->last_timestamp_ns) / (float)1e9;
     }
-    filter->last_timestamp_us = current_timestamp_us;
+    filter->last_timestamp_ns = current_timestamp_ns;
     if (delta_t < 1e-6f) {
         return filter->state_estimate;
     }
@@ -135,12 +135,12 @@ static inline float kalman_filter(kalman_t *filter, float measurement, uint64_t 
     return filter->state_estimate;
 }
 
-static inline double kalman_double_filter(kalman_double_t *filter, double measurement, uint64_t current_timestamp_us) {
+static inline double kalman_double_filter(kalman_double_t *filter, double measurement, uint64_t current_timestamp_ns) {
     double delta_t = 0.0;
-    if (filter->last_timestamp_us != (uint64_t)0) {
-        delta_t = (double)(current_timestamp_us - filter->last_timestamp_us) / (double)1e9;
+    if (filter->last_timestamp_ns != (uint64_t)0) {
+        delta_t = (double)(current_timestamp_ns - filter->last_timestamp_ns) / (double)1e9;
     }
-    filter->last_timestamp_us = current_timestamp_us;
+    filter->last_timestamp_ns = current_timestamp_ns;
     if (delta_t < 1e-6) {
         return filter->state_estimate;
     }
@@ -166,12 +166,12 @@ static inline double kalman_double_filter(kalman_double_t *filter, double measur
     return filter->state_estimate;
 }
 
-static inline long double kalman_long_double_filter(kalman_long_double_t *filter, long double measurement, uint64_t current_timestamp_us) {
+static inline long double kalman_long_double_filter(kalman_long_double_t *filter, long double measurement, uint64_t current_timestamp_ns) {
     long double delta_t = 0.0L;
-    if (filter->last_timestamp_us != (uint64_t)0) {
-        delta_t = (long double)(current_timestamp_us - filter->last_timestamp_us) / (long double)1e9;
+    if (filter->last_timestamp_ns != (uint64_t)0) {
+        delta_t = (long double)(current_timestamp_ns - filter->last_timestamp_ns) / (long double)1e9;
     }
-    filter->last_timestamp_us = current_timestamp_us;
+    filter->last_timestamp_ns = current_timestamp_ns;
     if (delta_t < 1e-6L) {
         return filter->state_estimate;
     }
