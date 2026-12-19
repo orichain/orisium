@@ -56,6 +56,13 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
                 entry->metrics, entry->id_connection) != SUCCESS) {
         LOG_ERROR("%sFailed to broadcast AB queue update to other LOGIC.", worker_ctx->label);
     }
+    if (update->operation_type == IOP_DELETE_TIMEOUT) {
+        LOG_INFO("%sMeminta cow_connect lagi ke AB port %u.", worker_ctx->label,
+                (unsigned)ntohs(entry->remote_addr.sin6_port));
+        if (worker_master_logic_cow_connect(worker_ctx, &entry->remote_addr) != SUCCESS) {
+            LOG_ERROR("%sGagal meminta ulang koneksi AB.", worker_ctx->label);
+        }
+    }
     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
     return SUCCESS;
 }
