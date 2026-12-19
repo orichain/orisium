@@ -1,3 +1,5 @@
+#include <float.h>
+
 status_t cow_disconnect_start(worker_context_t *worker_ctx, cow_c_session_t *session) {
     orilink_identity_t *identity = session->identity;
     orilink_security_t *security = session->security;
@@ -27,6 +29,17 @@ status_t cow_disconnect_start(worker_context_t *worker_ctx, cow_c_session_t *ses
     if (oritw_add_event(worker_ctx->label, &worker_ctx->oritlsf_pool, &worker_ctx->async,
                 &worker_ctx->timer, &session->disconnect.retry_timer_id) != SUCCESS) {
         return FAILURE;
+    }
+    orilink_ab_queue_t *entry = orilink_find_ab_queue(worker_ctx->orilink_ab_queue_head, &identity->remote_addr);
+    const double rtt_sample = session->rtt->value_prediction;
+    if (entry && rtt_sample > 0.0 && rtt_sample != (double)DBL_MAX) {
+        entry->metrics->rtt = rtt_sample;
+        calculate_oricle_double(worker_ctx->label, &worker_ctx->oritlsf_pool, "[RTT AB]",
+                entry->rtt, entry->metrics->rtt, ((double)MAX_RTT_SEC * (double)1e9 * (double)2));
+        if (worker_master_logic_logic_listab(worker_ctx, LOP_EDIT, &entry->remote_addr,
+                    entry->metrics, entry->id_connection) != SUCCESS) {
+            LOG_ERROR("%sGagal menyiarkan rtt AB.", worker_ctx->label);
+        }
     }
     return SUCCESS;
 }
