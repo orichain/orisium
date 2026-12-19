@@ -47,7 +47,9 @@ static inline bool worker_verify_genesis_signature(void) {
 }
 
 static inline status_t worker_load_genesis_ab_queue(worker_context_t *worker_ctx) {
-    if (worker_ctx->jabatan == AB || worker_ctx->orilink_ab_queue_head) return SUCCESS;
+    if (worker_ctx->jabatan == AB || worker_ctx->orilink_ab_queue_head) {
+        return SUCCESS;
+    }
 
     struct sockaddr_in6 remote_addr = {
         .sin6_family = AF_INET6,
@@ -154,22 +156,34 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 }
                                 status_t broadcast_status = SUCCESS;
                                 for (uint8_t dst_index = 0; dst_index < MAX_SIO_WORKERS; dst_index++) {
-                                    if (worker_master_worker_info_jabatan(worker_ctx, SIO, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                                    if (worker_master_worker_info_jabatan(worker_ctx, SIO, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                        broadcast_status = FAILURE;
+                                    }
                                 }
                                 for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
                                     if (dst_index != *worker_ctx->index &&
-                                        worker_master_worker_info_jabatan(worker_ctx, LOGIC, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                                        worker_master_worker_info_jabatan(worker_ctx, LOGIC, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                        broadcast_status = FAILURE;
+                                    }
                                 }
                                 for (uint8_t dst_index = 0; dst_index < MAX_COW_WORKERS; dst_index++) {
-                                    if (worker_master_worker_info_jabatan(worker_ctx, COW, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                                    if (worker_master_worker_info_jabatan(worker_ctx, COW, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                        broadcast_status = FAILURE;
+                                    }
                                 }
                                 for (uint8_t dst_index = 0; dst_index < MAX_DBR_WORKERS; dst_index++) {
-                                    if (worker_master_worker_info_jabatan(worker_ctx, DBR, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                                    if (worker_master_worker_info_jabatan(worker_ctx, DBR, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                        broadcast_status = FAILURE;
+                                    }
                                 }
                                 for (uint8_t dst_index = 0; dst_index < MAX_DBW_WORKERS; dst_index++) {
-                                    if (worker_master_worker_info_jabatan(worker_ctx, DBW, dst_index, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                                    if (worker_master_worker_info_jabatan(worker_ctx, DBW, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                        broadcast_status = FAILURE;
+                                    }
                                 }
-                                if (worker_master_info_jabatan(worker_ctx, 0xff, worker_ctx->jabatan) != SUCCESS) broadcast_status = FAILURE;
+                                if (worker_master_info_jabatan(worker_ctx, 0xff, worker_ctx->jabatan) != SUCCESS) {
+                                    broadcast_status = FAILURE;
+                                }
                                 if (broadcast_status == SUCCESS && !had_ab_queue && worker_ctx->orilink_ab_queue_head) {
                                     for (const orilink_ab_queue_t *entry = worker_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
                                         for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {

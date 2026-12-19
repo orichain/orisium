@@ -8,19 +8,26 @@ static status_t relay_logic_cow_connect(const char *label, master_context_t *mas
     uint8_t index = request->dst_index;
     master_worker_session_t *worker = get_master_worker_session(master_ctx, COW, index);
     if (!worker || !worker->upp || worker->upp->uds[0] == -1 ||
-        !worker->rekeying || !worker->security || !worker->buffer) return FAILURE;
+        !worker->rekeying || !worker->security || !worker->buffer) {
+        return FAILURE;
+    }
 
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_cow_connect(
             label, &master_ctx->oritlsf_pool, COW, index, request);
-    if (cmd.status != SUCCESS) return cmd.status;
+    if (cmd.status != SUCCESS) {
+        return cmd.status;
+    }
 
     int *worker_uds_fd = &worker->upp->uds[0];
     if (worker->rekeying->is_rekeying) {
         status_t queued = ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, COW, index,
                 worker_uds_fd, worker->buffer, cmd.r_ipc_protocol_t,
                 &worker->rekeying->rekeying_queue_head, &worker->rekeying->rekeying_queue_tail);
-        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-        return queued;
+        if (queued != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+            return queued;
+        }
+        return SUCCESS;
     }
     worker_security_t *security = worker->security;
     ssize_t_status_t sent = send_ipc_protocol_message(label, &master_ctx->oritlsf_pool,

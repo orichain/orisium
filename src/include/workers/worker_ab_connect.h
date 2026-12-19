@@ -6,9 +6,13 @@
 #include "workers/workers.h"
 
 static inline status_t worker_ab_timesync_connect(worker_context_t *ctx, orilink_ab_queue_t *entry) {
-    if (!entry) return FAILURE_IPYLD;
+    if (!entry) {
+        return FAILURE_IPYLD;
+    }
     status_t status = worker_master_logic_cow_connect(ctx, &entry->remote_addr);
-    if (status != SUCCESS) return status;
+    if (status != SUCCESS) {
+        return status;
+    }
     entry->metrics->try_count++;
     calculate_oricle_double(ctx->label, &ctx->oritlsf_pool, "[RETRY AB]",
             entry->retry, (double)entry->metrics->try_count, ((double)MAX_RETRY_CNT * (double)2));

@@ -461,7 +461,9 @@ static inline status_t worker_master_jabatan_jobdesk(worker_context_t *ctx, work
 
 static inline status_t worker_master_snapshot_timesync(worker_context_t *ctx)
 {
-    if (*ctx->wot != LOGIC) return FAILURE_IPYLD;
+    if (*ctx->wot != LOGIC) {
+        return FAILURE_IPYLD;
+    }
     const ipc_logic_master_timesync_t update = {
         .session_index = 0xff,
         .first_start = ctx->first_start,
@@ -469,19 +471,26 @@ static inline status_t worker_master_snapshot_timesync(worker_context_t *ctx)
     };
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_master_timesync(
             ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &update);
-    if (cmd.status != SUCCESS) return cmd.status;
+    if (cmd.status != SUCCESS) {
+        return cmd.status;
+    }
 
     if (ctx->is_rekeying) {
         status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
                 ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
-        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-        return queued;
+        if (queued != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+            return queued;
+        }
+        return SUCCESS;
     }
     ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
             ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
             ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
     CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-    if (sent.status != SUCCESS) LOG_ERROR("%sFailed to send timesync snapshot to master.", ctx->label);
+    if (sent.status != SUCCESS) {
+        LOG_ERROR("%sFailed to send timesync snapshot to master.", ctx->label);
+    }
     return sent.status;
 }
 
@@ -541,19 +550,26 @@ static inline status_t worker_master_logic_master_listab(worker_context_t *ctx,
     }
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_master_listab(
             ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, update);
-    if (cmd.status != SUCCESS) return cmd.status;
+    if (cmd.status != SUCCESS) {
+        return cmd.status;
+    }
 
     if (ctx->is_rekeying) {
         status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
                 ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
-        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-        return queued;
+        if (queued != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+            return queued;
+        }
+        return SUCCESS;
     }
     ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
             ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
             ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
     CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-    if (sent.status != SUCCESS) LOG_ERROR("%sFailed to send LISTAB snapshot to master.", ctx->label);
+    if (sent.status != SUCCESS) {
+        LOG_ERROR("%sFailed to send LISTAB snapshot to master.", ctx->label);
+    }
     return sent.status;
 }
 
@@ -614,42 +630,71 @@ static inline status_t worker_master_disconnect(worker_context_t *ctx, uint8_t s
 {
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_worker_master_disconnect(
             ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index, session_index, try_count, rtt);
-    if (cmd.status != SUCCESS) return FAILURE;
+    if (cmd.status != SUCCESS) {
+        return FAILURE;
+    }
     if (ctx->is_rekeying) {
         status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index,
                 ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
-        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-        return queued;
+        if (queued != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+            return queued;
+        }
+        return SUCCESS;
     }
     ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
             ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
             ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
     CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-    if (sent.status != SUCCESS) LOG_ERROR("%sFailed to send disconnect to master.", ctx->label);
+    if (sent.status != SUCCESS) {
+        LOG_ERROR("%sFailed to send disconnect to master.", ctx->label);
+    }
     return sent.status;
 }
 
 static inline status_t worker_master_logic_cow_disconnect(worker_context_t *ctx, const orilink_ab_queue_t *entry)
 {
-    if (*ctx->wot != LOGIC || !entry) return FAILURE_IPYLD;
-    const ipc_logic_cow_connect_t request = { .src_wot = LOGIC, .src_index = *ctx->index, .src_session_index = 0xff, .dst_wot = COW, .dst_index = 0xff, .dst_session_index = 0xff, .session_index = 0xff, .connection_type = CDCN_AB_TIMESYNC, .id_connection = entry->id_connection, .remote_addr = entry->remote_addr };
+    if (*ctx->wot != LOGIC || !entry) {
+        return FAILURE_IPYLD;
+    }
+    const ipc_logic_cow_connect_t request = {
+        .src_wot = LOGIC,
+        .src_index = *ctx->index,
+        .src_session_index = 0xff,
+        .dst_wot = COW,
+        .dst_index = 0xff,
+        .dst_session_index = 0xff,
+        .session_index = 0xff,
+        .connection_type = CDCN_AB_TIMESYNC,
+        .id_connection = entry->id_connection,
+        .remote_addr = entry->remote_addr,
+    };
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_cow_connect(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &request);
-    if (cmd.status != SUCCESS) return cmd.status;
+    if (cmd.status != SUCCESS) {
+        return cmd.status;
+    }
     if (ctx->is_rekeying) {
         status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
-        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-        return queued;
+        if (queued != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+            return queued;
+        }
+        return SUCCESS;
     }
     ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool, ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr, ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
     CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-    if (sent.status != SUCCESS) LOG_ERROR("%sFailed to send cow disconnect to master.", ctx->label);
+    if (sent.status != SUCCESS) {
+        LOG_ERROR("%sFailed to send cow disconnect to master.", ctx->label);
+    }
     return sent.status;
 }
 
 static inline status_t worker_master_logic_cow_connect(worker_context_t *ctx,
         const struct sockaddr_in6 *remote_addr)
 {
-    if (*ctx->wot != LOGIC || !remote_addr) return FAILURE_IPYLD;
+    if (*ctx->wot != LOGIC || !remote_addr) {
+        return FAILURE_IPYLD;
+    }
     char ip_str[INET6_ADDRSTRLEN];
     if (inet_ntop(AF_INET6, &remote_addr->sin6_addr, ip_str, sizeof(ip_str))) {
         LOG_INFO("%sMeminta cow_connect ke AB %s port %u.", ctx->label, ip_str,
@@ -670,13 +715,18 @@ static inline status_t worker_master_logic_cow_connect(worker_context_t *ctx,
     };
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_cow_connect(
             ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &request);
-    if (cmd.status != SUCCESS) return cmd.status;
+    if (cmd.status != SUCCESS) {
+        return cmd.status;
+    }
 
     if (ctx->is_rekeying) {
         status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
                 ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
-        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-        return queued;
+        if (queued != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+            return queued;
+        }
+        return SUCCESS;
     }
     ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
             ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
