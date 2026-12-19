@@ -29,6 +29,7 @@ static inline status_t setup_sio_session(worker_context_t *ctx, sio_c_session_t 
     setup_control_packet_ack(&single_session->hello2_ack);
     setup_control_packet_ack(&single_session->hello3_ack);
     setup_control_packet_ack(&single_session->hello4_ack);
+    setup_control_packet_ack(&single_session->disconnect_ack);
     //----------------------------------------------------------------------
     setup_control_packet(ctx->label, session_index, &single_session->heartbeat.heartbeat);
     setup_control_packet_ack(&single_session->heartbeat.heartbeat_ack);
@@ -121,6 +122,11 @@ static inline status_t setup_sio_session(worker_context_t *ctx, sio_c_session_t 
             );
     security->local_data_req_ctr = (uint32_t)0;
     security->remote_data_req_ctr = (uint32_t)0;
+    security->local_disconnect_nonce = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
+            &ctx->oritlsf_pool, AES_NONCE_BYTES, sizeof(uint8_t));
+    security->remote_disconnect_nonce = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
+            &ctx->oritlsf_pool, AES_NONCE_BYTES, sizeof(uint8_t));
+    if (!security->local_disconnect_nonce || !security->remote_disconnect_nonce) return FAILURE;
     for (uint16_t illp=0;illp<PARALLEL_DATA_WINDOW_SIZE;++illp) {
 		security->local_data_nonce[illp] = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
 			    &ctx->oritlsf_pool,
@@ -144,6 +150,7 @@ static inline void cleanup_sio_session(worker_context_t *ctx, sio_c_session_t *s
     cleanup_control_packet_ack(&ctx->oritlsf_pool, &single_session->hello2_ack, true, true);
     cleanup_control_packet_ack(&ctx->oritlsf_pool, &single_session->hello3_ack, true, true);
     cleanup_control_packet_ack(&ctx->oritlsf_pool, &single_session->hello4_ack, true, true);
+    cleanup_control_packet_ack(&ctx->oritlsf_pool, &single_session->disconnect_ack, true, true);
     //----------------------------------------------------------------------
     cleanup_control_packet(ctx, &single_session->heartbeat.heartbeat, true, true);
     cleanup_control_packet_ack(&ctx->oritlsf_pool, &single_session->heartbeat.heartbeat_ack, true, true);
@@ -213,6 +220,8 @@ static inline void cleanup_sio_session(worker_context_t *ctx, sio_c_session_t *s
     oritlsf_free(&ctx->oritlsf_pool, (void **)&security->remote_info_nonce);
     oritlsf_free(&ctx->oritlsf_pool, (void **)&security->local_data_req_nonce);
     oritlsf_free(&ctx->oritlsf_pool, (void **)&security->remote_data_req_nonce);
+    oritlsf_free(&ctx->oritlsf_pool, (void **)&security->local_disconnect_nonce);
+    oritlsf_free(&ctx->oritlsf_pool, (void **)&security->remote_disconnect_nonce);
     for (uint16_t illp=0;illp<PARALLEL_DATA_WINDOW_SIZE;++illp) {
 		oritlsf_free(&ctx->oritlsf_pool, (void **)&security->local_data_nonce[illp]);
 		oritlsf_free(&ctx->oritlsf_pool, (void **)&security->remote_data_nonce[illp]);

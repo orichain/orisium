@@ -85,6 +85,8 @@ typedef struct {
     uint32_t local_data_req_ctr;
     uint8_t *remote_data_req_nonce;
     uint32_t remote_data_req_ctr;
+    uint8_t *local_disconnect_nonce;
+    uint8_t *remote_disconnect_nonce;
 } orilink_security_t;
 
 typedef struct {
@@ -120,9 +122,11 @@ typedef struct {
 
 typedef struct {
     uint64_t local_id;
+    uint64_t remote_id;
 } orilink_disconnect_t;
 
 typedef struct {
+    uint64_t local_id;
     uint64_t remote_id;
 } orilink_disconnect_ack_t;
 
