@@ -12,7 +12,9 @@ static inline status_t ipc_serialize_worker_master_hello1(const char *label, con
         return FAILURE;
     }
     size_t current_offset_local = *offset;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, KEM_PUBLICKEY_BYTES, buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, KEM_PUBLICKEY_BYTES, buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, payload->kem_publickey, KEM_PUBLICKEY_BYTES);
     current_offset_local += KEM_PUBLICKEY_BYTES;
     *offset = current_offset_local;

@@ -12,14 +12,20 @@ static inline status_t orilink_serialize_hello3_ack(const char *label, const ori
         return FAILURE;
     }
     size_t current_offset_local = *offset;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint64_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint64_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t remote_id_be = htobe64(payload->remote_id);
     memcpy(current_buffer + current_offset_local, &remote_id_be, sizeof(uint64_t));
     current_offset_local += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, AES_NONCE_BYTES, buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, AES_NONCE_BYTES, buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, payload->nonce, AES_NONCE_BYTES);
     current_offset_local += AES_NONCE_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, KEM_CIPHERTEXT_BYTES / 2, buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, KEM_CIPHERTEXT_BYTES / 2, buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, payload->ciphertext2, KEM_CIPHERTEXT_BYTES / 2);
     current_offset_local += KEM_CIPHERTEXT_BYTES / 2;
     *offset = current_offset_local;

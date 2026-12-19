@@ -12,32 +12,50 @@ static inline status_t ipc_serialize_worker_worker_data(const char *label, const
         return FAILURE;
     }
     size_t current_offset_local = *offset;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, (uint8_t *)&payload->src_wot, sizeof(uint8_t));
     current_offset_local += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, &payload->src_index, sizeof(uint8_t));
     current_offset_local += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, &payload->src_session_index, sizeof(uint8_t));
     current_offset_local += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, (uint8_t *)&payload->dst_wot, sizeof(uint8_t));
     current_offset_local += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, &payload->dst_index, sizeof(uint8_t));
     current_offset_local += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, &payload->dst_session_index, sizeof(uint8_t));
     current_offset_local += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint8_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, (uint8_t *)&payload->datatype, sizeof(uint8_t));
     current_offset_local += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint16_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint16_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint16_t len_be = htobe16(payload->len);
     memcpy(current_buffer + current_offset_local, &len_be, sizeof(uint16_t));
     current_offset_local += sizeof(uint16_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, payload->len, buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, payload->len, buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     if (payload->len != 0) memcpy(current_buffer + current_offset_local, payload->data, payload->len);
     current_offset_local += payload->len;
     *offset = current_offset_local;

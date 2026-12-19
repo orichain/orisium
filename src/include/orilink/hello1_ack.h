@@ -12,7 +12,9 @@ static inline status_t orilink_serialize_hello1_ack(const char *label, const ori
         return FAILURE;
     }
     size_t current_offset_local = *offset;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint64_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint64_t), buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t remote_id_be = htobe64(payload->remote_id);
     memcpy(current_buffer + current_offset_local, &remote_id_be, sizeof(uint64_t));
     current_offset_local += sizeof(uint64_t);

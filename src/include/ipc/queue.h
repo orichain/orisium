@@ -168,7 +168,9 @@ static inline ipc_protocol_queue_t *ipc_pop_head_protocol_queue(
         ipc_protocol_queue_t **tail
         )
 {
-    if (!(*head)) return NULL;
+    if (!(*head)) {
+        return NULL;
+    }
     ipc_protocol_queue_t *pqueue = *head;
     *head = pqueue->next;
     if (*head)
@@ -184,7 +186,9 @@ static inline ipc_protocol_queue_t *ipc_pop_tail_protocol_queue(
         ipc_protocol_queue_t **tail
         )
 {
-    if (!(*tail)) return NULL;
+    if (!(*tail)) {
+        return NULL;
+    }
     ipc_protocol_queue_t *pqueue = *tail;
     *tail = pqueue->prev;
     if (*tail)

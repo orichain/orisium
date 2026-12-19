@@ -15,7 +15,9 @@ static inline status_t ipc_serialize_master_worker_info_jabatan(const char *labe
         LOG_ERROR("%sInvalid input pointers.", label);
         return FAILURE;
     }
-    if (*offset > buffer_size || IPC_MASTER_WORKER_INFO_JABATAN_SIZE > buffer_size - *offset) return FAILURE_OOBUF;
+    if (*offset > buffer_size || IPC_MASTER_WORKER_INFO_JABATAN_SIZE > buffer_size - *offset) {
+        return FAILURE_OOBUF;
+    }
     buffer[*offset] = (uint8_t)payload->jabatan;
     *offset += IPC_MASTER_WORKER_INFO_JABATAN_SIZE;
     return SUCCESS;

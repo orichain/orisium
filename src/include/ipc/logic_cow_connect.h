@@ -17,7 +17,9 @@ static inline status_t ipc_serialize_logic_cow_connect(
         LOG_ERROR("%sInvalid IPC_LOGIC_COW_SESSION payload.", label);
         return FAILURE_IPYLD;
     }
-    if (*offset > buffer_size || IPC_LOGIC_COW_SESSION_SIZE > buffer_size - *offset) return FAILURE_OOBUF;
+    if (*offset > buffer_size || IPC_LOGIC_COW_SESSION_SIZE > buffer_size - *offset) {
+        return FAILURE_OOBUF;
+    }
 
     uint8_t *cursor = buffer + *offset;
     *cursor++ = (uint8_t)payload->src_wot;
@@ -44,7 +46,9 @@ static inline status_t ipc_deserialize_logic_cow_connect(
         LOG_ERROR("%sInvalid IPC_LOGIC_COW_SESSION input.", label);
         return FAILURE_IPYLD;
     }
-    if (*offset > len || len - *offset != IPC_LOGIC_COW_SESSION_SIZE) return FAILURE_OOBUF;
+    if (*offset > len || len - *offset != IPC_LOGIC_COW_SESSION_SIZE) {
+        return FAILURE_OOBUF;
+    }
 
     ipc_logic_cow_connect_t *payload = p->payload.ipc_logic_cow_connect;
     const uint8_t *cursor = buffer + *offset;

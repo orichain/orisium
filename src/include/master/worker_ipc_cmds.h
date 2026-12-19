@@ -9,7 +9,9 @@
 
 static inline status_t master_worker_info(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index, info_type_t flag) {
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     worker_security_t *security = session->security;
     uds_pair_pid_t *upp = session->upp;
     worker_rekeying_t *rekeying = session->rekeying;
@@ -56,27 +58,41 @@ static inline status_t master_worker_info(const char *label, master_context_t *m
 
 static inline status_t master_workers_info(const char *label, master_context_t *master_ctx, info_type_t flag) {
 	for (uint8_t i = 0; i < MAX_SIO_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, SIO, i, flag) != SUCCESS) return FAILURE;
+		if (master_worker_info(label, master_ctx, SIO, i, flag) != SUCCESS) {
+			return FAILURE;
+		}
 	}
 	for (uint8_t i = 0; i < MAX_LOGIC_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, LOGIC, i, flag) != SUCCESS) return FAILURE;
+		if (master_worker_info(label, master_ctx, LOGIC, i, flag) != SUCCESS) {
+			return FAILURE;
+		}
 	}
 	for (uint8_t i = 0; i < MAX_COW_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, COW, i, flag) != SUCCESS) return FAILURE;
+		if (master_worker_info(label, master_ctx, COW, i, flag) != SUCCESS) {
+			return FAILURE;
+		}
 	}
     for (uint8_t i = 0; i < MAX_DBR_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, DBR, i, flag) != SUCCESS) return FAILURE;
+		if (master_worker_info(label, master_ctx, DBR, i, flag) != SUCCESS) {
+			return FAILURE;
+		}
 	}
     for (uint8_t i = 0; i < MAX_DBW_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, DBW, i, flag) != SUCCESS) return FAILURE;
+		if (master_worker_info(label, master_ctx, DBW, i, flag) != SUCCESS) {
+			return FAILURE;
+		}
 	}
 	return SUCCESS;
 }
 
 static inline status_t master_worker_hello1_ack(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index, worker_security_t *security, const char *worker_name, int *worker_uds_fd, uint8_t local_nonce[]) {
-    if (!security || *worker_uds_fd == -1) return FAILURE;
+    if (!security || *worker_uds_fd == -1) {
+        return FAILURE;
+    }
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     et_buffer_t *buffer = session->buffer;
     uint8_t *kem_ciphertext = security->kem_ciphertext;
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_master_worker_hello1_ack(
@@ -114,9 +130,13 @@ static inline status_t master_worker_hello1_ack(const char *label, master_contex
 }
 
 static inline status_t master_worker_hello2_ack(const char *label, master_context_t *master_ctx, worker_type_t wot, int index, worker_security_t *security, const char *worker_name, int *worker_uds_fd, uint8_t encrypted_wot_index1[]) {
-    if (!security || *worker_uds_fd == -1) return FAILURE;
+    if (!security || *worker_uds_fd == -1) {
+        return FAILURE;
+    }
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     et_buffer_t *buffer = session->buffer;
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_master_worker_hello2_ack(
             label,
@@ -164,7 +184,9 @@ static inline status_t master_worker_udp_data(
         )
 {
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
@@ -227,7 +249,9 @@ static inline status_t master_worker_udp_data_ack(
         )
 {
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
@@ -287,7 +311,9 @@ static inline status_t relay_worker_master_worker_info(
         )
 {
 	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
@@ -354,7 +380,9 @@ static inline status_t relay_worker_master_worker_data(
         )
 {
 	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
@@ -418,7 +446,9 @@ static inline status_t relay_worker_master_worker_info_jabatan(
         )
 {
 	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
@@ -483,7 +513,9 @@ static inline status_t relay_worker_master_jabatan_jobdesk(
         )
 {
 	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
@@ -548,7 +580,9 @@ static inline status_t relay_worker_master_logic_logic_timesync(
         )
 {
 	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;

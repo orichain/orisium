@@ -21,7 +21,9 @@ static inline status_t ipc_serialize_logic_logic_listab(const char *label, const
         LOG_ERROR("%sInvalid IPC_LOGIC_LOGIC_LISTAB payload.", label);
         return FAILURE_IPYLD;
     }
-    if (*offset > buffer_size || IPC_LOGIC_LOGIC_LISTAB_SIZE > buffer_size - *offset) return FAILURE_OOBUF;
+    if (*offset > buffer_size || IPC_LOGIC_LOGIC_LISTAB_SIZE > buffer_size - *offset) {
+        return FAILURE_OOBUF;
+    }
 
     uint8_t *cursor = buffer + *offset;
     *cursor++ = (uint8_t)payload->src_wot;
@@ -50,7 +52,9 @@ static inline status_t ipc_deserialize_logic_logic_listab(const char *label, ipc
         LOG_ERROR("%sInvalid IPC_LOGIC_LOGIC_LISTAB input.", label);
         return FAILURE_IPYLD;
     }
-    if (*offset > len || len - *offset != IPC_LOGIC_LOGIC_LISTAB_SIZE) return FAILURE_OOBUF;
+    if (*offset > len || len - *offset != IPC_LOGIC_LOGIC_LISTAB_SIZE) {
+        return FAILURE_OOBUF;
+    }
 
     ipc_logic_logic_listab_t *payload = p->payload.ipc_logic_logic_listab;
     const uint8_t *cursor = buffer + *offset;

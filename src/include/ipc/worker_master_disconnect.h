@@ -14,7 +14,9 @@ static inline status_t ipc_serialize_worker_master_disconnect(const char *label,
         LOG_ERROR("%sInvalid input pointers.", label);
         return FAILURE;
     }
-    if (*offset > buffer_size || IPC_WORKER_MASTER_DISCONNECT_SIZE > buffer_size - *offset) return FAILURE_OOBUF;
+    if (*offset > buffer_size || IPC_WORKER_MASTER_DISCONNECT_SIZE > buffer_size - *offset) {
+        return FAILURE_OOBUF;
+    }
 
     uint8_t *cursor = buffer + *offset;
     *cursor++ = payload->session_index;

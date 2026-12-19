@@ -44,7 +44,9 @@ static inline status_t ipc_serialize_master_logic_listab(const char *label, cons
         return FAILURE_IPYLD;
     }
     const size_t total_size = ipc_master_logic_listab_size(payload);
-    if (*offset > buffer_size || total_size > buffer_size - *offset) return FAILURE_OOBUF;
+    if (*offset > buffer_size || total_size > buffer_size - *offset) {
+        return FAILURE_OOBUF;
+    }
 
     uint8_t *cursor = buffer + *offset;
     *cursor++ = (uint8_t)payload->operation_type;
@@ -95,7 +97,9 @@ static inline status_t ipc_deserialize_master_logic_listab(const char *label, ip
         LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_LISTAB input.", label);
         return FAILURE_IPYLD;
     }
-    if (*offset > len || len - *offset < IPC_MASTER_LOGIC_LISTAB_FIXED_SIZE) return FAILURE_OOBUF;
+    if (*offset > len || len - *offset < IPC_MASTER_LOGIC_LISTAB_FIXED_SIZE) {
+        return FAILURE_OOBUF;
+    }
 
     ipc_master_logic_listab_t *payload = p->payload.ipc_master_logic_listab;
     const uint8_t *cursor = buffer + *offset;

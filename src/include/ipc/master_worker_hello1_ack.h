@@ -12,10 +12,14 @@ static inline status_t ipc_serialize_master_worker_hello1_ack(const char *label,
         return FAILURE;
     }
     size_t current_offset_local = *offset;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, AES_NONCE_BYTES, buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, AES_NONCE_BYTES, buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, payload->nonce, AES_NONCE_BYTES);
     current_offset_local += AES_NONCE_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, KEM_CIPHERTEXT_BYTES, buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, KEM_CIPHERTEXT_BYTES, buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, payload->kem_ciphertext, KEM_CIPHERTEXT_BYTES);
     current_offset_local += KEM_CIPHERTEXT_BYTES;
     *offset = current_offset_local;

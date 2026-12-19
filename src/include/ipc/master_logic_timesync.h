@@ -14,7 +14,9 @@ static inline status_t ipc_serialize_master_logic_timesync(const char *label, co
         LOG_ERROR("%sInvalid input pointers.", label);
         return FAILURE;
     }
-    if (*offset > buffer_size || IPC_MASTER_LOGIC_TIMESYNC_SIZE > buffer_size - *offset) return FAILURE_OOBUF;
+    if (*offset > buffer_size || IPC_MASTER_LOGIC_TIMESYNC_SIZE > buffer_size - *offset) {
+        return FAILURE_OOBUF;
+    }
 
     uint8_t *cursor = buffer + *offset;
     *cursor++ = payload->first_start;

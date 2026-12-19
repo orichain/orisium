@@ -22,7 +22,9 @@ static inline status_t ipc_serialize_master_logic_idconn(const char *label, cons
         LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_IDCONN payload.", label);
         return FAILURE_IPYLD;
     }
-    if (*offset > buffer_size || IPC_MASTER_LOGIC_IDCONN_SIZE > buffer_size - *offset) return FAILURE_OOBUF;
+    if (*offset > buffer_size || IPC_MASTER_LOGIC_IDCONN_SIZE > buffer_size - *offset) {
+        return FAILURE_OOBUF;
+    }
 
     uint8_t *cursor = buffer + *offset;
     *cursor++ = (uint8_t)payload->operation_type;
@@ -45,7 +47,9 @@ static inline status_t ipc_deserialize_master_logic_idconn(const char *label, ip
         LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_IDCONN input.", label);
         return FAILURE_IPYLD;
     }
-    if (*offset > len || len - *offset != IPC_MASTER_LOGIC_IDCONN_SIZE) return FAILURE_OOBUF;
+    if (*offset > len || len - *offset != IPC_MASTER_LOGIC_IDCONN_SIZE) {
+        return FAILURE_OOBUF;
+    }
 
     ipc_master_logic_idconn_t *payload = p->payload.ipc_master_logic_idconn;
     const uint8_t *cursor = buffer + *offset;

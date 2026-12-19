@@ -12,7 +12,9 @@ static inline status_t ipc_serialize_worker_master_heartbeat(const char *label, 
         return FAILURE;
     }
     size_t current_offset_local = *offset;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, DOUBLE_ARRAY_SIZE, buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, DOUBLE_ARRAY_SIZE, buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint8_t hb_interval_be[DOUBLE_ARRAY_SIZE];
     double_to_uint8_be(payload->hb_interval, hb_interval_be);
     memcpy(current_buffer + current_offset_local, hb_interval_be, DOUBLE_ARRAY_SIZE);

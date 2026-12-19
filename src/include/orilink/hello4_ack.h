@@ -74,7 +74,9 @@ static inline status_t orilink_serialize_hello4_ack(const char *label, const ori
         sizeof(uint8_t) +
         sizeof(uint64_t) +
         AES_TAG_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, SIGN_GENERATE_SIGNATURE_BBYTES, buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, SIGN_GENERATE_SIGNATURE_BBYTES, buffer_size) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(current_buffer + current_offset_local, payload->ab_signature, SIGN_GENERATE_SIGNATURE_BBYTES);
     current_offset_local += SIGN_GENERATE_SIGNATURE_BBYTES;
     *offset = current_offset_local;
