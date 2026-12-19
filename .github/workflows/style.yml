@@ -1,0 +1,21 @@
+name: style
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Periksa gaya penulisan kode
+        run: sh scripts/check_style.sh
+      - name: Pasang dependensi build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang liblmdb-dev libgmp-dev pkg-config rsync
+      - name: Kompilasi salinan uji
+        run: sh integrationtest/muse-run.sh build

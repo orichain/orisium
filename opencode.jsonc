@@ -28,7 +28,11 @@
     { "action": "shell", "resource": "git reset *", "effect": "deny" },
     { "action": "shell", "resource": "git checkout *", "effect": "deny" },
     { "action": "shell", "resource": "git restore *", "effect": "deny" },
-    { "action": "shell", "resource": "git clean *", "effect": "deny" }
+    { "action": "shell", "resource": "git clean *", "effect": "deny" },
+    { "action": "shell", "resource": "git apply *", "effect": "deny" },
+    { "action": "shell", "resource": "git rm *", "effect": "deny" },
+    { "action": "shell", "resource": "git mv *", "effect": "deny" },
+    { "action": "shell", "resource": "patch *", "effect": "deny" }
   ],
   "policies": [
     // Blokir semua tool; izin di bawah membuka baca/cari, konsultasi, web, dan edit patch.
