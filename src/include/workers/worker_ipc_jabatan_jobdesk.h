@@ -20,7 +20,9 @@ static inline status_t ab_timesync_sample(const char *label, int64_t *median_off
     size_t ntp_payload_len = 0;
     for (uint8_t i = 0; i < ntp_server_count; i++) {
         size_t server_len = strlen(ntp_servers_irjen[i]);
-        if (ntp_payload_len + server_len + 1 > sizeof(ntp_payload)) return FAILURE;
+        if (ntp_payload_len + server_len + 1 > sizeof(ntp_payload)) {
+            return FAILURE;
+        }
         memcpy(ntp_payload + ntp_payload_len, ntp_servers_irjen[i], server_len);
         ntp_payload_len += server_len;
         if (i + 1 < ntp_server_count) ntp_payload[ntp_payload_len++] = '\n';
@@ -108,10 +110,8 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 															break;
 														}
 														if (worker_ab_timesync_connect(worker_ctx, ab) != SUCCESS) {
-															LOG_ERROR("%sPRESIDEN jobdesk 1 gagal meminta koneksi AB. Initiating graceful shutdown...", worker_ctx->label);
-															worker_ctx->shutdown_requested = 1;
-															CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-															return FAILURE;
+															LOG_ERROR("%sPRESIDEN jobdesk 1 gagal meminta koneksi AB.", worker_ctx->label);
+															break;
 														}
 														// Jobdesk 1 belum selesai: menunggu status koneksi dari COW.
 														break;

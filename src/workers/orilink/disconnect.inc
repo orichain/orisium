@@ -2,7 +2,9 @@ status_t cow_disconnect_start(worker_context_t *worker_ctx, cow_c_session_t *ses
     orilink_identity_t *identity = session->identity;
     orilink_security_t *security = session->security;
     uint64_t_status_t now = get_monotonic_time_ns(worker_ctx->label);
-    if (now.status != SUCCESS) return FAILURE;
+    if (now.status != SUCCESS) {
+        return FAILURE;
+    }
     session->disconnect.sent_try_count++;
     session->disconnect.sent_time = now.r_uint64_t;
     orilink_protocol_t_status_t cmd = orilink_prepare_cmd_disconnect(
@@ -10,13 +12,17 @@ status_t cow_disconnect_start(worker_context_t *worker_ctx, cow_c_session_t *ses
         identity->remote_wot, identity->remote_index, identity->remote_session_index,
         identity->local_wot, identity->local_index, identity->local_session_index,
         identity->id_connection, identity->local_id, identity->remote_id);
-    if (cmd.status != SUCCESS) return FAILURE;
+    if (cmd.status != SUCCESS) {
+        return FAILURE;
+    }
     uint32_t disconnect_ctr = 0;
     session->disconnect.udp_data = create_orilink_raw_protocol_packet(
         worker_ctx->label, &worker_ctx->oritlsf_pool, security->aes_key, security->mac_key,
         security->local_disconnect_nonce, &disconnect_ctr, cmd.r_orilink_protocol_t);
     CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &cmd.r_orilink_protocol_t);
-    if (!session->disconnect.udp_data || session->disconnect.udp_data->status != SUCCESS) return FAILURE;
+    if (!session->disconnect.udp_data || session->disconnect.udp_data->status != SUCCESS) {
+        return FAILURE;
+    }
     if (worker_master_udp_data_send_ipc(worker_ctx->label, worker_ctx,
             identity->local_wot, identity->local_index, identity->local_session_index,
             (uint8_t)ORILINK_DISCONNECT, session->disconnect.sent_try_count,

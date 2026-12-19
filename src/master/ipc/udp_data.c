@@ -30,6 +30,7 @@ status_t handle_master_ipc_udp_data(const char *label, master_context_t *master_
     orpp->data = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__, &master_ctx->oritlsf_pool, 1, iudpi->len);
     if (!orpp->data) {
         LOG_ERROR("%sFailed to preparing send_orilink_raw_protocol_packet.", label);
+        oritlsf_free(&master_ctx->oritlsf_pool, (void **)&orpp);
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_NOMEM;
     }

@@ -405,7 +405,9 @@ status_t recreate_worker(const char *label, master_context_t *master_ctx, worker
         return FAILURE;
     }
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (session == NULL) return FAILURE;
+    if (session == NULL) {
+        return FAILURE;
+    }
     session->resync_pending = true;
     if (master_worker_info(label, master_ctx, wot, index, IT_READY) != SUCCESS) {
         return FAILURE;
@@ -415,7 +417,9 @@ status_t recreate_worker(const char *label, master_context_t *master_ctx, worker
 
 status_t restore_worker_state(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index) {
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (!session || !session->resync_pending) return SUCCESS;
+    if (!session || !session->resync_pending) {
+        return SUCCESS;
+    }
     if (master_worker_info_jabatan(label, master_ctx, wot, index, master_ctx->jabatan) != SUCCESS) {
         LOG_ERROR("%sFailed to restore Jabatan to %s %u.", label, get_worker_name(wot), (unsigned)index);
         return FAILURE;
@@ -426,7 +430,9 @@ status_t restore_worker_state(const char *label, master_context_t *master_ctx, w
             const uint16_t rtt_len = entry->rtt->kalman_calibration_samples ? entry->rtt->kalman_initialized_count : 0;
             ipc_master_logic_listab_t *update = oritlsf_calloc(__FILE__, __LINE__, &master_ctx->oritlsf_pool, 1,
                     sizeof(*update) + ((size_t)retry_len + (size_t)rtt_len) * sizeof(double));
-            if (!update) return FAILURE;
+            if (!update) {
+                return FAILURE;
+            }
             update->operation_type = LOP_ADD;
             update->id_connection = entry->id_connection;
             update->remote_addr = entry->remote_addr;
@@ -444,8 +450,12 @@ status_t restore_worker_state(const char *label, master_context_t *master_ctx, w
             update->rtt_value_prediction = entry->rtt->value_prediction;
             update->retry_samples_len = retry_len;
             update->rtt_samples_len = rtt_len;
-            if (retry_len) memcpy(update->kalman_calibration_samples, entry->retry->kalman_calibration_samples, (size_t)retry_len * sizeof(double));
-            if (rtt_len) memcpy(ipc_master_logic_listab_rtt_samples(update), entry->rtt->kalman_calibration_samples, (size_t)rtt_len * sizeof(double));
+            if (retry_len) {
+                memcpy(update->kalman_calibration_samples, entry->retry->kalman_calibration_samples, (size_t)retry_len * sizeof(double));
+            }
+            if (rtt_len) {
+                memcpy(ipc_master_logic_listab_rtt_samples(update), entry->rtt->kalman_calibration_samples, (size_t)rtt_len * sizeof(double));
+            }
             status_t restore_status = master_logic_listab(label, master_ctx, index, update);
             oritlsf_free(&master_ctx->oritlsf_pool, (void **)&update);
             if (restore_status != SUCCESS) {
