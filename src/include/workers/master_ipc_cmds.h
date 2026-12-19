@@ -5,6 +5,7 @@
 #include "ipc/worker_master_hello1.h"
 #include "types.h"
 #include "workers/workers.h"
+#include <arpa/inet.h>
 
 static inline status_t worker_master_hello1(worker_context_t *ctx) {
 	ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_master_hello1(
@@ -629,6 +630,11 @@ static inline status_t worker_master_logic_cow_connect(worker_context_t *ctx,
         const struct sockaddr_in6 *remote_addr)
 {
     if (*ctx->wot != LOGIC || !remote_addr) return FAILURE_IPYLD;
+    char ip_str[INET6_ADDRSTRLEN];
+    if (inet_ntop(AF_INET6, &remote_addr->sin6_addr, ip_str, sizeof(ip_str))) {
+        LOG_INFO("%sMeminta cow_connect ke AB %s port %u.", ctx->label, ip_str,
+                (unsigned)ntohs(remote_addr->sin6_port));
+    }
 
     const ipc_logic_cow_connect_t request = {
         .src_wot = LOGIC,

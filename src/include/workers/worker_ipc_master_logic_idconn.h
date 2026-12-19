@@ -5,6 +5,7 @@
 #include "orilink/ab_queue.h"
 #include "workers/master_ipc_cmds.h"
 #include "workers/workers.h"
+#include <arpa/inet.h>
 
 static inline status_t handle_worker_master_logic_idconn(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
@@ -59,8 +60,11 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
     if (update->operation_type == IOP_DELETE_TIMEOUT) {
         orilink_ab_queue_t *next = entry->next ? entry->next : worker_ctx->orilink_ab_queue_head;
         if (next) {
-            LOG_INFO("%sMeminta cow_connect lagi ke AB port %u.", worker_ctx->label,
-                    (unsigned)ntohs(next->remote_addr.sin6_port));
+            char ip_str[INET6_ADDRSTRLEN];
+            if (inet_ntop(AF_INET6, &next->remote_addr.sin6_addr, ip_str, sizeof(ip_str))) {
+                LOG_INFO("%sMeminta cow_connect lagi ke AB %s port %u.", worker_ctx->label, ip_str,
+                        (unsigned)ntohs(next->remote_addr.sin6_port));
+            }
             if (worker_master_logic_cow_connect(worker_ctx, &next->remote_addr) != SUCCESS) {
                 LOG_ERROR("%sGagal meminta ulang koneksi AB.", worker_ctx->label);
             }
