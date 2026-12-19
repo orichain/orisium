@@ -57,6 +57,8 @@ typedef struct {
 typedef struct orilink_ab_queue_t {
 	uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
+    uint8_t cow_index;
+    uint8_t cow_session_index;
     oricle_double_t *healthy;
     oricle_long_double_t *avgtt;
     node_metrics_t *metrics;

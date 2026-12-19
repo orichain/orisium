@@ -50,6 +50,9 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                             .connection_type = cow_session->connection_type,
                             .id_connection = cow_session->id_connection,
                             .remote_addr = cow_session->remote_addr,
+                            .src_wot = COW,
+                            .src_index = rcvd_index,
+                            .src_session_index = iinfoi->session_index,
                         };
                         if (master_logic_idconn(label, master_ctx, cow_session->logic_index, &idconn) != SUCCESS) {
                             LOG_ERROR("%sFailed to notify LOGIC %u about deleted Id Connection %llu.",
@@ -94,6 +97,9 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                             .connection_type = cow_session->connection_type,
                             .id_connection = cow_session->id_connection,
                             .remote_addr = cow_session->remote_addr,
+                            .src_wot = COW,
+                            .src_index = rcvd_index,
+                            .src_session_index = iinfoi->session_index,
                         };
                         if (master_logic_idconn(label, master_ctx, cow_session->logic_index, &idconn) != SUCCESS) {
                             LOG_ERROR("%sFailed to notify LOGIC %u about Id Connection %llu.",

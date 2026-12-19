@@ -168,6 +168,9 @@ typedef struct {
     cowconn_type_t connection_type;
     uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
+    worker_type_t src_wot;
+	uint8_t src_index;
+	uint8_t src_session_index;
 } ipc_master_logic_idconn_t;
 
 typedef struct {

@@ -360,6 +360,9 @@ static void cleanup_worker_c_sessions(const char *label, master_context_t *maste
                     .connection_type = session->connection_type,
                     .id_connection = session->id_connection,
                     .remote_addr = session->remote_addr,
+                    .src_wot = COW,
+                    .src_index = index,
+                    .src_session_index = slot,
                 };
                 if (master_logic_idconn(label, master_ctx, session->logic_index, &idconn) != SUCCESS) {
                     LOG_ERROR("%sFailed to notify LOGIC %u about removed Id Connection %llu.", label,

@@ -18,7 +18,9 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
 
     ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
     const ipc_master_logic_idconn_t *update = received->payload.ipc_master_logic_idconn;
-    if (*worker_ctx->wot != LOGIC || !update || update->connection_type != CCN_AB_TIMESYNC) {
+    if (*worker_ctx->wot != LOGIC || !update || update->connection_type != CCN_AB_TIMESYNC ||
+        update->src_wot != COW || update->src_index >= MAX_COW_WORKERS ||
+        update->src_session_index >= MAX_CONNECTION_PER_COW_WORKER) {
         LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_IDCONN route.", worker_ctx->label);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
         return FAILURE_IPYLD;
@@ -34,14 +36,20 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
     const uint64_t previous_id = entry->id_connection;
     if (update->operation_type == IOP_ADD) {
         entry->id_connection = update->id_connection;
-        LOG_INFO("%sIDCONN ADD AB port %u id %llu.", worker_ctx->label,
+        entry->cow_index = update->src_index;
+        entry->cow_session_index = update->src_session_index;
+        LOG_INFO("%sIDCONN ADD AB port %u id %llu dari COW %u/%u.", worker_ctx->label,
                 (unsigned)ntohs(update->remote_addr.sin6_port),
-                (unsigned long long)update->id_connection);
+                (unsigned long long)update->id_connection,
+                (unsigned)update->src_index, (unsigned)update->src_session_index);
     } else {
-        entry->id_connection = UINT64_MAX;
-        LOG_INFO("%sIDCONN DELETE AB port %u id %llu.", worker_ctx->label,
+        LOG_INFO("%sIDCONN DELETE AB port %u id %llu dari COW %u/%u.", worker_ctx->label,
                 (unsigned)ntohs(update->remote_addr.sin6_port),
-                (unsigned long long)update->id_connection);
+                (unsigned long long)update->id_connection,
+                (unsigned)update->src_index, (unsigned)update->src_session_index);
+        entry->id_connection = UINT64_MAX;
+        entry->cow_index = 0xff;
+        entry->cow_session_index = 0xff;
     }
     if (entry->id_connection != previous_id &&
         worker_master_logic_logic_listab(worker_ctx, LOP_EDIT, &entry->remote_addr,
