@@ -131,12 +131,16 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `1f85148`.
   percobaan. Setelah `IDCONN ADD` pada jalur normal, handler LOGIC langsung
   meminta diskonek simulasi dan tidak ada percobaan koneksi berikutnya dari
   jalur itu (`IOP_DELETE` hanya mereset state).
-- Task LOGIC yang dibuat saat `IDCONN ADD` (`new_task_metrics` di master)
-  ditutup oleh `calculate_avgtt` di handler `cow_connect` master
-  (`src/master/ipc/logic_cow_connect.c`) ketika LOGIC mengirim pesan
-  `cow_connect` berikutnya; dalam alur saat ini handler LOGIC langsung
-  meminta diskonek setelah ADD sehingga penutup itu terpicu. Tanpa pesan
-  `cow_connect` berikutnya, task tersebut tetap terbuka.
+- Sesuai desain, `IDCONN ADD` tidak menghitung RTT: payload ADD tidak
+  membawa RTT dan LOGIC hanya menyampelkan estimator retry. RTT diprediksi
+  saat tugas ke COW selesai — COW melaporkannya lewat
+  `IPC_WORKER_MASTER_DISCONNECT` setelah `DISCONNECT_ACK`; master menutup
+  task COW (`calculate_avgtt`), menyampelkan RTT ke snapshot AB-nya, lalu
+  meneruskannya sebagai field `rtt` pada IDCONN
+  `IOP_DELETE`/`CDCN_AB_TIMESYNC` untuk disampelkan LOGIC. Task LOGIC yang
+  dibuat saat ADD ditutup `calculate_avgtt` di handler `cow_connect` master
+  ketika LOGIC mengirim `cow_connect` berikutnya; tanpa pesan itu task
+  LOGIC tetap terbuka.
 - SIO belum bisa menjadi inisiator `DISCONNECT`; arah itu menunggu pemicu
   "AB mengusir node".
 - `ORILINK_DATA_REQ` belum diimplementasikan.
