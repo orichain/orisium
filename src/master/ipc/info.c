@@ -43,23 +43,27 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                         return FAILURE;
                     }
                     master_cow_c_session_t *cow_session = &master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index];
-                    if (cow_session->in_use && cow_session->connection_type == CCN_AB_TIMESYNC &&
-                        cow_session->logic_index < MAX_LOGIC_WORKERS) {
-                        const ipc_master_logic_idconn_t idconn = {
-                            .operation_type = IOP_DELETE_TIMEOUT,
-                            .connection_type = cow_session->connection_type,
-                            .id_connection = cow_session->id_connection,
-                            .remote_addr = cow_session->remote_addr,
-                            .src_wot = COW,
-                            .src_index = rcvd_index,
-                            .src_session_index = iinfoi->session_index,
-                        };
-                        if (new_task_metrics(label, master_ctx, LOGIC, cow_session->logic_index) != SUCCESS) {
-                            LOG_ERROR("%sFailed to input new task in LOGIC %u metrics.", label, (unsigned)cow_session->logic_index);
-                        }
-                        if (master_logic_idconn(label, master_ctx, cow_session->logic_index, &idconn) != SUCCESS) {
-                            LOG_ERROR("%sFailed to notify LOGIC %u about deleted Id Connection %llu.",
-                                    label, (unsigned)cow_session->logic_index, (unsigned long long)cow_session->id_connection);
+                    if (cow_session->in_use && cow_session->connection_type == CCN_AB_TIMESYNC) {
+                        uint8_t logic_index = select_best_worker(label, master_ctx, LOGIC);
+                        if (logic_index >= MAX_LOGIC_WORKERS) {
+                            LOG_WARN("%sNo LOGIC worker available for Id Connection notification.", label);
+                        } else {
+                            const ipc_master_logic_idconn_t idconn = {
+                                .operation_type = IOP_DELETE_TIMEOUT,
+                                .connection_type = cow_session->connection_type,
+                                .id_connection = cow_session->id_connection,
+                                .remote_addr = cow_session->remote_addr,
+                                .src_wot = COW,
+                                .src_index = rcvd_index,
+                                .src_session_index = iinfoi->session_index,
+                            };
+                            if (new_task_metrics(label, master_ctx, LOGIC, logic_index) != SUCCESS) {
+                                LOG_ERROR("%sFailed to input new task in LOGIC %u metrics.", label, (unsigned)logic_index);
+                            }
+                            if (master_logic_idconn(label, master_ctx, logic_index, &idconn) != SUCCESS) {
+                                LOG_ERROR("%sFailed to notify LOGIC %u about deleted Id Connection %llu.",
+                                        label, (unsigned)logic_index, (unsigned long long)cow_session->id_connection);
+                            }
                         }
                     }
                     cow_session->cow_index = 0xff;
@@ -93,23 +97,27 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                     }
                     master_cow_c_session_t *cow_session = &master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index];
                     if (cow_session->in_use && !cow_session->in_secure &&
-                        cow_session->connection_type == CCN_AB_TIMESYNC &&
-                        cow_session->logic_index < MAX_LOGIC_WORKERS) {
-                        const ipc_master_logic_idconn_t idconn = {
-                            .operation_type = IOP_ADD,
-                            .connection_type = cow_session->connection_type,
-                            .id_connection = cow_session->id_connection,
-                            .remote_addr = cow_session->remote_addr,
-                            .src_wot = COW,
-                            .src_index = rcvd_index,
-                            .src_session_index = iinfoi->session_index,
-                        };
-                        if (new_task_metrics(label, master_ctx, LOGIC, cow_session->logic_index) != SUCCESS) {
-                            LOG_ERROR("%sFailed to input new task in LOGIC %u metrics.", label, (unsigned)cow_session->logic_index);
-                        }
-                        if (master_logic_idconn(label, master_ctx, cow_session->logic_index, &idconn) != SUCCESS) {
-                            LOG_ERROR("%sFailed to notify LOGIC %u about Id Connection %llu.",
-                                    label, (unsigned)cow_session->logic_index, (unsigned long long)cow_session->id_connection);
+                        cow_session->connection_type == CCN_AB_TIMESYNC) {
+                        uint8_t logic_index = select_best_worker(label, master_ctx, LOGIC);
+                        if (logic_index >= MAX_LOGIC_WORKERS) {
+                            LOG_WARN("%sNo LOGIC worker available for Id Connection notification.", label);
+                        } else {
+                            const ipc_master_logic_idconn_t idconn = {
+                                .operation_type = IOP_ADD,
+                                .connection_type = cow_session->connection_type,
+                                .id_connection = cow_session->id_connection,
+                                .remote_addr = cow_session->remote_addr,
+                                .src_wot = COW,
+                                .src_index = rcvd_index,
+                                .src_session_index = iinfoi->session_index,
+                            };
+                            if (new_task_metrics(label, master_ctx, LOGIC, logic_index) != SUCCESS) {
+                                LOG_ERROR("%sFailed to input new task in LOGIC %u metrics.", label, (unsigned)logic_index);
+                            }
+                            if (master_logic_idconn(label, master_ctx, logic_index, &idconn) != SUCCESS) {
+                                LOG_ERROR("%sFailed to notify LOGIC %u about Id Connection %llu.",
+                                        label, (unsigned)logic_index, (unsigned long long)cow_session->id_connection);
+                            }
                         }
                     }
                     cow_session->in_secure = true;
