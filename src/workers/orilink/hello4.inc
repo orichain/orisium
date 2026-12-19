@@ -422,8 +422,8 @@ status_t handle_workers_ipc_udp_data_cow_hello4(worker_context_t *worker_ctx, ip
     kdf(security->remote_data_req_nonce, AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"remote_nonce_data_req", sizeof("remote_nonce_data_req") - 1);
     security->local_data_req_ctr = security->local_ctr;
     security->remote_data_req_ctr = security->remote_ctr;
-    kdf(security->local_disconnect_nonce, AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"local_nonce_disconnect", sizeof("local_nonce_disconnect") - 1);
-    kdf(security->remote_disconnect_nonce, AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"remote_nonce_disconnect", sizeof("remote_nonce_disconnect") - 1);
+    kdf(security->local_disconnect_nonce, AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"remote_nonce_disconnect", sizeof("remote_nonce_disconnect") - 1);
+    kdf(security->remote_disconnect_nonce, AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"local_nonce_disconnect", sizeof("local_nonce_disconnect") - 1);
     for (uint16_t illp=0;illp<PARALLEL_DATA_WINDOW_SIZE;++illp) {
 		int local_needed = snprintf(NULL, 0, "local_nonce_data_%d", illp);
 		char local_info[local_needed + 1];
