@@ -120,12 +120,23 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `1f85148`.
   dari jalur diskonek (payload IDCONN di LOGIC asal, relay LISTAB di LOGIC
   penerima, dan handler master). Sampel lokal COW di `cow_disconnect_start()`
   belum efektif karena antrean AB COW tidak dimuat.
-- Rotasi AB saat reconnect sudah berjalan, tetapi pemilihan AB terbaik
-  (`select_best_ab`) belum memakai hasil estimator.
-- Looping jobdesk berikutnya setelah koneksi pulih belum ada; saat ini LOGIC
-  hanya meminta ulang `cow_connect` untuk AB yang sama.
-- Penutup `calculate_avgtt` untuk jalur `IDCONN ADD` belum ada, sehingga
-  `task_count` LOGIC dapat naik tanpa penutup pada jalur itu.
+- Rotasi AB saat reconnect sudah berjalan (entri berikutnya dalam antrean),
+  tetapi pemilihan AB terbaik belum memakai hasil estimator. Tidak ada
+  fungsi `select_best_ab`; pemilihan COW dilakukan master lewat
+  `select_best_worker`.
+- Looping jobdesk berikutnya setelah koneksi pulih belum ada. Pada jalur
+  `IOP_DELETE_TIMEOUT`, LOGIC meminta ulang `cow_connect` ke entri AB
+  berikutnya dalam antrean (`entry->next`, kembali ke head bila tidak ada)
+  di handler IDCONN LOGIC; master memilihkan COW terbaik untuk setiap
+  percobaan. Setelah `IDCONN ADD` pada jalur normal, handler LOGIC langsung
+  meminta diskonek simulasi dan tidak ada percobaan koneksi berikutnya dari
+  jalur itu (`IOP_DELETE` hanya mereset state).
+- Task LOGIC yang dibuat saat `IDCONN ADD` (`new_task_metrics` di master)
+  ditutup oleh `calculate_avgtt` di handler `cow_connect` master
+  (`src/master/ipc/logic_cow_connect.c`) ketika LOGIC mengirim pesan
+  `cow_connect` berikutnya; dalam alur saat ini handler LOGIC langsung
+  meminta diskonek setelah ADD sehingga penutup itu terpicu. Tanpa pesan
+  `cow_connect` berikutnya, task tersebut tetap terbuka.
 - SIO belum bisa menjadi inisiator `DISCONNECT`; arah itu menunggu pemicu
   "AB mengusir node".
 - `ORILINK_DATA_REQ` belum diimplementasikan.
