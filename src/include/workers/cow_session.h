@@ -61,7 +61,9 @@ static inline status_t setup_cow_session(worker_context_t *ctx, cow_c_session_t 
     identity->local_wot = wot;
     identity->local_index = index;
     identity->local_session_index = session_index;
-    if (generate_uint64_t_id(ctx->label, &identity->local_id) != SUCCESS) return FAILURE;
+    if (generate_uint64_t_id(ctx->label, &identity->local_id) != SUCCESS) {
+        return FAILURE;
+    }
     single_session->kem_privatekey = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
             &ctx->oritlsf_pool,
             KEM_PRIVATEKEY_BYTES,
@@ -131,7 +133,9 @@ static inline status_t setup_cow_session(worker_context_t *ctx, cow_c_session_t 
             &ctx->oritlsf_pool, AES_NONCE_BYTES, sizeof(uint8_t));
     security->remote_disconnect_nonce = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
             &ctx->oritlsf_pool, AES_NONCE_BYTES, sizeof(uint8_t));
-    if (!security->local_disconnect_nonce || !security->remote_disconnect_nonce) return FAILURE;
+    if (!security->local_disconnect_nonce || !security->remote_disconnect_nonce) {
+        return FAILURE;
+    }
     for (uint16_t illp=0;illp<PARALLEL_DATA_WINDOW_SIZE;++illp) {
 		security->local_data_nonce[illp] = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__,
 			    &ctx->oritlsf_pool,

@@ -46,33 +46,6 @@ static inline bool worker_verify_genesis_signature(void) {
             payload, payload_offset, pksgn_irjen) == 0;
 }
 
-static inline status_t worker_load_genesis_ab_queue(worker_context_t *worker_ctx) {
-    if (worker_ctx->jabatan == AB || worker_ctx->orilink_ab_queue_head) {
-        return SUCCESS;
-    }
-
-    struct sockaddr_in6 remote_addr = {
-        .sin6_family = AF_INET6,
-        .sin6_port = htons(ORILINK_AB_PORT),
-    };
-#if !defined(__linux__)
-    remote_addr.sin6_len = sizeof(remote_addr);
-#endif
-    orilink_ab_queue_t *head = NULL;
-    orilink_ab_queue_t *tail = NULL;
-    for (size_t i = 0; i < GENESIS_AB_COUNT; i++) {
-        memcpy(&remote_addr.sin6_addr, *genesis_ab_entries[i].ip_address, IPV6_ADDRESS_LEN);
-        if (orilink_add_tail_ab_queue(
-                    worker_ctx->label, &worker_ctx->oritlsf_pool, &remote_addr, &head, &tail) != SUCCESS) {
-            orilink_cleanup_ab_queue(&worker_ctx->oritlsf_pool, &head, &tail);
-            return FAILURE;
-        }
-    }
-    worker_ctx->orilink_ab_queue_head = head;
-    worker_ctx->orilink_ab_queue_tail = tail;
-    LOG_INFO("%sAB queue loaded: %zu endpoints.", worker_ctx->label, (size_t)GENESIS_AB_COUNT);
-    return SUCCESS;
-}
 
 static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
@@ -149,10 +122,34 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                          worker_ctx->jabatan == IRJEN ? "IRJEN" : worker_ctx->jabatan == PRESIDEN ? "PRESIDEN" : worker_ctx->jabatan == AB ? "AB" : "NOBODY",
                                          (int)worker_ctx->jabatan);
                                 const bool had_ab_queue = (worker_ctx->orilink_ab_queue_head != NULL);
-                                if (worker_load_genesis_ab_queue(worker_ctx) != SUCCESS) {
-                                    worker_ctx->shutdown_requested = 1;
-                                    CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-                                    return FAILURE;
+                                if (worker_ctx->jabatan != AB && !worker_ctx->orilink_ab_queue_head) {
+                                    struct sockaddr_in6 remote_addr = {
+                                        .sin6_family = AF_INET6,
+                                        .sin6_port = htons(ORILINK_AB_PORT),
+                                    };
+#if !defined(__linux__)
+                                    remote_addr.sin6_len = sizeof(remote_addr);
+#endif
+                                    orilink_ab_queue_t *loaded_head = NULL;
+                                    orilink_ab_queue_t *loaded_tail = NULL;
+                                    bool genesis_loaded = true;
+                                    for (size_t i = 0; i < GENESIS_AB_COUNT; i++) {
+                                        memcpy(&remote_addr.sin6_addr, *genesis_ab_entries[i].ip_address, IPV6_ADDRESS_LEN);
+                                        if (orilink_add_tail_ab_queue(
+                                                    worker_ctx->label, &worker_ctx->oritlsf_pool, &remote_addr, &loaded_head, &loaded_tail) != SUCCESS) {
+                                            orilink_cleanup_ab_queue(&worker_ctx->oritlsf_pool, &loaded_head, &loaded_tail);
+                                            genesis_loaded = false;
+                                            break;
+                                        }
+                                    }
+                                    if (!genesis_loaded) {
+                                        worker_ctx->shutdown_requested = 1;
+                                        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+                                        return FAILURE;
+                                    }
+                                    worker_ctx->orilink_ab_queue_head = loaded_head;
+                                    worker_ctx->orilink_ab_queue_tail = loaded_tail;
+                                    LOG_INFO("%sAB queue loaded: %zu endpoints.", worker_ctx->label, (size_t)GENESIS_AB_COUNT);
                                 }
                                 status_t broadcast_status = SUCCESS;
                                 for (uint8_t dst_index = 0; dst_index < MAX_SIO_WORKERS; dst_index++) {

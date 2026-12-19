@@ -146,10 +146,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												         jobdesk_selesai = false;
 												         if (!worker_ctx->shutdown_requested) {
 												             if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
-												                 LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
-												                 worker_ctx->shutdown_requested = 1;
-												                 CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-												                 return FAILURE;
+												                 LOG_ERROR("%sWorker error. Jobdesk AB belum selesai, dicoba lagi lain waktu.", worker_ctx->label);
 												             }
 												         }
 												     } else {
@@ -158,10 +155,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												         LOG_INFO("%sAB Jobdesk 1 timesync selesai offset_ns %lld next_timesync_deadline %llu.", worker_ctx->label, (long long)median_offset_ns, (unsigned long long)worker_ctx->next_timesync_deadline);
 												         for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
 												             if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
-												                 LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
-												                 worker_ctx->shutdown_requested = 1;
-												                 CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-												                 return FAILURE;
+												                 LOG_ERROR("%sGagal menyiarkan timesync AB ke LOGIC %u.", worker_ctx->label, (unsigned)dst_index);
 												             }
 												         }
 												         if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {
@@ -176,10 +170,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												             jobdesk_selesai = false;
 												             if (!worker_ctx->shutdown_requested) {
 												                 if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
-												                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
-												                     worker_ctx->shutdown_requested = 1;
-												                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-												                     return FAILURE;
+												                     LOG_ERROR("%sWorker error. Jobdesk AB belum selesai, dicoba lagi lain waktu.", worker_ctx->label);
 												                 }
 												             }
 												         } else {
@@ -187,10 +178,7 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
 												             LOG_INFO("%sAB Jobdesk 1 timesync selesai offset_ns %lld next_timesync_deadline %llu.", worker_ctx->label, (long long)median_offset_ns, (unsigned long long)worker_ctx->next_timesync_deadline);
 												             for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
 												                 if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
-												                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
-												                     worker_ctx->shutdown_requested = 1;
-												                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-												                     return FAILURE;
+												                     LOG_ERROR("%sGagal menyiarkan timesync AB ke LOGIC %u.", worker_ctx->label, (unsigned)dst_index);
 												                 }
 												             }
 												             if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {

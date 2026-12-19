@@ -730,10 +730,14 @@ static inline status_t master_logic_listab(const char *label, master_context_t *
 
 static inline status_t master_logic_timesync(const char *label, master_context_t *master_ctx, uint8_t index)
 {
-    if (index >= MAX_LOGIC_WORKERS) return FAILURE;
+    if (index >= MAX_LOGIC_WORKERS) {
+        return FAILURE;
+    }
     master_worker_session_t *session = get_master_worker_session(master_ctx, LOGIC, index);
     if (!session || !session->upp || session->upp->uds[0] == -1 ||
-        !session->rekeying || !session->security || !session->buffer) return FAILURE;
+        !session->rekeying || !session->security || !session->buffer) {
+        return FAILURE;
+    }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
@@ -744,7 +748,9 @@ static inline status_t master_logic_timesync(const char *label, master_context_t
     };
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_master_logic_timesync(
             label, &master_ctx->oritlsf_pool, LOGIC, index, &update);
-    if (cmd_result.status != SUCCESS) return FAILURE;
+    if (cmd_result.status != SUCCESS) {
+        return FAILURE;
+    }
     if (rekeying->is_rekeying) {
         if (ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, LOGIC, index, &upp->uds[0], buffer,
                 cmd_result.r_ipc_protocol_t, &rekeying->rekeying_queue_head, &rekeying->rekeying_queue_tail) != SUCCESS) {

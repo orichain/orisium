@@ -105,7 +105,9 @@ static inline status_t handle_worker_session_timer_event(
     worker_type_t wot = *worker_ctx->wot;
     switch (wot) {
         case COW: {
-                      if (*id_session_index >= MAX_CONNECTION_PER_COW_WORKER) return FAILURE;
+                      if (*id_session_index >= MAX_CONNECTION_PER_COW_WORKER) {
+                          return FAILURE;
+                      }
                       cow_c_session_t *session = ((cow_c_session_t **)worker_sessions)[*id_session_index];
                       if (timer_id == session->hello1.retry_timer_id.id) {
                           oritw_free(&worker_ctx->oritlsf_pool, &worker_ctx->timer, &session->hello1.retry_timer_id.event);
@@ -132,13 +134,19 @@ static inline status_t handle_worker_session_timer_event(
                           uint8_t d_session_index = d_identity->local_session_index;
                           if (session->disconnect.sent_try_count > (uint8_t)MAX_RETRY_CNT) {
                               const double d_rtt = (session->rtt->value_prediction > 0.0 && session->rtt->value_prediction < 1e300) ? session->rtt->value_prediction : (double)0;
-                              if (worker_master_disconnect(worker_ctx, d_session_index, session->disconnect.sent_try_count, d_rtt) != SUCCESS) return FAILURE;
+                              if (worker_master_disconnect(worker_ctx, d_session_index, session->disconnect.sent_try_count, d_rtt) != SUCCESS) {
+                                  return FAILURE;
+                              }
                               cleanup_cow_session(worker_ctx, session);
-                              if (setup_cow_session(worker_ctx, session, d_wot, d_index, d_session_index) != SUCCESS) return FAILURE;
+                              if (setup_cow_session(worker_ctx, session, d_wot, d_index, d_session_index) != SUCCESS) {
+                                  return FAILURE;
+                              }
                               return SUCCESS;
                           }
                           calculate_retry(worker_ctx, session, d_wot, (double)session->disconnect.sent_try_count);
-                          if (retry_control_packet(worker_ctx, d_identity, d_security, &session->disconnect, ORILINK_DISCONNECT) != SUCCESS) return FAILURE;
+                          if (retry_control_packet(worker_ctx, d_identity, d_security, &session->disconnect, ORILINK_DISCONNECT) != SUCCESS) {
+                              return FAILURE;
+                          }
                           session->disconnect.retry_timer_id.delay_us = retry_interval_with_jitter_us(session->retry->value_prediction);
                           return oritw_add_event(worker_ctx->label, &worker_ctx->oritlsf_pool, &worker_ctx->async, &worker_ctx->timer, &session->disconnect.retry_timer_id);
                       } else if (timer_id == session->heartbeat.heartbeat.retry_timer_id.id) {
@@ -172,7 +180,9 @@ static inline status_t handle_worker_session_timer_event(
                       break;
                   }
         case SIO: {
-                      if (*id_session_index >= MAX_CONNECTION_PER_SIO_WORKER) return FAILURE;
+                      if (*id_session_index >= MAX_CONNECTION_PER_SIO_WORKER) {
+                          return FAILURE;
+                      }
                       sio_c_session_t *session = ((sio_c_session_t **)worker_sessions)[*id_session_index];
                       if (timer_id == session->heartbeat.heartbeat.retry_timer_id.id) {
                           oritw_free(&worker_ctx->oritlsf_pool, &worker_ctx->timer, &session->heartbeat.heartbeat.retry_timer_id.event);
@@ -284,7 +294,9 @@ static inline status_t handle_worker_timer_event(worker_context_t *worker_ctx, v
                     }
                 } while (retr.status == SUCCESS && retr.event_type == EIT_FD);
                 uint64_t advance_ticks = (uint64_t)(timer->last_delay_us);
-                if (oritw_advance_time_and_process_expired(worker_ctx->label, &worker_ctx->async, &worker_ctx->timer, llv, advance_ticks) != SUCCESS) return FAILURE;
+                if (oritw_advance_time_and_process_expired(worker_ctx->label, &worker_ctx->async, &worker_ctx->timer, llv, advance_ticks) != SUCCESS) {
+                    return FAILURE;
+                }
                 et_result_t wetr = async_write_event(&worker_ctx->oritlsf_pool, &worker_ctx->async, timer->timeout_event_fd, false);
                 if (!wetr.failure) {
                     if (!wetr.partial) {
