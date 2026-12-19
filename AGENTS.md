@@ -47,6 +47,22 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   daya, dan status yang dikembalikan. Nyatakan perubahan perilaku yang
   diminta dan hasil pemeriksaannya.
 
+## Validasi pada lapisan IPC
+
+- Pencegahan injeksi pesan adalah tanggung jawab protokol IPC. Endpoint
+  wajib mempercayai jaminan protokol setelah pesan lolos pemeriksaan IPC.
+  Jangan ulangi pemeriksaan yang sama di handler. Sebelum menghapus cek
+  duplikat, pastikan pemeriksaan IPC tersebut berlaku pada semua jalur
+  masuk ke handler.
+- Jika ada kekurangan pada pemeriksaan autentikasi, integritas, atau format
+  pesan, perbaiki pada lapisan protokol IPC. Di handler, periksa syarat
+  operasi yang belum dijamin IPC, seperti izin operasi, keadaan sesi, atau
+  batas slot. Tangani kegagalan mengikuti pola `handle_master_ipc_hello1()`.
+- Contoh: `ipc_deserialize_master_logic_idconn()` di
+  `src/include/ipc/master_logic_idconn.h` sudah memeriksa `connection_type`.
+  Handler IDCONN memakai hasil itu dan tetap memeriksa rute serta slot COW
+  yang dibutuhkan operasi.
+
 ## Ruang uji integrationtest
 
 `integrationtest/` adalah ruang kerja pengujian dan dikecualikan dari batas
