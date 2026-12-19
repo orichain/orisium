@@ -147,7 +147,7 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                     }
                     uint8_t logic_index = select_best_worker(label, master_ctx, LOGIC);
                     if (logic_index < MAX_LOGIC_WORKERS) {
-                        const ipc_master_logic_idconn_t idconn = { .operation_type = IOP_DELETE, .connection_type = cow_session->connection_type, .id_connection = cow_session->id_connection, .remote_addr = cow_session->remote_addr, .src_wot = COW, .src_index = rcvd_index, .src_session_index = iinfoi->session_index };
+                        const ipc_master_logic_idconn_t idconn = { .operation_type = IOP_DELETE, .connection_type = CDCN_AB_TIMESYNC, .id_connection = cow_session->id_connection, .remote_addr = cow_session->remote_addr, .src_wot = COW, .src_index = rcvd_index, .src_session_index = iinfoi->session_index };
                         if (master_logic_idconn(label, master_ctx, logic_index, &idconn) != SUCCESS) LOG_ERROR("%sFailed to notify LOGIC %u about ended Id Connection %llu.", label, (unsigned)logic_index, (unsigned long long)cow_session->id_connection);
                     }
                     cow_session->cow_index = 0xff; cow_session->logic_index = 0xff; cow_session->in_use = false; cow_session->in_secure = false;
@@ -162,7 +162,7 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                             sockaddr_equal((const struct sockaddr *)&cow_session->remote_addr, (const struct sockaddr *)&sio_session->remote_addr)) {
                             uint8_t logic_index = select_best_worker(label, master_ctx, LOGIC);
                             if (logic_index < MAX_LOGIC_WORKERS) {
-                                const ipc_master_logic_idconn_t idconn = { .operation_type = IOP_DELETE, .connection_type = cow_session->connection_type, .id_connection = cow_session->id_connection, .remote_addr = cow_session->remote_addr, .src_wot = COW, .src_index = cow_session->cow_index, .src_session_index = (uint8_t)(i % MAX_CONNECTION_PER_COW_WORKER) };
+                                const ipc_master_logic_idconn_t idconn = { .operation_type = IOP_DELETE, .connection_type = CDCN_AB_TIMESYNC, .id_connection = cow_session->id_connection, .remote_addr = cow_session->remote_addr, .src_wot = COW, .src_index = cow_session->cow_index, .src_session_index = (uint8_t)(i % MAX_CONNECTION_PER_COW_WORKER) };
                                 if (master_logic_idconn(label, master_ctx, logic_index, &idconn) != SUCCESS) LOG_ERROR("%sFailed to notify LOGIC %u about ended Id Connection %llu.", label, (unsigned)logic_index, (unsigned long long)cow_session->id_connection);
                             }
                             cow_session->cow_index = 0xff; cow_session->logic_index = 0xff; cow_session->in_use = false; cow_session->in_secure = false; break;
