@@ -23,14 +23,29 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
 
 ## Gaya penulisan kode
 
-- Setiap penambahan atau perubahan kode harus mengikuti gaya penulisan
-  pemilik repo agar pemilik dapat membaca, meninjau, dan mengoreksinya.
+- Setiap penambahan atau perubahan kode wajib ditulis bersih dan mengikuti
+  gaya penulisan pemilik repo agar pemilik dapat membaca, meninjau, dan
+  mengoreksinya.
+- Tulis alur secara langsung dan berurutan, gunakan nama yang jelas, dan
+  pisahkan langkah yang berbeda ke baris atau blok tersendiri. Hindari
+  fungsi pembungkus yang hanya menyembunyikan alur. Saat merapikan kode,
+  pertahankan validasi dan perilaku yang tidak diminta untuk diubah.
 - Gunakan kode lama yang ditunjuk pemilik sebagai acuan. Untuk handler IPC
   master, ikuti `handle_master_ipc_hello1()` di `src/master/ipc/hello1.c`:
   tangani kegagalan di cabang yang mendeteksinya, tutup sumber daya yang
   dimiliki, lalu `return` di sana.
 - Jika gaya kode di sekitar perubahan berbeda, utamakan acuan pemilik pada
   bagian yang diubah. Jika acuan belum jelas, tanyakan sebelum menulis.
+- Jangan menambah pemeriksaan, pembatasan, atau shutdown atas dugaan.
+  Dasarkan perubahan pada kontrak yang berlaku atau permintaan pemilik.
+  Untuk koneksi AB, worker LOGIC memutuskan kapan menyambung, mencoba lagi,
+  atau diskonek. Master menjalankan permintaan itu. Jika satu permintaan
+  gagal dan masih bisa ditangani, tangani pada jalurnya dan biarkan LOGIC
+  tetap hidup.
+- Sebelum menyerahkan draf, wajib cocokkan perubahan dengan contoh pemilik.
+  Telusuri jalur sukses dan gagal: periksa urutan kerja, penutupan sumber
+  daya, dan status yang dikembalikan. Nyatakan perubahan perilaku yang
+  diminta dan hasil pemeriksaannya.
 
 ## Ruang uji integrationtest
 
