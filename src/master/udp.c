@@ -263,7 +263,9 @@ status_t handle_master_ipv4_udp_sock_event(const char *label, master_context_t *
         if (orcvdo.status == FAILURE_EAGNEWBLK) {
             break;
         } else {
-            if (orcvdo.status != SUCCESS) return orcvdo.status;
+            if (orcvdo.status != SUCCESS) {
+                return orcvdo.status;
+            }
             convert_ipv4_to_v4mapped_v6(&remote_addr, &ipv6_remote_addr);
             orcvdo.status = handle_master_udp_sock_event(label, master_ctx, &ipv6_remote_addr, &orcvdo);
         }
@@ -287,7 +289,9 @@ status_t handle_master_ipv6_udp_sock_event(const char *label, master_context_t *
         if (orcvdo.status == FAILURE_EAGNEWBLK) {
             break;
         } else {
-            if (orcvdo.status != SUCCESS) return orcvdo.status;
+            if (orcvdo.status != SUCCESS) {
+                return orcvdo.status;
+            }
             orcvdo.status = handle_master_udp_sock_event(label, master_ctx, &remote_addr, &orcvdo);
         }
     } while (orcvdo.status == SUCCESS);
@@ -342,7 +346,9 @@ void master_disconnect_ack_store(const char *label, master_context_t *master_ctx
 status_t master_disconnect_ack_reply(const char *label, master_context_t *master_ctx,
         uint64_t id_connection, const struct sockaddr_in6 *remote_addr) {
     uint64_t_status_t now = get_monotonic_time_ns(label);
-    if (now.status != SUCCESS) return FAILURE;
+    if (now.status != SUCCESS) {
+        return FAILURE;
+    }
     master_disconnect_ack_entry_t **pp = &master_ctx->disconnect_ack_head;
     while (*pp) {
         master_disconnect_ack_entry_t *e = *pp;

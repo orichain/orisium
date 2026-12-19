@@ -138,23 +138,33 @@ typedef struct {
 static inline master_worker_session_t *get_master_worker_session(master_context_t *master_context, worker_type_t wot, uint8_t index) {
     switch (wot) {
         case SIO: {
-                      if (index >= MAX_SIO_WORKERS) return NULL;
+                      if (index >= MAX_SIO_WORKERS) {
+                          return NULL;
+                      }
                       return &master_context->sio_session[index];
                   }
         case LOGIC: {
-                        if (index >= MAX_LOGIC_WORKERS) return NULL;
+                        if (index >= MAX_LOGIC_WORKERS) {
+                            return NULL;
+                        }
                         return &master_context->logic_session[index];
                     }
         case COW: {
-                      if (index >= MAX_COW_WORKERS) return NULL;
+                      if (index >= MAX_COW_WORKERS) {
+                          return NULL;
+                      }
                       return &master_context->cow_session[index];
                   }
         case DBR: {
-                      if (index >= MAX_DBR_WORKERS) return NULL;
+                      if (index >= MAX_DBR_WORKERS) {
+                          return NULL;
+                      }
                       return &master_context->dbr_session[index];
                   }
         case DBW: {
-                      if (index >= MAX_DBW_WORKERS) return NULL;
+                      if (index >= MAX_DBW_WORKERS) {
+                          return NULL;
+                      }
                       return &master_context->dbw_session[index];
                   }
         default:

@@ -307,19 +307,29 @@ void cleanup_workers(const char *label, master_context_t *master_ctx) {
 
 status_t setup_workers(const char *label, master_context_t *master_ctx) {
     for (int index = 0; index < MAX_SIO_WORKERS; ++index) {
-        if (create_socket_pair(label, master_ctx, SIO, index) != SUCCESS) return FAILURE;
+        if (create_socket_pair(label, master_ctx, SIO, index) != SUCCESS) {
+            return FAILURE;
+        }
     }
     for (int index = 0; index < MAX_LOGIC_WORKERS; ++index) {
-        if (create_socket_pair(label, master_ctx, LOGIC, index) != SUCCESS) return FAILURE;
+        if (create_socket_pair(label, master_ctx, LOGIC, index) != SUCCESS) {
+            return FAILURE;
+        }
     }
     for (int index = 0; index < MAX_COW_WORKERS; ++index) {
-        if (create_socket_pair(label, master_ctx, COW, index) != SUCCESS) return FAILURE;
+        if (create_socket_pair(label, master_ctx, COW, index) != SUCCESS) {
+            return FAILURE;
+        }
     }
     for (int index = 0; index < MAX_DBR_WORKERS; ++index) {
-        if (create_socket_pair(label, master_ctx, DBR, index) != SUCCESS) return FAILURE;
+        if (create_socket_pair(label, master_ctx, DBR, index) != SUCCESS) {
+            return FAILURE;
+        }
     }
     for (int index = 0; index < MAX_DBW_WORKERS; ++index) {
-        if (create_socket_pair(label, master_ctx, DBW, index) != SUCCESS) return FAILURE;
+        if (create_socket_pair(label, master_ctx, DBW, index) != SUCCESS) {
+            return FAILURE;
+        }
     }
     for (uint8_t index = 0; index < MAX_SIO_WORKERS; ++index) {
         if (setup_fork_worker(label, master_ctx, SIO, index) != SUCCESS) {

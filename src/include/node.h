@@ -27,7 +27,9 @@ static inline int nodekeys_keys_get_last(
     MDB_val k, v;
     int rc;
     rc = database_txn_begin(label, env, &txn);
-    if (rc != MDB_SUCCESS) return rc;
+    if (rc != MDB_SUCCESS) {
+        return rc;
+    }
     rc = database_cursor_open(label, txn, dbi, &cur);
     if (rc != MDB_SUCCESS) {
         database_txn_abort(&txn);
@@ -71,7 +73,9 @@ static inline int nodekeys_keys_append(
     uint64_t next_no = 0;
     int rc;
     rc = database_txn_begin(label, env, &txn);
-    if (rc != MDB_SUCCESS) return rc;
+    if (rc != MDB_SUCCESS) {
+        return rc;
+    }
     rc = database_cursor_open(label, txn, dbi, &cur);
     if (rc != MDB_SUCCESS) {
         database_txn_abort(&txn);
@@ -135,7 +139,9 @@ static inline int database_pkhash_find(
     MDB_val k, v;
     int rc;
     rc = database_txn_begin(label, env, &txn);
-    if (rc != MDB_SUCCESS) return rc;
+    if (rc != MDB_SUCCESS) {
+        return rc;
+    }
     rc = database_cursor_open(label, txn, dbi, &cur);
     if (rc != MDB_SUCCESS) {
         database_txn_abort(&txn);
@@ -176,7 +182,9 @@ static inline int database_pkhash_append(
     MDB_txn *txn = NULL;
     int rc;
     rc = database_txn_begin(label, env, &txn);
-    if (rc != MDB_SUCCESS) return rc;
+    if (rc != MDB_SUCCESS) {
+        return rc;
+    }
     uint8_t *k_buf = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, DATABASE_PKHASH_KEY_SIZE);
     if (!k_buf) {
         database_txn_abort(&txn);
@@ -217,7 +225,9 @@ static inline int database_era_get_last(
     MDB_val k, v;
     int rc;
     rc = database_txn_begin(label, env, &txn);
-    if (rc != MDB_SUCCESS) return rc;
+    if (rc != MDB_SUCCESS) {
+        return rc;
+    }
     rc = database_cursor_open(label, txn, dbi, &cur);
     if (rc != MDB_SUCCESS) {
         database_txn_abort(&txn);
@@ -261,7 +271,9 @@ static inline int database_era_append(
     uint64_t next_no = 0;
     int rc;
     rc = database_txn_begin(label, env, &txn);
-    if (rc != MDB_SUCCESS) return rc;
+    if (rc != MDB_SUCCESS) {
+        return rc;
+    }
     rc = database_cursor_open(label, txn, dbi, &cur);
     if (rc != MDB_SUCCESS) {
         database_txn_abort(&txn);

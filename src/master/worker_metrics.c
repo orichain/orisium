@@ -21,7 +21,9 @@ void initialize_metrics(const char *label, worker_metrics_t *metrics, double ini
 
 status_t new_task_metrics(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index) {
     uint64_t_status_t rt = get_monotonic_time_ns(label);
-    if (rt.status != SUCCESS) return rt.status;
+    if (rt.status != SUCCESS) {
+        return rt.status;
+    }
     worker_metrics_t *metrics = NULL;
     uint16_t *task_count = NULL;
     if (wot == SIO) {
@@ -40,7 +42,9 @@ status_t new_task_metrics(const char *label, master_context_t *master_ctx, worke
         metrics = master_ctx->dbw_session[index].metrics;
         task_count = &master_ctx->dbw_session[index].task_count;
     }
-    if (!task_count || !metrics) return FAILURE;
+    if (!task_count || !metrics) {
+        return FAILURE;
+    }
     *task_count += 1;
     metrics->last_task_started = rt.r_uint64_t;
     return SUCCESS;
@@ -53,7 +57,9 @@ status_t calculate_avgtt(const char *label, master_context_t *master_ctx, worker
     }
     const char *worker_name = get_worker_name(wot);
     uint64_t_status_t rt = get_monotonic_time_ns(label);
-    if (rt.status != SUCCESS) return rt.status;
+    if (rt.status != SUCCESS) {
+        return rt.status;
+    }
     worker_metrics_t *metrics = session->metrics;
     uint16_t *task_count = &session->task_count;
     oricle_long_double_t *oricle = session->avgtt;
@@ -65,7 +71,9 @@ status_t calculate_avgtt(const char *label, master_context_t *master_ctx, worker
     } else {
         MAX_CONNECTION_PER_WORKER = (uint64_t)1;
     }
-    if (!task_count || !metrics || !oricle) return FAILURE;
+    if (!task_count || !metrics || !oricle) {
+        return FAILURE;
+    }
     metrics->last_ack = rt.r_uint64_t;
     metrics->last_task_finished = rt.r_uint64_t;
     uint64_t task_time;

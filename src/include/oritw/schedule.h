@@ -149,7 +149,9 @@ static inline status_t oritw_reschedule_main_timer(
         )
 {
     ori_timer_wheel_t *timer = timers->timer[shard_index];
-    if (!timer) return FAILURE;
+    if (!timer) {
+        return FAILURE;
+    }
     uint64_t next_expiration_tick;
     bool earliest_event_found = oritw_find_earliest_event(timer, &next_expiration_tick);
     if (earliest_event_found) {
@@ -162,8 +164,12 @@ static inline status_t oritw_reschedule_main_timer(
         timer->last_delay_us = delay_us;
         timer->next_expiration_tick = next_expiration_tick;
         if (timer->timeout_event_fd->event_id == -1) {
-            if (async_create_event(label, &timer->timeout_event_fd->event_id, timer->timeout_event_fd->event_type) != SUCCESS) return FAILURE;
-            if (async_create_inout_event(label, async, &timer->timeout_event_fd->event_id, timer->timeout_event_fd->event_type) != SUCCESS) return FAILURE;
+            if (async_create_event(label, &timer->timeout_event_fd->event_id, timer->timeout_event_fd->event_type) != SUCCESS) {
+                return FAILURE;
+            }
+            if (async_create_inout_event(label, async, &timer->timeout_event_fd->event_id, timer->timeout_event_fd->event_type) != SUCCESS) {
+                return FAILURE;
+            }
         }
         if (async_create_timer_oneshot(label, async, &timer->tick_event_fd->event_id, delay_s, timer->tick_event_fd->event_type) != SUCCESS) {
             LOG_ERROR("%sFailed to re-arm main tick timer (delay_us=%.2f).", label, delay_us);
@@ -244,7 +250,9 @@ static inline timer_event_t *oritw_validate_min_gap_and_long_jump(
         timer_event_type_t event_type
         ) {
     ori_timer_wheel_t *timer = timers->timer[shard_index];
-    if (!timer) return NULL;
+    if (!timer) {
+        return NULL;
+    }
     uint64_t min_gap_us = (uint64_t)MIN_GAP_US;
     uint64_t expire;
     if (UINT64_MAX - timer->global_current_tick < delay_us)
@@ -346,7 +354,9 @@ static inline status_t oritw_add_event(
         timer_id_t *timer_id
         )
 {
-    if (!timer_id) return FAILURE;
+    if (!timer_id) {
+        return FAILURE;
+    }
     timer_id->event = NULL;
     uint64_t delay_us = (uint64_t)ceil(timer_id->delay_us);
     if (delay_us == 0 && timer_id->delay_us > 0.0) {
@@ -358,8 +368,12 @@ static inline status_t oritw_add_event(
     if (new_event == NULL) {
         oritw_add_timer_id_queue(pool, timers, timer_id->id, timer_id->delay_us, timer_id->event_type);
         if (timers->add_event_fd->event_id == -1) {
-            if (async_create_event(label, &timers->add_event_fd->event_id, timers->add_event_fd->event_type) != SUCCESS) return FAILURE;
-            if (async_create_inout_event(label, async, &timers->add_event_fd->event_id, timers->add_event_fd->event_type) != SUCCESS) return FAILURE;
+            if (async_create_event(label, &timers->add_event_fd->event_id, timers->add_event_fd->event_type) != SUCCESS) {
+                return FAILURE;
+            }
+            if (async_create_inout_event(label, async, &timers->add_event_fd->event_id, timers->add_event_fd->event_type) != SUCCESS) {
+                return FAILURE;
+            }
         }
         et_result_t wetr = async_write_event(pool, async, timers->add_event_fd, true);
         if (!wetr.failure) {
@@ -374,7 +388,9 @@ static inline status_t oritw_add_event(
     new_event->timer_id = timer_id->id;
     timer_id->event = new_event;
     ori_timer_wheel_t *timer = timers->timer[shard_index];
-    if (!timer) return FAILURE;
+    if (!timer) {
+        return FAILURE;
+    }
     uint16_t bucket_index;
     oritw_calculate_bucket(timer, new_event->expiration_tick, &bucket_index);
     timer_wheel_t *wheel = &timer->timer_wheel;
@@ -394,7 +410,9 @@ static inline status_t oritw_add_event(
         double double_system_tick = (double)system_tick.r_uint64_t / (double)1e3;
         uint64_t ull_system_tick = (uint64_t)ceil(double_system_tick);
         timer->initial_system_tick = ull_system_tick;
-        if (oritw_reschedule_main_timer(label, async, timers, shard_index) != SUCCESS) return FAILURE;
+        if (oritw_reschedule_main_timer(label, async, timers, shard_index) != SUCCESS) {
+            return FAILURE;
+        }
     }
     return SUCCESS;
 }

@@ -106,10 +106,16 @@ static inline status_t oritw_advance_time_and_process_expired(
         uint64_t ticks_to_advance
         )
 {
-    if (ticks_to_advance == 0) return SUCCESS;
+    if (ticks_to_advance == 0) {
+        return SUCCESS;
+    }
     ori_timer_wheel_t *timer = timers->timer[shard_index];
-    if (!timer) return FAILURE;
-    if (oritw_advance_time_and_process_expired_internal(timers, shard_index, ticks_to_advance) != SUCCESS) return FAILURE;
+    if (!timer) {
+        return FAILURE;
+    }
+    if (oritw_advance_time_and_process_expired_internal(timers, shard_index, ticks_to_advance) != SUCCESS) {
+        return FAILURE;
+    }
     uint64_t min_abs_expiration = min_heap_get_min(&timer->timer_wheel.min_heap);
     if (min_abs_expiration != ULLONG_MAX) {
         uint64_t_status_t system_tick = get_monotonic_time_ns(label);
@@ -121,7 +127,9 @@ static inline status_t oritw_advance_time_and_process_expired(
         ull_system_tick -= timer->initial_system_tick;
         if (ull_system_tick > timer->global_current_tick) {
             uint64_t tta_plus = ull_system_tick - timer->global_current_tick;
-            if (oritw_advance_time_and_process_expired_internal(timers, shard_index, tta_plus) != SUCCESS) return FAILURE;
+            if (oritw_advance_time_and_process_expired_internal(timers, shard_index, tta_plus) != SUCCESS) {
+                return FAILURE;
+            }
         }
     }
     return oritw_reschedule_main_timer(label, async, timers, shard_index);

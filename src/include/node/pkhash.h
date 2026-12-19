@@ -30,37 +30,55 @@ static inline status_t pkhash_serialize(const char *label, const pkhash_t *src, 
         return FAILURE;
     }
     size_t current_offset = 0;
-    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, key_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, key_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(key + current_offset, &src->hash, HASHES_BYTES);
     current_offset += HASHES_BYTES;
     current_offset = 0;
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, &src->vermaj, sizeof(uint8_t));
     current_offset += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, &src->vermin, sizeof(uint8_t));
     current_offset += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_PUBLICKEY_BYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_PUBLICKEY_BYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->sgn_publickey, SIGN_PUBLICKEY_BYTES);
     current_offset += SIGN_PUBLICKEY_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset, KEM_PUBLICKEY_BYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, KEM_PUBLICKEY_BYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->kem_publickey, SIGN_PUBLICKEY_BYTES);
     current_offset += SIGN_PUBLICKEY_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_GENERATE_SIGNATURE_BBYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_GENERATE_SIGNATURE_BBYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->signature, SIGN_GENERATE_SIGNATURE_BBYTES);
     current_offset += SIGN_GENERATE_SIGNATURE_BBYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t saldo1_be = htobe64(src->saldo1);
     memcpy(key + current_offset, &saldo1_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t saldo2_be = htobe64(src->saldo2);
     memcpy(key + current_offset, &saldo2_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
     uint64_t txno_be = htobe64(src->txno);
     memcpy(key + current_offset, &txno_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->lasttxid, HASHES_BYTES);
     current_offset += HASHES_BYTES;
     return SUCCESS;

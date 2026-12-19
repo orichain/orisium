@@ -15,7 +15,9 @@
 #endif
 
 static inline int hexchr2bin(char c, uint8_t *out) {
-    if (__builtin_expect(out == NULL, 0)) return 0;
+    if (__builtin_expect(out == NULL, 0)) {
+        return 0;
+    }
     uint8_t v = (uint8_t)c;
     uint8_t d = (uint8_t)(v - '0');
     uint8_t u = (uint8_t)(v - 'A');
@@ -30,8 +32,12 @@ static inline int hexchr2bin(char c, uint8_t *out) {
 }
 
 static inline int hexs2bin(const char *hex, size_t hexlen, uint8_t *out, size_t outlen) {
-    if (__builtin_expect(!hex || !out, 0)) return -1;
-    if (__builtin_expect(hexlen / 2 < outlen, 0)) return -1;
+    if (__builtin_expect(!hex || !out, 0)) {
+        return -1;
+    }
+    if (__builtin_expect(hexlen / 2 < outlen, 0)) {
+        return -1;
+    }
     for (size_t i = 0; i < outlen; i++) {
         uint8_t hi, lo;
         if (!hexchr2bin(hex[2*i], &hi) ||
@@ -125,9 +131,15 @@ static inline long double uint8_be_to_long_double(const uint8_t in[LONG_DOUBLE_A
             break;
         }
     }
-    if (!has_data) return 0.0L;
-    if (in[16] & 0x01) return NAN;
-    if (in[16] & 0x02) return (in[16] & 0x80) ? -INFINITY : INFINITY;
+    if (!has_data) {
+        return 0.0L;
+    }
+    if (in[16] & 0x01) {
+        return NAN;
+    }
+    if (in[16] & 0x02) {
+        return (in[16] & 0x80) ? -INFINITY : INFINITY;
+    }
     uint64_t ua, ub;
     memcpy(&ua, in, 8);
     uint8_t ub_bytes[8] = {0};

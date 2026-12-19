@@ -16,7 +16,9 @@ int SIGN_GENERATE_KEYPAIR(uint8_t *pk, uint8_t *sk) {
 
 int SIGN_GENERATE_SIGNATURE(uint8_t *sig, size_t *siglen,
         const uint8_t *message, size_t message_len, const uint8_t *sk) {
-    if (!siglen) return -1;
+    if (!siglen) {
+        return -1;
+    }
     *siglen = 0;
     if (!sig || !sk || (!message && message_len != 0) ||
             message_len > SIZE_MAX - SIGN_GENERATE_SIGNATURE_BBYTES - CRYPTO_PUBLICKEYBYTES) {
@@ -29,7 +31,9 @@ int SIGN_GENERATE_SIGNATURE(uint8_t *sig, size_t *siglen,
      * the public key (see orisign api.h). */
     size_t signed_len = CRYPTO_PUBLICKEYBYTES + message_len;
     uint8_t *signed_msg = malloc(signed_len);
-    if (!signed_msg) return -1;
+    if (!signed_msg) {
+        return -1;
+    }
     memcpy(signed_msg, sk, CRYPTO_PUBLICKEYBYTES);
     if (message_len != 0) memcpy(signed_msg + CRYPTO_PUBLICKEYBYTES, message, message_len);
 
@@ -61,7 +65,9 @@ int SIGN_VERIFY_SIGNATURE(const uint8_t *sig, size_t siglen,
     /* Reconstruct the pk || message signed by SIGN_GENERATE_SIGNATURE. */
     size_t signed_len = CRYPTO_PUBLICKEYBYTES + message_len;
     uint8_t *signed_msg = malloc(signed_len);
-    if (!signed_msg) return -1;
+    if (!signed_msg) {
+        return -1;
+    }
     memcpy(signed_msg, pk, CRYPTO_PUBLICKEYBYTES);
     if (message_len != 0) memcpy(signed_msg + CRYPTO_PUBLICKEYBYTES, message, message_len);
 

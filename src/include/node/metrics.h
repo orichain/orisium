@@ -37,79 +37,117 @@ static inline status_t metrics_serialize(const char *label, const metrics_t *src
         return FAILURE;
     }
     size_t current_offset = 0;
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), key_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), key_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t key_be = htobe64(src->no);
     memcpy(key + current_offset, &key_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, key_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, key_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(key + current_offset, src->pkhash, HASHES_BYTES);
     current_offset += HASHES_BYTES;
     current_offset = 0;
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, &src->vermaj, sizeof(uint8_t));
     current_offset += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, &src->vermin, sizeof(uint8_t));
     current_offset += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t updateno_be = htobe64(src->updateno);
     memcpy(value + current_offset, &updateno_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint8_t hbinterval_be[DOUBLE_ARRAY_SIZE];
     double_to_uint8_be(src->hb_interval, hbinterval_be);
     memcpy(value + current_offset, hbinterval_be, DOUBLE_ARRAY_SIZE);
     current_offset += DOUBLE_ARRAY_SIZE;
-    if (CHECK_BUFFER_BOUNDS(current_offset, DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint8_t sum_hbinterval_be[DOUBLE_ARRAY_SIZE];
     double_to_uint8_be(src->sum_hb_interval, sum_hbinterval_be);
     memcpy(value + current_offset, sum_hbinterval_be, DOUBLE_ARRAY_SIZE);
     current_offset += DOUBLE_ARRAY_SIZE;
-    if (CHECK_BUFFER_BOUNDS(current_offset, DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint8_t count_ack_be[DOUBLE_ARRAY_SIZE];
     double_to_uint8_be(src->count_ack, count_ack_be);
     memcpy(value + current_offset, count_ack_be, DOUBLE_ARRAY_SIZE);
     current_offset += DOUBLE_ARRAY_SIZE;
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t last_ack_be = htobe64(src->last_ack);
     memcpy(value + current_offset, &last_ack_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t last_checkhealthy_be = htobe64(src->last_checkhealthy);
     memcpy(value + current_offset, &last_checkhealthy_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t last_task_started_be = htobe64(src->last_task_started);
     memcpy(value + current_offset, &last_task_started_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t last_task_finished_be = htobe64(src->last_task_finished);
     memcpy(value + current_offset, &last_task_finished_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t longest_task_time_be = htobe64(src->longest_task_time);
     memcpy(value + current_offset, &longest_task_time_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, &src->ipstatic, sizeof(uint8_t));
     current_offset += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint8_t healthy_be[DOUBLE_ARRAY_SIZE];
     double_to_uint8_be(src->healthy, healthy_be);
     memcpy(value + current_offset, healthy_be, DOUBLE_ARRAY_SIZE);
     current_offset += DOUBLE_ARRAY_SIZE;
-    if (CHECK_BUFFER_BOUNDS(current_offset, LONG_DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, LONG_DOUBLE_ARRAY_SIZE, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint8_t avgtt_be[LONG_DOUBLE_ARRAY_SIZE];
     long_double_to_uint8_be(src->avgtt, avgtt_be);
     memcpy(value + current_offset, avgtt_be, LONG_DOUBLE_ARRAY_SIZE);
     current_offset += LONG_DOUBLE_ARRAY_SIZE;
-    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->prevhash, HASHES_BYTES);
     current_offset += HASHES_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, HASHES_BYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->hash, HASHES_BYTES);
     current_offset += HASHES_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_GENERATE_SIGNATURE_BBYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_GENERATE_SIGNATURE_BBYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->signature, SIGN_GENERATE_SIGNATURE_BBYTES);
     current_offset += SIGN_GENERATE_SIGNATURE_BBYTES;
     return SUCCESS;

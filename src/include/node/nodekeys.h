@@ -26,27 +26,41 @@ static inline status_t nodekeys_serialize(const char *label, const nodekeys_t *s
         return FAILURE;
     }
     size_t current_offset = 0;
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), key_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint64_t), key_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     uint64_t key_be = htobe64(src->no);
     memcpy(key + current_offset, &key_be, sizeof(uint64_t));
     current_offset += sizeof(uint64_t);
     current_offset = 0;
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, &src->vermaj, sizeof(uint8_t));
     current_offset += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, sizeof(uint8_t), value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, &src->vermin, sizeof(uint8_t));
     current_offset += sizeof(uint8_t);
-    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_PRIVATEKEY_BYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_PRIVATEKEY_BYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->sgn_privatekey, SIGN_PRIVATEKEY_BYTES);
     current_offset += SIGN_PRIVATEKEY_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_PUBLICKEY_BYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, SIGN_PUBLICKEY_BYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->sgn_publickey, SIGN_PUBLICKEY_BYTES);
     current_offset += SIGN_PUBLICKEY_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset, KEM_PRIVATEKEY_BYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, KEM_PRIVATEKEY_BYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->kem_privatekey, KEM_PRIVATEKEY_BYTES);
     current_offset += KEM_PRIVATEKEY_BYTES;
-    if (CHECK_BUFFER_BOUNDS(current_offset, KEM_PUBLICKEY_BYTES, value_len) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset, KEM_PUBLICKEY_BYTES, value_len) != SUCCESS) {
+        return FAILURE_OOBUF;
+    }
     memcpy(value + current_offset, src->kem_publickey, KEM_PUBLICKEY_BYTES);
     current_offset += KEM_PUBLICKEY_BYTES;
     return SUCCESS;

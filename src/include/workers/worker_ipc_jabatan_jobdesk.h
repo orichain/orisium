@@ -87,9 +87,9 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
                         uint8_t tasksaatini = idatai->last_task_finished + 1;
                         switch (worker_ctx->jabatan) {
                             case IRJEN: {
-											if (tasksaatini > MAX_IRJEN_JOBDESK) {
-												tasksaatini = 1;
-											}
+                                            if (tasksaatini > MAX_IRJEN_JOBDESK) {
+                                                tasksaatini = 1;
+                                            }
                                             jabatan_name = "IRJEN";
                                             LOG_INFO("%sIRJEN jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
                                             LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
@@ -97,115 +97,115 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
                                         }
                             case PRESIDEN: {
                                                if (tasksaatini > MAX_PRESIDEN_JOBDESK) {
-													tasksaatini = 1;
-											   }
+                                                    tasksaatini = 1;
+                                               }
                                                jabatan_name = "PRESIDEN";
                                                LOG_INFO("%sPRESIDEN jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
                                                switch (tasksaatini) {
-													case 1: {
-														orilink_ab_queue_t *ab = worker_ctx->orilink_ab_queue_head;
-														if (!ab) {
-															LOG_INFO("%sPRESIDEN jobdesk 1: LISTAB kosong, koneksi AB dilewati.", worker_ctx->label);
-															LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
-															break;
-														}
-														if (worker_ab_timesync_connect(worker_ctx, ab) != SUCCESS) {
-															LOG_ERROR("%sPRESIDEN jobdesk 1 gagal meminta koneksi AB.", worker_ctx->label);
-															break;
-														}
-														// Jobdesk 1 belum selesai: menunggu status koneksi dari COW.
-														break;
-													}
-													default: {
-														 LOG_INFO("%sPRESIDEN jobdesk %u not defined yet.", worker_ctx->label, tasksaatini);
-														 break;
-													 }
-											   }
+                                                    case 1: {
+                                                        orilink_ab_queue_t *ab = worker_ctx->orilink_ab_queue_head;
+                                                        if (!ab) {
+                                                            LOG_INFO("%sPRESIDEN jobdesk 1: LISTAB kosong, koneksi AB dilewati.", worker_ctx->label);
+                                                            LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
+                                                            break;
+                                                        }
+                                                        if (worker_ab_timesync_connect(worker_ctx, ab) != SUCCESS) {
+                                                            LOG_ERROR("%sPRESIDEN jobdesk 1 gagal meminta koneksi AB.", worker_ctx->label);
+                                                            break;
+                                                        }
+                                                        // Jobdesk 1 belum selesai: menunggu status koneksi dari COW.
+                                                        break;
+                                                    }
+                                                    default: {
+                                                         LOG_INFO("%sPRESIDEN jobdesk %u not defined yet.", worker_ctx->label, tasksaatini);
+                                                         break;
+                                                     }
+                                               }
                                                break;
                                            }
                             case AB: {
-										 if (tasksaatini > MAX_AB_JOBDESK) {
-											tasksaatini = 1;
-									     }
+                                         if (tasksaatini > MAX_AB_JOBDESK) {
+                                            tasksaatini = 1;
+                                         }
                                          jabatan_name = "AB";
                                          LOG_INFO("%sAB jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
                                          switch (tasksaatini) {
-											 case 1: {
-												 bool jobdesk_selesai = true;
-												 uint64_t_status_t now_rt = get_monotonic_time_ns(worker_ctx->label);
-												 if (now_rt.status != SUCCESS) {
-												     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
-												     worker_ctx->shutdown_requested = 1;
-												     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-												     return FAILURE;
-												 }
-												 if (worker_ctx->first_start) {
-												     int64_t median_offset_ns = 0;
-												     if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
-												         LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
-												         jobdesk_selesai = false;
-												         if (!worker_ctx->shutdown_requested) {
-												             if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
-												                 LOG_ERROR("%sWorker error. Jobdesk AB belum selesai, dicoba lagi lain waktu.", worker_ctx->label);
-												             }
-												         }
-												     } else {
-												         worker_ctx->first_start = 0;
-												         worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
-												         LOG_INFO("%sAB Jobdesk 1 timesync selesai offset_ns %lld next_timesync_deadline %llu.", worker_ctx->label, (long long)median_offset_ns, (unsigned long long)worker_ctx->next_timesync_deadline);
-												         for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
-												             if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
-												                 LOG_ERROR("%sGagal menyiarkan timesync AB ke LOGIC %u.", worker_ctx->label, (unsigned)dst_index);
-												             }
-												         }
-												         if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {
-												             LOG_ERROR("%sFailed to send timesync snapshot to master.", worker_ctx->label);
-												         }
-												     }
-												 } else {
-												     if (now_rt.r_uint64_t >= worker_ctx->next_timesync_deadline) {
-												         int64_t median_offset_ns = 0;
-												         if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
-												             LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
-												             jobdesk_selesai = false;
-												             if (!worker_ctx->shutdown_requested) {
-												                 if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
-												                     LOG_ERROR("%sWorker error. Jobdesk AB belum selesai, dicoba lagi lain waktu.", worker_ctx->label);
-												                 }
-												             }
-												         } else {
-												             worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
-												             LOG_INFO("%sAB Jobdesk 1 timesync selesai offset_ns %lld next_timesync_deadline %llu.", worker_ctx->label, (long long)median_offset_ns, (unsigned long long)worker_ctx->next_timesync_deadline);
-												             for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
-												                 if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
-												                     LOG_ERROR("%sGagal menyiarkan timesync AB ke LOGIC %u.", worker_ctx->label, (unsigned)dst_index);
-												                 }
-												             }
-												             if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {
-												                 LOG_ERROR("%sFailed to send timesync snapshot to master.", worker_ctx->label);
-												             }
-												         }
-												     } else {
-												         LOG_INFO("%sAB Jobdesk 1 belum deadline, timesync dilewati.", worker_ctx->label);
-												     }
-												 }
-												 if (jobdesk_selesai) {
-												     LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
-												 }
-												 CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-												 return SUCCESS;
-											 }
-											 default: {
-												 LOG_INFO("%sAB jobdesk %u not defined yet.", worker_ctx->label, tasksaatini);
-												 break;
-											 }
-										 }
+                                             case 1: {
+                                                 bool jobdesk_selesai = true;
+                                                 uint64_t_status_t now_rt = get_monotonic_time_ns(worker_ctx->label);
+                                                 if (now_rt.status != SUCCESS) {
+                                                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
+                                                     worker_ctx->shutdown_requested = 1;
+                                                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+                                                     return FAILURE;
+                                                 }
+                                                 if (worker_ctx->first_start) {
+                                                     int64_t median_offset_ns = 0;
+                                                     if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
+                                                         LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
+                                                         jobdesk_selesai = false;
+                                                         if (!worker_ctx->shutdown_requested) {
+                                                             if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
+                                                                 LOG_ERROR("%sWorker error. Jobdesk AB belum selesai, dicoba lagi lain waktu.", worker_ctx->label);
+                                                             }
+                                                         }
+                                                     } else {
+                                                         worker_ctx->first_start = 0;
+                                                         worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
+                                                         LOG_INFO("%sAB Jobdesk 1 timesync selesai offset_ns %lld next_timesync_deadline %llu.", worker_ctx->label, (long long)median_offset_ns, (unsigned long long)worker_ctx->next_timesync_deadline);
+                                                         for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
+                                                             if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
+                                                                 LOG_ERROR("%sGagal menyiarkan timesync AB ke LOGIC %u.", worker_ctx->label, (unsigned)dst_index);
+                                                             }
+                                                         }
+                                                         if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {
+                                                             LOG_ERROR("%sFailed to send timesync snapshot to master.", worker_ctx->label);
+                                                         }
+                                                     }
+                                                 } else {
+                                                     if (now_rt.r_uint64_t >= worker_ctx->next_timesync_deadline) {
+                                                         int64_t median_offset_ns = 0;
+                                                         if (ab_timesync_sample(worker_ctx->label, &median_offset_ns) != SUCCESS) {
+                                                             LOG_ERROR("%sAB Jobdesk 1 timesync gagal.", worker_ctx->label);
+                                                             jobdesk_selesai = false;
+                                                             if (!worker_ctx->shutdown_requested) {
+                                                                 if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, tasksaatini - 1) != SUCCESS) {
+                                                                     LOG_ERROR("%sWorker error. Jobdesk AB belum selesai, dicoba lagi lain waktu.", worker_ctx->label);
+                                                                 }
+                                                             }
+                                                         } else {
+                                                             worker_ctx->next_timesync_deadline = now_rt.r_uint64_t + (5ULL * 60 * 1000 * 1000 * 1000);
+                                                             LOG_INFO("%sAB Jobdesk 1 timesync selesai offset_ns %lld next_timesync_deadline %llu.", worker_ctx->label, (long long)median_offset_ns, (unsigned long long)worker_ctx->next_timesync_deadline);
+                                                             for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
+                                                                 if (dst_index != *worker_ctx->index && worker_master_logic_logic_timesync(worker_ctx, LOGIC, dst_index, worker_ctx->first_start, worker_ctx->next_timesync_deadline) != SUCCESS) {
+                                                                     LOG_ERROR("%sGagal menyiarkan timesync AB ke LOGIC %u.", worker_ctx->label, (unsigned)dst_index);
+                                                                 }
+                                                             }
+                                                             if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {
+                                                                 LOG_ERROR("%sFailed to send timesync snapshot to master.", worker_ctx->label);
+                                                             }
+                                                         }
+                                                     } else {
+                                                         LOG_INFO("%sAB Jobdesk 1 belum deadline, timesync dilewati.", worker_ctx->label);
+                                                     }
+                                                 }
+                                                 if (jobdesk_selesai) {
+                                                     LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
+                                                 }
+                                                 CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+                                                 return SUCCESS;
+                                             }
+                                             default: {
+                                                 LOG_INFO("%sAB jobdesk %u not defined yet.", worker_ctx->label, tasksaatini);
+                                                 break;
+                                             }
+                                         }
                                          break;
                                      }
                             case NOBODY: {
-											 if (tasksaatini > MAX_NOBODY_JOBDESK) {
-												tasksaatini = 1;
-											 }
+                                             if (tasksaatini > MAX_NOBODY_JOBDESK) {
+                                                tasksaatini = 1;
+                                             }
                                              jabatan_name = "NOBODY";
                                              LOG_INFO("%sNOBODY jobdesk received from %s %d last_task_finished %u.", worker_ctx->label, get_worker_name(idatai->src_wot), idatai->src_index, idatai->last_task_finished);
                                              LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);

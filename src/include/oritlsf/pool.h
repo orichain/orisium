@@ -75,7 +75,9 @@ typedef struct oritlsf_pool_t {
 } oritlsf_pool_t;
 
 static inline bool in_pool(const oritlsf_pool_t *pool, const void *p) {
-    if (!pool || !pool->pool_start || !pool->pool_end || !p) return false;
+    if (!pool || !pool->pool_start || !pool->pool_end || !p) {
+        return false;
+    }
     return ((uint8_t*)p >= pool->pool_start) && ((uint8_t*)p < pool->pool_end);
 }
 static inline bool header_aligned(const void *p) {
@@ -83,12 +85,16 @@ static inline bool header_aligned(const void *p) {
 }
 
 static inline int ffs_size_t(size_t x) {
-    if (x == 0) return 0;
+    if (x == 0) {
+        return 0;
+    }
     return __builtin_ffsll((unsigned long long)x);
 }
 
 static inline int msb_index_size_t(size_t x) {
-    if (x == 0) return -1;
+    if (x == 0) {
+        return -1;
+    }
     return (int)(sizeof(size_t) * 8 - 1) - __builtin_clzll((unsigned long long)x);
 }
 
@@ -179,7 +185,9 @@ static inline void tlsf_insert_block(oritlsf_pool_t *pool, block_header_t *block
 }
 
 static inline block_header_t *tlsf_remove_block(oritlsf_pool_t *pool, block_header_t *block) {
-    if (!pool || !block) return NULL;
+    if (!pool || !block) {
+        return NULL;
+    }
     int fli, sli;
     get_indices(block->size, &fli, &sli);
     block_header_t **head = &pool->free_lists[fli][sli];
@@ -211,11 +219,15 @@ static inline void tlsf_init(oritlsf_pool_t *pool) {
 }
 
 static inline int tlsf_add_pool(oritlsf_pool_t *pool, uint8_t *buffer, size_t size) {
-    if (!pool || !buffer || size < MIN_BLOCK_TOTAL + OVERHEAD) return -1;
+    if (!pool || !buffer || size < MIN_BLOCK_TOTAL + OVERHEAD) {
+        return -1;
+    }
     uintptr_t raw = (uintptr_t)buffer;
     uintptr_t start = align_up_ptr(raw);
     uintptr_t end = align_down_ptr(raw + size);
-    if (end <= start + MIN_BLOCK_TOTAL) return -1;
+    if (end <= start + MIN_BLOCK_TOTAL) {
+        return -1;
+    }
 
     pool->pool_start = (uint8_t*)start;
     pool->pool_end = (uint8_t*)end;
@@ -226,7 +238,9 @@ static inline int tlsf_add_pool(oritlsf_pool_t *pool, uint8_t *buffer, size_t si
     uint8_t *sentinel_addr = pool->pool_end - OVERHEAD;
     block_header_t *sentinel = (block_header_t*)sentinel_addr;
 
-    if (!header_aligned(sentinel)) return -1;
+    if (!header_aligned(sentinel)) {
+        return -1;
+    }
 
     memset(sentinel, 0, sizeof(block_header_t));
     sentinel->status = 1;
@@ -239,7 +253,9 @@ static inline int tlsf_add_pool(oritlsf_pool_t *pool, uint8_t *buffer, size_t si
     memset(initial, 0, sizeof(block_header_t));
     size_t initial_size = (size_t)(sentinel_addr - (uint8_t*)initial);
     initial_size = (initial_size / ALIGN_SIZE) * ALIGN_SIZE;
-    if (initial_size < MIN_BLOCK_TOTAL) return -1;
+    if (initial_size < MIN_BLOCK_TOTAL) {
+        return -1;
+    }
     initial->size = initial_size;
     initial->status = 0;
     initial->prev_phys_block = NULL;
@@ -255,7 +271,9 @@ static inline int tlsf_add_pool(oritlsf_pool_t *pool, uint8_t *buffer, size_t si
 }
 
 static inline int oritlsf_setup_pool(oritlsf_pool_t *pool, void *mem, size_t bytes) {
-    if (!pool || !mem || bytes == 0) return -1;
+    if (!pool || !mem || bytes == 0) {
+        return -1;
+    }
     tlsf_init(pool);
     return tlsf_add_pool(pool, (uint8_t*)mem, bytes);
 }

@@ -45,7 +45,9 @@ static inline int database_init_env(
 {
     int rc;
     rc = mdb_env_create(env);
-    if (database_error(label, rc)) return rc;
+    if (database_error(label, rc)) {
+        return rc;
+    }
     size_t final_mapsize = mapsize;
     if (final_mapsize == (size_t)-2) {
         final_mapsize = detect_disk_60percent(path);
@@ -54,9 +56,13 @@ static inline int database_init_env(
         final_mapsize = detect_disk_30percent(path);
     }
     rc = mdb_env_set_mapsize(*env, final_mapsize);
-    if (database_error(label, rc)) return rc;
+    if (database_error(label, rc)) {
+        return rc;
+    }
     rc = mdb_env_set_maxdbs(*env, maxdbs);
-    if (database_error(label, rc)) return rc;
+    if (database_error(label, rc)) {
+        return rc;
+    }
     rc = mdb_env_open(*env, path, 0, 0644);
     return database_error(label, rc);
 }
@@ -85,7 +91,9 @@ static inline int database_open(
     int rc;
 
     rc = mdb_txn_begin(env, NULL, 0, &txn);
-    if (database_error(label, rc)) return rc;
+    if (database_error(label, rc)) {
+        return rc;
+    }
 
     rc = mdb_dbi_open(txn, name, MDB_CREATE | flags, dbi);
     if (rc != MDB_SUCCESS) {

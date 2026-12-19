@@ -5,7 +5,9 @@
 
 #if defined(DEVELOPMENT)
 static inline size_t tlsf_check_leaks_and_report(const char *label, const oritlsf_pool_t *pool) {
-    if (!pool || !pool->pool_start || pool->pool_start >= pool->pool_end) return 0;
+    if (!pool || !pool->pool_start || pool->pool_start >= pool->pool_end) {
+        return 0;
+    }
 
     fprintf(stderr, "\n%s=== TLSF POOL REPORT ===\n", label);
     fprintf(stderr, "%sPool %p - %p (size=%zu)\n", label, (void*)pool->pool_start, (void*)pool->pool_end, (size_t)(pool->pool_end - pool->pool_start));
@@ -69,7 +71,9 @@ static inline size_t tlsf_check_leaks_and_report(const char *label, const oritls
 #endif
 
 static inline void *oritlsf_cleanup_pool(const char *label, oritlsf_pool_t *pool) {
-    if (!pool) return NULL;
+    if (!pool) {
+        return NULL;
+    }
 #if defined(DEVELOPMENT)
     if (pool->pool_start) tlsf_check_leaks_and_report(label, pool);
 #endif

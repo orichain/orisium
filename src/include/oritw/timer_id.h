@@ -80,7 +80,9 @@ static inline void timer_id_remove(timer_id_t **head, timer_id_t **tail, timer_i
 }
 
 static inline timer_id_t *timer_id_pop_head(timer_id_t **head, timer_id_t **tail) {
-    if (!(*head)) return NULL;
+    if (!(*head)) {
+        return NULL;
+    }
     timer_id_t *ev = *head;
     *head = ev->next;
     if (*head)
@@ -92,7 +94,9 @@ static inline timer_id_t *timer_id_pop_head(timer_id_t **head, timer_id_t **tail
 }
 
 static inline timer_id_t *timer_id_pop_tail(timer_id_t **head, timer_id_t **tail) {
-    if (!(*tail)) return NULL;
+    if (!(*tail)) {
+        return NULL;
+    }
     timer_id_t *ev = *tail;
     *tail = ev->prev;
     if (*tail)

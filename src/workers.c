@@ -108,8 +108,12 @@ status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *
     //----------------------------------------------------------------------
     ctx->is_rekeying = false;
     //----------------------------------------------------------------------
-	if (async_create(ctx->label, &ctx->async) != SUCCESS) return FAILURE;
-	if (async_create_inout_event(ctx->label, &ctx->async, ctx->master_uds_fd, EIT_FD) != SUCCESS) return FAILURE;
+	if (async_create(ctx->label, &ctx->async) != SUCCESS) {
+		return FAILURE;
+	}
+	if (async_create_inout_event(ctx->label, &ctx->async, ctx->master_uds_fd, EIT_FD) != SUCCESS) {
+		return FAILURE;
+	}
     //----------------------------------------------------------------------
     if ((*wot == SIO || *wot == COW) &&
             oritw_setup(ctx->label, &ctx->oritlsf_pool, &ctx->async, &ctx->timer) != SUCCESS) {

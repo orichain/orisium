@@ -7,11 +7,15 @@ status_t calculate_healthy(const char* label, master_context_t *master_ctx, work
     }
     const char *worker_name = get_worker_name(wot);
     uint64_t_status_t rt = get_monotonic_time_ns(label);
-    if (rt.status != SUCCESS) return rt.status;
+    if (rt.status != SUCCESS) {
+        return rt.status;
+    }
     worker_metrics_t *metrics = session->metrics;
     oricle_double_t *oricle = session->healthy;
     bool *ishealthy = &session->ishealthy;
-    if (!metrics || !oricle || !ishealthy) return FAILURE;
+    if (!metrics || !oricle || !ishealthy) {
+        return FAILURE;
+    }
     uint64_t now_ns = rt.r_uint64_t;
     double actual_elapsed_sec = (double)(now_ns - metrics->last_checkhealthy) / 1e9;
     double ttl_delay_jitter = (metrics->sum_hb_interval - metrics->hb_interval) - ((double)WORKER_HEARTBEAT_INTERVAL * metrics->count_ack);

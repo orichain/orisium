@@ -4,7 +4,9 @@
 #include "oritw/schedule.h"
 
 static inline status_t oritw_setup(const char *label, oritlsf_pool_t *pool, async_type_t *async, ori_timer_wheels_t *timers) {
-    if (!timers) return FAILURE_NOMEM;
+    if (!timers) {
+        return FAILURE_NOMEM;
+    }
     timers->add_event_fd = (et_buffered_event_id_t *)oritlsf_calloc(__FILE__, __LINE__,
             pool,
             1,
@@ -32,7 +34,9 @@ static inline status_t oritw_setup(const char *label, oritlsf_pool_t *pool, asyn
     timers->add_queue_tail = NULL;
     for (uint32_t llv = 0; llv < MAX_TIMER_SHARD; ++llv) {
         timers->timer[llv] = (ori_timer_wheel_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ori_timer_wheel_t));
-        if (!timers->timer[llv]) return FAILURE_NOMEM;
+        if (!timers->timer[llv]) {
+            return FAILURE_NOMEM;
+        }
         ori_timer_wheel_t *tw = timers->timer[llv];
         tw->tick_event_fd = (et_buffered_event_id_t *)oritlsf_calloc(__FILE__, __LINE__,
                 pool,

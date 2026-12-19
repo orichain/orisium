@@ -106,7 +106,9 @@ static inline void timer_event_remove(timer_event_t **head, timer_event_t **tail
 }
 
 static inline timer_event_t *timer_event_pop_head(timer_event_t **head, timer_event_t **tail) {
-    if (!(*head)) return NULL;
+    if (!(*head)) {
+        return NULL;
+    }
     timer_event_t *ev = *head;
     *head = ev->next;
     if (*head)
@@ -118,7 +120,9 @@ static inline timer_event_t *timer_event_pop_head(timer_event_t **head, timer_ev
 }
 
 static inline timer_event_t *timer_event_pop_tail(timer_event_t **head, timer_event_t **tail) {
-    if (!(*tail)) return NULL;
+    if (!(*tail)) {
+        return NULL;
+    }
     timer_event_t *ev = *tail;
     *tail = ev->prev;
     if (*tail)
