@@ -135,6 +135,8 @@ status_t handle_master_udp_sock_event(
         case ORILINK_HELLO3_ACK:
         case ORILINK_HELLO4:
         case ORILINK_HELLO4_ACK:
+        case ORILINK_DISCONNECT:
+        case ORILINK_DISCONNECT_ACK:
         case ORILINK_HEARTBEAT:
         case ORILINK_HEARTBEAT_ACK:
         case ORILINK_INFO:

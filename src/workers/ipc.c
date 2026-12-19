@@ -29,6 +29,8 @@ void handle_workers_ipc_closed_event(worker_context_t *worker_ctx) {
 #include "orilink/hello2.inc"
 #include "orilink/hello1.inc"
 #include "orilink/hello4_ack.inc"
+#include "orilink/disconnect.inc"
+#include "orilink/disconnect_ack.inc"
 #include "orilink/hello3_ack.inc"
 #include "orilink/hello2_ack.inc"
 #include "orilink/hello1_ack.inc"

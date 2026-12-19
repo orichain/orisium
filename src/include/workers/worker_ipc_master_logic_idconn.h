@@ -71,6 +71,9 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         LOG_INFO("%sDiskonek COW %u/%u dari AB port %u diminta setelah IDCONN ADD.", worker_ctx->label,
                 (unsigned)update->src_index, (unsigned)update->src_session_index,
                 (unsigned)ntohs(entry->remote_addr.sin6_port));
+        if (worker_master_logic_cow_disconnect(worker_ctx, entry) != SUCCESS) {
+            LOG_ERROR("%sGagal meminta diskonek AB.", worker_ctx->label);
+        }
     }
     if (update->operation_type == IOP_DELETE_TIMEOUT) {
         orilink_ab_queue_t *next = entry->next ? entry->next : worker_ctx->orilink_ab_queue_head;

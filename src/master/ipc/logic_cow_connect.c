@@ -51,13 +51,28 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
         request.src_wot != LOGIC || request.src_index != rcvd_index ||
         request.src_session_index != 0xff || request.dst_wot != COW ||
         request.dst_index != 0xff || request.dst_session_index != 0xff ||
-        request.session_index != 0xff || request.connection_type != CCN_AB_TIMESYNC ||
-        request.id_connection != UINT64_MAX ||
+        request.session_index != 0xff ||
+        (request.connection_type != CCN_AB_TIMESYNC && request.connection_type != CDCN_AB_TIMESYNC) ||
+        (request.connection_type == CCN_AB_TIMESYNC && request.id_connection != UINT64_MAX) ||
+        (request.connection_type == CDCN_AB_TIMESYNC && request.id_connection == UINT64_MAX) ||
         request.remote_addr.sin6_port == 0) {
         LOG_ERROR("%sInvalid LOGIC COW CONNECT request.", label);
         return FAILURE_IPYLD;
     }
 
+    if (request.connection_type == CDCN_AB_TIMESYNC) {
+        uint16_t found = MAX_MASTER_COW_SESSIONS;
+        for (uint16_t i = 0; i < MAX_MASTER_COW_SESSIONS; ++i) {
+            const master_cow_c_session_t *session = &master_ctx->cow_c_session[i];
+            if (session->in_use && session->id_connection == request.id_connection &&
+                sockaddr_equal((const struct sockaddr *)&session->remote_addr, (const struct sockaddr *)&request.remote_addr)) { found = i; break; }
+        }
+        if (found == MAX_MASTER_COW_SESSIONS) { LOG_ERROR("%sCOW disconnect targets an unknown Id Connection %llu.", label, (unsigned long long)request.id_connection); return FAILURE_NOTFOUND; }
+        request.dst_index = (uint8_t)(found / MAX_CONNECTION_PER_COW_WORKER);
+        request.dst_session_index = (uint8_t)(found % MAX_CONNECTION_PER_COW_WORKER);
+        request.session_index = request.dst_session_index;
+        return relay_logic_cow_connect(label, master_ctx, &request);
+    }
     const struct sockaddr_in6 *remote_addr = &request.remote_addr;
     for (uint16_t i = 0; i < MAX_MASTER_COW_SESSIONS; ++i) {
         const master_cow_c_session_t *session = &master_ctx->cow_c_session[i];

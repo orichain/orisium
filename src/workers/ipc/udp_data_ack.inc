@@ -52,6 +52,10 @@ status_t handle_workers_ipc_udp_data_ack_cow(worker_context_t *worker_ctx, void 
             CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
             break;
         }
+        case ORILINK_DISCONNECT: {
+            CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+            break;
+        }
         case ORILINK_HEARTBEAT: {
 #if defined(ACCRCY_TEST)
             session->heartbeat.heartbeat_ack.ack_sent = false;
@@ -114,6 +118,10 @@ status_t handle_workers_ipc_udp_data_ack_sio(worker_context_t *worker_ctx, void 
             break;
         }
         case ORILINK_HELLO4_ACK: {
+            CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+            break;
+        }
+        case ORILINK_DISCONNECT_ACK: {
             CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
             break;
         }

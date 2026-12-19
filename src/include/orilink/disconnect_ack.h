@@ -12,7 +12,10 @@ static inline status_t orilink_serialize_disconnect_ack(const char *label, const
         return FAILURE;
     }
     size_t current_offset_local = *offset;
-    if (CHECK_BUFFER_BOUNDS(current_offset_local, sizeof(uint64_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    if (CHECK_BUFFER_BOUNDS(current_offset_local, 2 * sizeof(uint64_t), buffer_size) != SUCCESS) return FAILURE_OOBUF;
+    const uint64_t local_id_be = htobe64(payload->local_id);
+    memcpy(current_buffer + current_offset_local, &local_id_be, sizeof(uint64_t));
+    current_offset_local += sizeof(uint64_t);
     const uint64_t remote_id_be = htobe64(payload->remote_id);
     memcpy(current_buffer + current_offset_local, &remote_id_be, sizeof(uint64_t));
     current_offset_local += sizeof(uint64_t);
@@ -27,14 +30,18 @@ static inline status_t orilink_deserialize_disconnect_ack(const char *label, ori
     }
     size_t current_offset = *offset_ptr;
     const uint8_t *cursor = buffer + current_offset;
-    if (current_offset + sizeof(uint64_t) > total_buffer_len) {
-        LOG_ERROR("%sOut of bounds reading remote_id.", label);
+    if (current_offset + 2 * sizeof(uint64_t) > total_buffer_len) {
+        LOG_ERROR("%sOut of bounds reading local_id/remote_id.", label);
         return FAILURE_OOBUF;
     }
+    uint64_t local_id_be;
+    memcpy(&local_id_be, cursor, sizeof(uint64_t));
+    p->payload.orilink_disconnect_ack->local_id = be64toh(local_id_be);
+    cursor += sizeof(uint64_t);
     uint64_t remote_id_be;
     memcpy(&remote_id_be, cursor, sizeof(uint64_t));
     p->payload.orilink_disconnect_ack->remote_id = be64toh(remote_id_be);
-    current_offset += sizeof(uint64_t);
+    current_offset += 2 * sizeof(uint64_t);
     *offset_ptr = current_offset;
     return SUCCESS;
 }
@@ -50,6 +57,7 @@ static inline orilink_protocol_t_status_t orilink_prepare_cmd_disconnect_ack(
         uint8_t local_index,
         uint8_t local_session_index,
         uint64_t id_connection,
+        uint64_t local_id,
         uint64_t remote_id
         )
 {
@@ -78,6 +86,7 @@ static inline orilink_protocol_t_status_t orilink_prepare_cmd_disconnect_ack(
         CLOSE_ORILINK_PROTOCOL(pool, &result.r_orilink_protocol_t);
         return result;
     }
+    payload->local_id = local_id;
     payload->remote_id = remote_id;
     result.r_orilink_protocol_t->payload.orilink_disconnect_ack = payload;
     result.status = SUCCESS;

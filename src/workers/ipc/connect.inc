@@ -1,3 +1,5 @@
+status_t cow_disconnect_start(worker_context_t *worker_ctx, cow_c_session_t *session);
+
 status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **worker_sessions, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
                                                                   worker_ctx->aes_key, worker_ctx->remote_nonce, &worker_ctx->remote_ctr,
@@ -24,7 +26,7 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
     if (request->src_wot != LOGIC || request->src_index >= MAX_LOGIC_WORKERS ||
         request->dst_wot != COW || request->dst_index != *worker_ctx->index ||
         request->dst_session_index != request->session_index ||
-        request->connection_type != CCN_AB_TIMESYNC) {
+        (request->connection_type != CCN_AB_TIMESYNC && request->connection_type != CDCN_AB_TIMESYNC)) {
         LOG_ERROR("%sInvalid LOGIC COW CONNECT assignment.", worker_ctx->label);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_IPYLD;
@@ -48,6 +50,10 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
     orilink_security_t *security = session->security;
     session->connection_type = request->connection_type;
     identity->remote_addr = *remote_addr;
+    if (request->connection_type == CDCN_AB_TIMESYNC) {
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
+        return cow_disconnect_start(worker_ctx, session);
+    }
     //======================================================================
     // Initalize Or FAILURE Now
     //----------------------------------------------------------------------

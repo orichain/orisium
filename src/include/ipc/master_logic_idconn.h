@@ -12,7 +12,8 @@ enum {
 
 static inline bool ipc_master_logic_idconn_valid(const ipc_master_logic_idconn_t *payload) {
     return payload->remote_addr.sin6_family == AF_INET6 &&
-        (payload->operation_type == IOP_ADD || payload->operation_type == IOP_DELETE_TIMEOUT);
+        (payload->operation_type == IOP_ADD || payload->operation_type == IOP_DELETE_TIMEOUT ||
+         payload->operation_type == IOP_DELETE);
 }
 
 static inline status_t ipc_serialize_master_logic_idconn(const char *label, const ipc_master_logic_idconn_t *payload, uint8_t *buffer, size_t buffer_size, size_t *offset) {

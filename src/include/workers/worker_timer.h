@@ -123,6 +123,23 @@ static inline status_t handle_worker_session_timer_event(
                           oritw_free(&worker_ctx->oritlsf_pool, &worker_ctx->timer, &session->hello4.retry_timer_id.event);
                           status_t result = retry_transmit(worker_ctx, session, &session->hello4, ORILINK_HELLO4);
                           return result;
+                      } else if (timer_id == session->disconnect.retry_timer_id.id) {
+                          oritw_free(&worker_ctx->oritlsf_pool, &worker_ctx->timer, &session->disconnect.retry_timer_id.event);
+                          orilink_identity_t *d_identity = session->identity;
+                          orilink_security_t *d_security = session->security;
+                          worker_type_t d_wot = d_identity->local_wot;
+                          uint8_t d_index = d_identity->local_index;
+                          uint8_t d_session_index = d_identity->local_session_index;
+                          if (session->disconnect.sent_try_count > (uint8_t)MAX_RETRY_CNT) {
+                              if (worker_master_info(worker_ctx, d_session_index, IT_DISCONNECT) != SUCCESS) return FAILURE;
+                              cleanup_cow_session(worker_ctx, session);
+                              if (setup_cow_session(worker_ctx, session, d_wot, d_index, d_session_index) != SUCCESS) return FAILURE;
+                              return SUCCESS;
+                          }
+                          calculate_retry(worker_ctx, session, d_wot, (double)session->disconnect.sent_try_count);
+                          if (retry_control_packet(worker_ctx, d_identity, d_security, &session->disconnect, ORILINK_DISCONNECT) != SUCCESS) return FAILURE;
+                          session->disconnect.retry_timer_id.delay_us = retry_interval_with_jitter_us(session->retry->value_prediction);
+                          return oritw_add_event(worker_ctx->label, &worker_ctx->oritlsf_pool, &worker_ctx->async, &worker_ctx->timer, &session->disconnect.retry_timer_id);
                       } else if (timer_id == session->heartbeat.heartbeat.retry_timer_id.id) {
                           oritw_free(&worker_ctx->oritlsf_pool, &worker_ctx->timer, &session->heartbeat.heartbeat.retry_timer_id.event);
                           status_t result = retry_transmit(worker_ctx, session, &session->heartbeat.heartbeat, ORILINK_HEARTBEAT);

@@ -80,6 +80,7 @@ typedef struct {
     packet_ack_t hello2_ack;
     packet_ack_t hello3_ack;
     packet_ack_t hello4_ack;
+    packet_ack_t disconnect_ack;
     //======================================================================
     // HEARTBEAT
     //======================================================================
@@ -110,6 +111,7 @@ typedef struct {
     packet_t hello2;
     packet_t hello3;
     packet_t hello4;
+    packet_t disconnect;
     //======================================================================
     // HEARTBEAT
     //======================================================================

@@ -44,6 +44,12 @@ status_t handle_workers_ipc_udp_data_sio(worker_context_t *worker_ctx, void **wo
             }
             break;
         }
+        case ORILINK_DISCONNECT_ACK: {
+            if (handle_workers_ipc_udp_data_sio_disconnect_ack(worker_ctx, received_protocol, session, identity, security, &remote_addr, oudp_datao) != SUCCESS) {
+                return FAILURE;
+            }
+            break;
+        }
         case ORILINK_HEARTBEAT_ACK: {
             if (handle_workers_ipc_udp_data_sio_heartbeat_ack(worker_ctx, received_protocol, session, identity, security, &remote_addr, oudp_datao) != SUCCESS) {
                 return FAILURE;
@@ -106,6 +112,12 @@ status_t handle_workers_ipc_udp_data_cow(worker_context_t *worker_ctx, void **wo
         }
         case ORILINK_HELLO4: {
             if (handle_workers_ipc_udp_data_cow_hello4(worker_ctx, received_protocol, session, identity, security, &remote_addr, oudp_datao) != SUCCESS) {
+                return FAILURE;
+            }
+            break;
+        }
+        case ORILINK_DISCONNECT: {
+            if (handle_workers_ipc_udp_data_cow_disconnect(worker_ctx, received_protocol, session, identity, security, &remote_addr, oudp_datao) != SUCCESS) {
                 return FAILURE;
             }
             break;

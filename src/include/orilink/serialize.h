@@ -77,11 +77,11 @@ static inline size_t calculate_orilink_payload_fixed_size(const char *label, ori
                                      break;
                                  }
         case ORILINK_DISCONNECT: {
-                                     payload_fixed_size = sizeof(uint64_t);
+                                     payload_fixed_size = 2 * sizeof(uint64_t);
                                      break;
                                  }
         case ORILINK_DISCONNECT_ACK: {
-                                         payload_fixed_size = sizeof(uint64_t);
+                                         payload_fixed_size = 2 * sizeof(uint64_t);
                                          break;
                                      }
         case ORILINK_HEARTBEAT: {
