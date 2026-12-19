@@ -110,6 +110,8 @@ static inline orilink_ab_queue_t *orilink_pop_head_ab_queue(
 static inline void orilink_free_ab_queue_node(oritlsf_pool_t *pool, orilink_ab_queue_t *node) {
     cleanup_oricle_double(pool, node->rtt);
     cleanup_oricle_double(pool, node->retry);
+    oritlsf_free(pool, (void **)&node->rtt);
+    oritlsf_free(pool, (void **)&node->retry);
     oritlsf_free(pool, (void **)&node->metrics);
     oritlsf_free(pool, (void **)&node);
 }
