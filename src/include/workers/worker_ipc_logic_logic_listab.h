@@ -59,8 +59,7 @@ static inline status_t handle_worker_workers_ipc_logic_logic_listab(worker_conte
 
     ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
     const ipc_logic_logic_listab_t *update = received->payload.ipc_logic_logic_listab;
-    if (*ctx->wot != LOGIC || update->src_wot != LOGIC || update->src_index >= MAX_LOGIC_WORKERS ||
-        update->src_index == *ctx->index || update->dst_wot != LOGIC || update->dst_index != *ctx->index) {
+    if (*ctx->wot != LOGIC || !update || update->dst_wot != LOGIC || update->dst_index != *ctx->index) {
         LOG_ERROR("%sInvalid LISTAB route.", ctx->label);
         CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &received);
         return FAILURE_IPYLD;
