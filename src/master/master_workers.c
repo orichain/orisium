@@ -354,7 +354,8 @@ static void cleanup_worker_c_sessions(const char *label, master_context_t *maste
         for (uint8_t slot = 0; slot < MAX_CONNECTION_PER_COW_WORKER; ++slot) {
             master_cow_c_session_t *session = &master_ctx->cow_c_session[(index * MAX_CONNECTION_PER_COW_WORKER) + slot];
             if (!session->in_use) continue;
-            if (session->logic_index < MAX_LOGIC_WORKERS) {
+            if (session->logic_index < MAX_LOGIC_WORKERS &&
+                    (session->connection_type == CCN_AB_TIMESYNC || session->connection_type == CDCN_AB_TIMESYNC)) {
                 const ipc_master_logic_idconn_t idconn = {
                     .operation_type = IOP_DELETE_TIMEOUT,
                     .connection_type = session->connection_type,
