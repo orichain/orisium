@@ -92,7 +92,7 @@ typedef enum {
 
 typedef enum {
     IOP_ADD = (uint8_t)0x00,
-    IOP_DELETE = (uint8_t)0x01
+    IOP_DELETE_TIMEOUT = (uint8_t)0x01
 } idcop_type_t;
 
 typedef enum {

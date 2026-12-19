@@ -356,7 +356,7 @@ static void cleanup_worker_c_sessions(const char *label, master_context_t *maste
             if (!session->in_use) continue;
             if (session->logic_index < MAX_LOGIC_WORKERS) {
                 const ipc_master_logic_idconn_t idconn = {
-                    .operation_type = IOP_DELETE,
+                    .operation_type = IOP_DELETE_TIMEOUT,
                     .connection_type = session->connection_type,
                     .id_connection = session->id_connection,
                     .remote_addr = session->remote_addr,

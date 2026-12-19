@@ -46,7 +46,7 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                     if (cow_session->in_use && cow_session->connection_type == CCN_AB_TIMESYNC &&
                         cow_session->logic_index < MAX_LOGIC_WORKERS) {
                         const ipc_master_logic_idconn_t idconn = {
-                            .operation_type = IOP_DELETE,
+                            .operation_type = IOP_DELETE_TIMEOUT,
                             .connection_type = cow_session->connection_type,
                             .id_connection = cow_session->id_connection,
                             .remote_addr = cow_session->remote_addr,
