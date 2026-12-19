@@ -17,6 +17,10 @@ static inline status_t worker_ab_timesync_connect(worker_context_t *ctx, orilink
         LOG_ERROR("%sGagal menyiarkan try_count AB.", ctx->label);
         return FAILURE;
     }
+    const ipc_logic_master_listab_t snapshot = { .session_index = 0xff, .operation_type = LOP_EDIT, .id_connection = entry->id_connection, .remote_addr = entry->remote_addr, .try_count = entry->metrics->try_count, .rtt = entry->metrics->rtt };
+    if (worker_master_logic_master_listab(ctx, &snapshot) != SUCCESS) {
+        LOG_ERROR("%sFailed to send LISTAB snapshot to master.", ctx->label);
+    }
     return SUCCESS;
 }
 

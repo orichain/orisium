@@ -64,10 +64,16 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         calculate_oricle_double(worker_ctx->label, &worker_ctx->oritlsf_pool, "[RTT AB]",
                 entry->rtt, entry->metrics->rtt, ((double)MAX_RTT_SEC * (double)1e9 * (double)2));
     }
-    if (entry->id_connection != previous_id &&
-        worker_master_logic_logic_listab(worker_ctx, LOP_EDIT, &entry->remote_addr,
-                entry->metrics, entry->id_connection) != SUCCESS) {
-        LOG_ERROR("%sFailed to broadcast AB queue update to other LOGIC.", worker_ctx->label);
+    if (entry->id_connection != previous_id) {
+        if (worker_master_logic_logic_listab(worker_ctx, LOP_EDIT, &entry->remote_addr,
+                    entry->metrics, entry->id_connection) != SUCCESS) {
+            LOG_ERROR("%sFailed to broadcast AB queue update to other LOGIC.", worker_ctx->label);
+        } else {
+            const ipc_logic_master_listab_t snapshot = { .session_index = 0xff, .operation_type = LOP_EDIT, .id_connection = entry->id_connection, .remote_addr = entry->remote_addr, .try_count = entry->metrics->try_count, .rtt = entry->metrics->rtt };
+            if (worker_master_logic_master_listab(worker_ctx, &snapshot) != SUCCESS) {
+                LOG_ERROR("%sFailed to send LISTAB snapshot to master.", worker_ctx->label);
+            }
+        }
     }
     if (update->operation_type == IOP_ADD) {
         for (uint8_t step = 1; step <= 3; ++step) {

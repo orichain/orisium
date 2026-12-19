@@ -600,17 +600,6 @@ static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, l
             return sent.status;
         }
     }
-    const ipc_logic_master_listab_t snapshot = {
-        .session_index = 0xff,
-        .operation_type = operation,
-        .id_connection = id_connection,
-        .remote_addr = *remote_addr,
-        .try_count = metrics->try_count,
-        .rtt = metrics->rtt,
-    };
-    if (worker_master_logic_master_listab(ctx, &snapshot) != SUCCESS) {
-        LOG_ERROR("%sFailed to send LISTAB snapshot to master.", ctx->label);
-    }
     return SUCCESS;
 }
 
