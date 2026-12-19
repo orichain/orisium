@@ -77,9 +77,10 @@ build() {
     command -v rsync >/dev/null 2>&1 || die "rsync is required"
     makecmd=$(make_command)
     command -v "$makecmd" >/dev/null 2>&1 || die "$makecmd is required"
-    mkdir -p "$ROOT/src" "$ROOT/orisign" "$ROOT/obj"
+    mkdir -p "$ROOT/src" "$ROOT/orisign" "$ROOT/orisium-libs" "$ROOT/obj"
     rsync -a --delete --exclude .git "$REPO/src/" "$ROOT/src/"
     rsync -a --exclude .git "$REPO/orisign/" "$ROOT/orisign/"
+    rsync -a --exclude .git "$REPO/orisium-libs/" "$ROOT/orisium-libs/"
     cp "$REPO/Makefile" "$ROOT/Makefile"
     [ -f "$ROOT/orisign/Makefile" ] || \
         die "orisign/ is empty; run: git submodule update --init --recursive"
