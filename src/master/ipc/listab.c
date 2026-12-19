@@ -82,21 +82,19 @@ status_t handle_worker_ipc_logic_logic_listab(const char *label, master_context_
     ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
     const ipc_logic_logic_listab_t *update = received->payload.ipc_logic_logic_listab;
     if (rcvd_wot != LOGIC || rcvd_index >= MAX_LOGIC_WORKERS || update->src_wot != LOGIC ||
-        update->src_index != rcvd_index || update->dst_wot != LOGIC || update->dst_index != 0xff) {
+        update->src_index != rcvd_index || update->dst_wot != LOGIC ||
+        update->dst_index >= MAX_LOGIC_WORKERS || update->dst_index == rcvd_index) {
         LOG_ERROR("%sInvalid LISTAB broadcast route.", label);
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
         return FAILURE_IPYLD;
     }
 
-    for (uint8_t index = 0; index < MAX_LOGIC_WORKERS; index++) {
-        if (index == rcvd_index) continue;
-        if (relay_logic_logic_listab(label, master_ctx, index, update) != SUCCESS) {
-            LOG_ERROR("%sFailed to relay LISTAB to LOGIC %u. Initiating graceful shutdown...", label, (unsigned)index);
-            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
-            master_ctx->shutdown_requested = 1;
-            master_workers_info(label, master_ctx, IT_SHUTDOWN);
-            return FAILURE;
-        }
+    if (relay_logic_logic_listab(label, master_ctx, update->dst_index, update) != SUCCESS) {
+        LOG_ERROR("%sFailed to relay LISTAB to LOGIC %u. Initiating graceful shutdown...", label, (unsigned)update->dst_index);
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
+        master_ctx->shutdown_requested = 1;
+        master_workers_info(label, master_ctx, IT_SHUTDOWN);
+        return FAILURE;
     }
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
     return SUCCESS;

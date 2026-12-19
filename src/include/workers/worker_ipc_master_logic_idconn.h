@@ -65,8 +65,13 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
                 entry->rtt, entry->metrics->rtt, ((double)MAX_RTT_SEC * (double)1e9 * (double)2));
     }
     if (entry->id_connection != previous_id) {
-        if (worker_master_logic_logic_listab(worker_ctx, LOP_EDIT, &entry->remote_addr,
-                    entry->metrics, entry->id_connection) != SUCCESS) {
+        status_t broadcast_status = SUCCESS;
+        for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
+            if (dst_index == *worker_ctx->index) continue;
+            if (worker_master_logic_logic_listab(worker_ctx, dst_index, LOP_EDIT, &entry->remote_addr,
+                        entry->metrics, entry->id_connection) != SUCCESS) broadcast_status = FAILURE;
+        }
+        if (broadcast_status != SUCCESS) {
             LOG_ERROR("%sFailed to broadcast AB queue update to other LOGIC.", worker_ctx->label);
         } else {
             const ipc_logic_master_listab_t snapshot = { .session_index = 0xff, .operation_type = LOP_EDIT, .id_connection = entry->id_connection, .remote_addr = entry->remote_addr, .try_count = entry->metrics->try_count, .rtt = entry->metrics->rtt };

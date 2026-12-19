@@ -12,8 +12,13 @@ static inline status_t worker_ab_timesync_connect(worker_context_t *ctx, orilink
     entry->metrics->try_count++;
     calculate_oricle_double(ctx->label, &ctx->oritlsf_pool, "[RETRY AB]",
             entry->retry, (double)entry->metrics->try_count, ((double)MAX_RETRY_CNT * (double)2));
-    if (worker_master_logic_logic_listab(ctx, LOP_EDIT, &entry->remote_addr,
-                entry->metrics, entry->id_connection) != SUCCESS) {
+    status_t broadcast_status = SUCCESS;
+    for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
+        if (dst_index == *ctx->index) continue;
+        if (worker_master_logic_logic_listab(ctx, dst_index, LOP_EDIT, &entry->remote_addr,
+                    entry->metrics, entry->id_connection) != SUCCESS) broadcast_status = FAILURE;
+    }
+    if (broadcast_status != SUCCESS) {
         LOG_ERROR("%sGagal menyiarkan try_count AB.", ctx->label);
         return FAILURE;
     }
