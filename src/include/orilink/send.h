@@ -4,17 +4,17 @@
 #include "orilink/serialize.h"
 
 static inline p8zs_t *create_orilink_raw_protocol_packet(const char *label, oritlsf_pool_t *pool, uint8_t* key_aes, uint8_t* key_mac, uint8_t* nonce, uint32_t *ctr, const orilink_protocol_t* p) {
-	if (!p) {
+    if (!p) {
         return NULL;
     }
-	p8zs_t *result = (p8zs_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(p8zs_t));
+    p8zs_t *result = (p8zs_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(p8zs_t));
     if (!result) {
         return NULL;
     }
     size_t_status_t psize = calculate_orilink_payload_size(label, p);
     if (psize.status != SUCCESS) {
-		return NULL;
-	}
+        return NULL;
+    }
     size_t total_required_size = psize.r_size_t;
     if (total_required_size > ORILINK_MAX_PACKET_SIZE) {
         LOG_ERROR("%sorilink_serialize error. Total_required_size: %d, ORILINK_MAX_PACKET_SIZE %d.", label, total_required_size, ORILINK_MAX_PACKET_SIZE);
@@ -49,23 +49,23 @@ static inline p8zs_t *create_orilink_raw_protocol_packet(const char *label, orit
 }
 
 static inline ssize_t_status_t send_orilink_raw_protocol_packet(const char *label, oritlsf_pool_t *pool, p8zs_t **pr, int *sock_fd, const struct sockaddr *dest_addr, socklen_t dest_addr_len) {
-	ssize_t_status_t result;
+    ssize_t_status_t result;
     result.r_ssize_t = 0;
     result.status = FAILURE;
     if (!pr) {
-		return result;
-	}
-	p8zs_t *r = *pr;
-	if (!r) {
-		*pr = NULL;
-		return result;
-	}
+        return result;
+    }
+    p8zs_t *r = *pr;
+    if (!r) {
+        *pr = NULL;
+        return result;
+    }
     do {
         result.r_ssize_t = sendto(*sock_fd, r->data, r->len, 0, dest_addr, dest_addr_len);
     } while (result.r_ssize_t == -1 && errno == EINTR);
     if (result.r_ssize_t == -1) {
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
-			if (*pr) oritlsf_free(pool, (void **)&((*pr)->data));
+            if (*pr) oritlsf_free(pool, (void **)&((*pr)->data));
             oritlsf_free(pool, (void **)pr);
             result.status = SUCCESS;
             return result;

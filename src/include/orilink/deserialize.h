@@ -145,7 +145,7 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
     status_t result_pyld = FAILURE;
     switch (p->type) {
         case ORILINK_HELLO1: {
-			                     if (current_buffer_offset + fixed_payload_size > len) {
+                                 if (current_buffer_offset + fixed_payload_size > len) {
                                      LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HELLO1 fixed header.", label);
                                      CLOSE_ORILINK_PROTOCOL(pool, &p);
                                      result.status = FAILURE_OOBUF;
@@ -161,9 +161,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                  p->payload.orilink_hello1 = payload;
                                  result_pyld = orilink_deserialize_hello1(label, p, buffer, len, &current_buffer_offset);
                                  break;
-		                     }
+                             }
         case ORILINK_HELLO1_ACK: {
-			                         if (current_buffer_offset + fixed_payload_size > len) {
+                                     if (current_buffer_offset + fixed_payload_size > len) {
                                          LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HELLO1_ACK fixed header.", label);
                                          CLOSE_ORILINK_PROTOCOL(pool, &p);
                                          result.status = FAILURE_OOBUF;
@@ -179,9 +179,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                      p->payload.orilink_hello1_ack = payload;
                                      result_pyld = orilink_deserialize_hello1_ack(label, p, buffer, len, &current_buffer_offset);
                                      break;
-		                         }
+                                 }
         case ORILINK_HELLO2: {
-			                     if (current_buffer_offset + fixed_payload_size > len) {
+                                 if (current_buffer_offset + fixed_payload_size > len) {
                                      LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HELLO2 fixed header.", label);
                                      CLOSE_ORILINK_PROTOCOL(pool, &p);
                                      result.status = FAILURE_OOBUF;
@@ -197,9 +197,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                  p->payload.orilink_hello2 = payload;
                                  result_pyld = orilink_deserialize_hello2(label, p, buffer, len, &current_buffer_offset);
                                  break;
-		                     }
+                             }
         case ORILINK_HELLO2_ACK: {
-			                         if (current_buffer_offset + fixed_payload_size > len) {
+                                     if (current_buffer_offset + fixed_payload_size > len) {
                                          LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HELLO2_ACK fixed header.", label);
                                          CLOSE_ORILINK_PROTOCOL(pool, &p);
                                          result.status = FAILURE_OOBUF;
@@ -215,9 +215,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                      p->payload.orilink_hello2_ack = payload;
                                      result_pyld = orilink_deserialize_hello2_ack(label, p, buffer, len, &current_buffer_offset);
                                      break;
-		                         }
+                                 }
         case ORILINK_HELLO3: {
-			                     if (current_buffer_offset + fixed_payload_size > len) {
+                                 if (current_buffer_offset + fixed_payload_size > len) {
                                      LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HELLO3 fixed header.", label);
                                      CLOSE_ORILINK_PROTOCOL(pool, &p);
                                      result.status = FAILURE_OOBUF;
@@ -233,9 +233,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                  p->payload.orilink_hello3 = payload;
                                  result_pyld = orilink_deserialize_hello3(label, p, buffer, len, &current_buffer_offset);
                                  break;
-		                     }
+                             }
         case ORILINK_HELLO3_ACK: {
-			                         if (current_buffer_offset + fixed_payload_size > len) {
+                                     if (current_buffer_offset + fixed_payload_size > len) {
                                          LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HELLO3_ACK fixed header.", label);
                                          CLOSE_ORILINK_PROTOCOL(pool, &p);
                                          result.status = FAILURE_OOBUF;
@@ -251,9 +251,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                      p->payload.orilink_hello3_ack = payload;
                                      result_pyld = orilink_deserialize_hello3_ack(label, p, buffer, len, &current_buffer_offset);
                                      break;
-		                         }
+                                 }
         case ORILINK_HELLO4: {
-			                     if (current_buffer_offset + fixed_payload_size > len) {
+                                 if (current_buffer_offset + fixed_payload_size > len) {
                                      LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HELLO4 fixed header.", label);
                                      CLOSE_ORILINK_PROTOCOL(pool, &p);
                                      result.status = FAILURE_OOBUF;
@@ -269,9 +269,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                  p->payload.orilink_hello4 = payload;
                                  result_pyld = orilink_deserialize_hello4(label, p, buffer, len, &current_buffer_offset);
                                  break;
-		                     }
+                             }
         case ORILINK_HELLO4_ACK: {
-			                         if (current_buffer_offset + fixed_payload_size > len) {
+                                     if (current_buffer_offset + fixed_payload_size > len) {
                                          LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HELLO4_ACK fixed header.", label);
                                          CLOSE_ORILINK_PROTOCOL(pool, &p);
                                          result.status = FAILURE_OOBUF;
@@ -287,7 +287,7 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                      p->payload.orilink_hello4_ack = payload;
                                      result_pyld = orilink_deserialize_hello4_ack(label, p, buffer, len, &current_buffer_offset);
                                      break;
-		                         }
+                                 }
         case ORILINK_DISCONNECT: {
                                      if (current_buffer_offset + fixed_payload_size > len) {
                                          LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_DISCONNECT fixed header.", label);
@@ -325,7 +325,7 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                          break;
                                      }
         case ORILINK_HEARTBEAT: {
-			                        if (current_buffer_offset + fixed_payload_size > len) {
+                                    if (current_buffer_offset + fixed_payload_size > len) {
                                         LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HEARTBEAT fixed header.", label);
                                         CLOSE_ORILINK_PROTOCOL(pool, &p);
                                         result.status = FAILURE_OOBUF;
@@ -341,9 +341,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                     p->payload.orilink_heartbeat = payload;
                                     result_pyld = orilink_deserialize_heartbeat(label, p, buffer, len, &current_buffer_offset);
                                     break;
-		                        }
+                                }
         case ORILINK_HEARTBEAT_ACK: {
-			                            if (current_buffer_offset + fixed_payload_size > len) {
+                                        if (current_buffer_offset + fixed_payload_size > len) {
                                             LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HEARTBEAT_ACK fixed header.", label);
                                             CLOSE_ORILINK_PROTOCOL(pool, &p);
                                             result.status = FAILURE_OOBUF;
@@ -359,9 +359,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                         p->payload.orilink_heartbeat_ack = payload;
                                         result_pyld = orilink_deserialize_heartbeat_ack(label, p, buffer, len, &current_buffer_offset);
                                         break;
-		                            }
+                                    }
         case ORILINK_INFO: {
-			                   if (current_buffer_offset + fixed_payload_size > len) {
+                               if (current_buffer_offset + fixed_payload_size > len) {
                                    LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_INFO fixed header.", label);
                                    CLOSE_ORILINK_PROTOCOL(pool, &p);
                                    result.status = FAILURE_OOBUF;
@@ -377,9 +377,9 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                p->payload.orilink_info = payload;
                                result_pyld = orilink_deserialize_info(label, p, buffer, len, &current_buffer_offset);
                                break;
-		                   }
+                           }
         case ORILINK_INFO_ACK: {
-			                       if (current_buffer_offset + fixed_payload_size > len) {
+                                   if (current_buffer_offset + fixed_payload_size > len) {
                                        LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_INFO_ACK fixed header.", label);
                                        CLOSE_ORILINK_PROTOCOL(pool, &p);
                                        result.status = FAILURE_OOBUF;
@@ -395,7 +395,7 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                    p->payload.orilink_info_ack = payload;
                                    result_pyld = orilink_deserialize_info_ack(label, p, buffer, len, &current_buffer_offset);
                                    break;
-		                       }
+                               }
         default:
                                LOG_ERROR("%sUnknown protocol type for deserialization: 0x%02x", label, p->type);
                                result.status = FAILURE_OPYLD;

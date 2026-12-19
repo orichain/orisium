@@ -71,15 +71,15 @@ static inline orilink_protocol_t_status_t orilink_prepare_cmd_hello2_ack(
         uint8_t trycount
         )
 {
-	orilink_protocol_t_status_t result;
-	result.r_orilink_protocol_t = (orilink_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(orilink_protocol_t));
-	result.status = FAILURE;
-	if (!result.r_orilink_protocol_t) {
-		LOG_ERROR("%sFailed to allocate orilink_protocol_t. %s", label, strerror(errno));
-		return result;
-	}
-	result.r_orilink_protocol_t->version[0] = ORILINK_VERSION_MAJOR;
-	result.r_orilink_protocol_t->version[1] = ORILINK_VERSION_MINOR;
+    orilink_protocol_t_status_t result;
+    result.r_orilink_protocol_t = (orilink_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(orilink_protocol_t));
+    result.status = FAILURE;
+    if (!result.r_orilink_protocol_t) {
+        LOG_ERROR("%sFailed to allocate orilink_protocol_t. %s", label, strerror(errno));
+        return result;
+    }
+    result.r_orilink_protocol_t->version[0] = ORILINK_VERSION_MAJOR;
+    result.r_orilink_protocol_t->version[1] = ORILINK_VERSION_MINOR;
     result.r_orilink_protocol_t->inc_ctr = inc_ctr;
     result.r_orilink_protocol_t->remote_wot = remote_wot;
     result.r_orilink_protocol_t->remote_index = remote_index;
@@ -89,18 +89,18 @@ static inline orilink_protocol_t_status_t orilink_prepare_cmd_hello2_ack(
     result.r_orilink_protocol_t->local_session_index = local_session_index;
     result.r_orilink_protocol_t->id_connection = id_connection;
     result.r_orilink_protocol_t->trycount = trycount;
-	result.r_orilink_protocol_t->type = ORILINK_HELLO2_ACK;
-	orilink_hello2_ack_t *payload = (orilink_hello2_ack_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(orilink_hello2_ack_t));
-	if (!payload) {
-		LOG_ERROR("%sFailed to allocate orilink_hello2_ack_t payload. %s", label, strerror(errno));
-		CLOSE_ORILINK_PROTOCOL(pool, &result.r_orilink_protocol_t);
-		return result;
-	}
+    result.r_orilink_protocol_t->type = ORILINK_HELLO2_ACK;
+    orilink_hello2_ack_t *payload = (orilink_hello2_ack_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(orilink_hello2_ack_t));
+    if (!payload) {
+        LOG_ERROR("%sFailed to allocate orilink_hello2_ack_t payload. %s", label, strerror(errno));
+        CLOSE_ORILINK_PROTOCOL(pool, &result.r_orilink_protocol_t);
+        return result;
+    }
     payload->remote_id = remote_id;
     memcpy(payload->ciphertext1, ciphertext, KEM_CIPHERTEXT_BYTES / 2);
-	result.r_orilink_protocol_t->payload.orilink_hello2_ack = payload;
-	result.status = SUCCESS;
-	return result;
+    result.r_orilink_protocol_t->payload.orilink_hello2_ack = payload;
+    result.status = SUCCESS;
+    return result;
 }
 
 

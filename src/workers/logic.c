@@ -10,7 +10,7 @@ void run_logic_worker(worker_type_t *wot, uint8_t *index, double *initial_delay_
     if (setup_worker(worker_ctx, "Logic", wot, index, master_uds_fd) != SUCCESS) goto exit;
     while (!worker_ctx->shutdown_requested) {
         int_status_t snfds = async_wait(worker_ctx->label, &worker_ctx->async);
-		if (snfds.status != SUCCESS) {
+        if (snfds.status != SUCCESS) {
             if (snfds.status == FAILURE_EBADF) {
                 worker_ctx->shutdown_requested = 1;
             }
@@ -18,15 +18,15 @@ void run_logic_worker(worker_type_t *wot, uint8_t *index, double *initial_delay_
         }
         for (int n = 0; n < snfds.r_int; ++n) {
             if (worker_ctx->shutdown_requested) {
-				break;
-			}
+                break;
+            }
             if (handle_worker_heartbeat_event(worker_ctx, n)) continue;
-			int_status_t fd_status = async_getfd(worker_ctx->label, &worker_ctx->async, n);
-			if (fd_status.status != SUCCESS) continue;
-			int current_fd = fd_status.r_int;
-			uint32_t_status_t events_status = async_getevents(worker_ctx->label, &worker_ctx->async, n);
-			if (events_status.status != SUCCESS) continue;
-			uint32_t current_events = events_status.r_uint32_t;
+            int_status_t fd_status = async_getfd(worker_ctx->label, &worker_ctx->async, n);
+            if (fd_status.status != SUCCESS) continue;
+            int current_fd = fd_status.r_int;
+            uint32_t_status_t events_status = async_getevents(worker_ctx->label, &worker_ctx->async, n);
+            if (events_status.status != SUCCESS) continue;
+            uint32_t current_events = events_status.r_uint32_t;
             if (current_fd == *worker_ctx->master_uds_fd) {
                 if (async_event_is_HUP(current_events) ||
                     async_event_is_ERR(current_events) ||

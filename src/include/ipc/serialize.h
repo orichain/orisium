@@ -32,7 +32,7 @@
 #include <stddef.h>
 
 static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_protocol_type_t type, bool plus_header) {
-	size_t payload_fixed_size = 0;
+    size_t payload_fixed_size = 0;
     switch (type) {
         case IPC_MASTER_WORKER_INFO: {
                                          payload_fixed_size = sizeof(uint8_t);
@@ -147,7 +147,7 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
 }
 
 static inline size_t_status_t calculate_ipc_payload_size(const char *label, const ipc_protocol_t* p) {
-	size_t_status_t result;
+    size_t_status_t result;
     result.r_size_t = 0;
     result.status = FAILURE;
     size_t payload_fixed_size = calculate_ipc_payload_fixed_size(label, p->type, true);
@@ -158,7 +158,7 @@ static inline size_t_status_t calculate_ipc_payload_size(const char *label, cons
     }
     size_t payload_dynamic_size = 0;
     switch (p->type) {
-		case IPC_UDP_DATA: {
+        case IPC_UDP_DATA: {
                                if (!p->payload.ipc_udp_data) {
                                    LOG_ERROR("%sIPC_UDP_DATA payload is NULL.", label);
                                    result.status = FAILURE;

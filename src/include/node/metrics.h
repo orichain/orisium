@@ -10,10 +10,10 @@
 #include <sys/endian.h>
 
 typedef struct {
-	uint64_t no;
+    uint64_t no;
     uint8_t pkhash[HASHES_BYTES];
-	uint8_t vermaj;
-	uint8_t vermin;
+    uint8_t vermaj;
+    uint8_t vermin;
     uint64_t updateno;
     double hb_interval;
     double sum_hb_interval;

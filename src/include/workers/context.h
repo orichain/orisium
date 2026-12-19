@@ -71,8 +71,8 @@ typedef struct {
     //======================================================================
     // IDENTITY & SECURITY
     //======================================================================
-	orilink_identity_t *identity;
-	orilink_security_t *security;
+    orilink_identity_t *identity;
+    orilink_security_t *security;
     //======================================================================
     // HELLO
     //======================================================================
@@ -92,7 +92,7 @@ typedef struct {
     //======================================================================
     // ORICLE
     //======================================================================
-	oricle_double_t *rtt;
+    oricle_double_t *rtt;
     oricle_double_t *retry;
 } sio_c_session_t;
 
@@ -100,9 +100,9 @@ typedef struct {
     //======================================================================
     // IDENTITY & SECURITY
     //======================================================================
-	orilink_identity_t *identity;
-	uint8_t *kem_privatekey;
-	orilink_security_t *security;
+    orilink_identity_t *identity;
+    uint8_t *kem_privatekey;
+    orilink_security_t *security;
     cowsession_type_t connection_type;
     //======================================================================
     // HELLO
@@ -123,7 +123,7 @@ typedef struct {
     //======================================================================
     // ORICLE
     //======================================================================
-	oricle_double_t *rtt;
+    oricle_double_t *rtt;
     oricle_double_t *retry;
 } cow_c_session_t;
 

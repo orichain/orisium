@@ -53,36 +53,36 @@ static inline status_t master_worker_info(const char *label, master_context_t *m
         }
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
-	return SUCCESS;
+    return SUCCESS;
 }
 
 static inline status_t master_workers_info(const char *label, master_context_t *master_ctx, info_type_t flag) {
-	for (uint8_t i = 0; i < MAX_SIO_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, SIO, i, flag) != SUCCESS) {
-			return FAILURE;
-		}
-	}
-	for (uint8_t i = 0; i < MAX_LOGIC_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, LOGIC, i, flag) != SUCCESS) {
-			return FAILURE;
-		}
-	}
-	for (uint8_t i = 0; i < MAX_COW_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, COW, i, flag) != SUCCESS) {
-			return FAILURE;
-		}
-	}
+    for (uint8_t i = 0; i < MAX_SIO_WORKERS; ++i) {
+        if (master_worker_info(label, master_ctx, SIO, i, flag) != SUCCESS) {
+            return FAILURE;
+        }
+    }
+    for (uint8_t i = 0; i < MAX_LOGIC_WORKERS; ++i) {
+        if (master_worker_info(label, master_ctx, LOGIC, i, flag) != SUCCESS) {
+            return FAILURE;
+        }
+    }
+    for (uint8_t i = 0; i < MAX_COW_WORKERS; ++i) {
+        if (master_worker_info(label, master_ctx, COW, i, flag) != SUCCESS) {
+            return FAILURE;
+        }
+    }
     for (uint8_t i = 0; i < MAX_DBR_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, DBR, i, flag) != SUCCESS) {
-			return FAILURE;
-		}
-	}
+        if (master_worker_info(label, master_ctx, DBR, i, flag) != SUCCESS) {
+            return FAILURE;
+        }
+    }
     for (uint8_t i = 0; i < MAX_DBW_WORKERS; ++i) {
-		if (master_worker_info(label, master_ctx, DBW, i, flag) != SUCCESS) {
-			return FAILURE;
-		}
-	}
-	return SUCCESS;
+        if (master_worker_info(label, master_ctx, DBW, i, flag) != SUCCESS) {
+            return FAILURE;
+        }
+    }
+    return SUCCESS;
 }
 
 static inline status_t master_worker_hello1_ack(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index, worker_security_t *security, const char *worker_name, int *worker_uds_fd, uint8_t local_nonce[]) {
@@ -126,7 +126,7 @@ static inline status_t master_worker_hello1_ack(const char *label, master_contex
     }
     security->hello1_ack_sent = true;
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-	return SUCCESS;
+    return SUCCESS;
 }
 
 static inline status_t master_worker_hello2_ack(const char *label, master_context_t *master_ctx, worker_type_t wot, int index, worker_security_t *security, const char *worker_name, int *worker_uds_fd, uint8_t encrypted_wot_index1[]) {
@@ -168,7 +168,7 @@ static inline status_t master_worker_hello2_ack(const char *label, master_contex
     }
     security->hello2_ack_sent = true;
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-	return SUCCESS;
+    return SUCCESS;
 }
 
 static inline status_t master_worker_udp_data(
@@ -301,16 +301,16 @@ static inline status_t master_worker_udp_data_ack(
 }
 
 static inline status_t relay_worker_master_worker_info(
-	    const char *label,
+        const char *label,
         master_context_t *master_ctx,
         worker_type_t wot,
         uint8_t index,
         worker_type_t src_wot,
-	    uint8_t src_index,
-	    info_type_t flag
+        uint8_t src_index,
+        info_type_t flag
         )
 {
-	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
+    master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
     if (session == NULL) {
         return FAILURE;
     }
@@ -337,12 +337,12 @@ static inline status_t relay_worker_master_worker_info(
         return FAILURE;
     }
     if (rekeying->is_rekeying) {
-		if (ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, wot, index, &upp->uds[0], buffer, cmd_result.r_ipc_protocol_t, &rekeying->rekeying_queue_head, &rekeying->rekeying_queue_tail) != SUCCESS) {
+        if (ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, wot, index, &upp->uds[0], buffer, cmd_result.r_ipc_protocol_t, &rekeying->rekeying_queue_head, &rekeying->rekeying_queue_tail) != SUCCESS) {
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
         }
-	} else {
-		ssize_t_status_t send_result = send_ipc_protocol_message(
+    } else {
+        ssize_t_status_t send_result = send_ipc_protocol_message(
                 label,
                 &master_ctx->oritlsf_pool,
                 security->aes_key,
@@ -361,25 +361,25 @@ static inline status_t relay_worker_master_worker_info(
             LOG_DEBUG("%sSent relay_worker_master_worker_info to %s.", label, worker_name);
         }
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-	}
+    }
     return SUCCESS;
 }
 
 static inline status_t relay_worker_master_worker_data(
-	    const char *label,
+        const char *label,
         master_context_t *master_ctx,
         worker_type_t wot,
         uint8_t index,
         worker_type_t src_wot,
-	    uint8_t src_index,
-	    uint8_t src_session_index,
-	    uint8_t dst_session_index,
-	    ipcdata_type_t datatype,
-	    uint16_t len,
-	    uint8_t *data
+        uint8_t src_index,
+        uint8_t src_session_index,
+        uint8_t dst_session_index,
+        ipcdata_type_t datatype,
+        uint16_t len,
+        uint8_t *data
         )
 {
-	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
+    master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
     if (session == NULL) {
         return FAILURE;
     }
@@ -436,16 +436,16 @@ static inline status_t relay_worker_master_worker_data(
 }
 
 static inline status_t relay_worker_master_worker_info_jabatan(
-	    const char *label,
+        const char *label,
         master_context_t *master_ctx,
         worker_type_t wot,
         uint8_t index,
         worker_type_t src_wot,
-	    uint8_t src_index,
-	    jabatan_t jabatan
+        uint8_t src_index,
+        jabatan_t jabatan
         )
 {
-	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
+    master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
     if (session == NULL) {
         return FAILURE;
     }
@@ -472,12 +472,12 @@ static inline status_t relay_worker_master_worker_info_jabatan(
         return FAILURE;
     }
     if (rekeying->is_rekeying) {
-		if (ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, wot, index, &upp->uds[0], buffer, cmd_result.r_ipc_protocol_t, &rekeying->rekeying_queue_head, &rekeying->rekeying_queue_tail) != SUCCESS) {
+        if (ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, wot, index, &upp->uds[0], buffer, cmd_result.r_ipc_protocol_t, &rekeying->rekeying_queue_head, &rekeying->rekeying_queue_tail) != SUCCESS) {
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
         }
-	} else {
-		ssize_t_status_t send_result = send_ipc_protocol_message(
+    } else {
+        ssize_t_status_t send_result = send_ipc_protocol_message(
                 label,
                 &master_ctx->oritlsf_pool,
                 security->aes_key,
@@ -496,23 +496,23 @@ static inline status_t relay_worker_master_worker_info_jabatan(
             LOG_DEBUG("%sSent relay_worker_master_worker_info_jabatan to %s.", label, worker_name);
         }
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-	}
+    }
     return SUCCESS;
 }
 
 static inline status_t relay_worker_master_jabatan_jobdesk(
-	    const char *label,
+        const char *label,
         master_context_t *master_ctx,
         worker_type_t wot,
         uint8_t index,
         worker_type_t src_wot,
-	    uint8_t src_index,
-	    uint8_t src_session_index,
-	    uint8_t dst_session_index,
-	    uint8_t last_task_finished
+        uint8_t src_index,
+        uint8_t src_session_index,
+        uint8_t dst_session_index,
+        uint8_t last_task_finished
         )
 {
-	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
+    master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
     if (session == NULL) {
         return FAILURE;
     }
@@ -567,19 +567,19 @@ static inline status_t relay_worker_master_jabatan_jobdesk(
 }
 
 static inline status_t relay_worker_master_logic_logic_timesync(
-	    const char *label,
+        const char *label,
         master_context_t *master_ctx,
         worker_type_t wot,
         uint8_t index,
         worker_type_t src_wot,
-	    uint8_t src_index,
-	    uint8_t src_session_index,
-	    uint8_t dst_session_index,
-	    uint8_t first_start,
-	    uint64_t next_timesync_deadline
+        uint8_t src_index,
+        uint8_t src_session_index,
+        uint8_t dst_session_index,
+        uint8_t first_start,
+        uint64_t next_timesync_deadline
         )
 {
-	master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
+    master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
     if (session == NULL) {
         return FAILURE;
     }

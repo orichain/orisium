@@ -47,7 +47,7 @@ typedef struct {
 } ori_timer_wheels_t;
 
 static inline timer_id_t *oritw_id_alloc(oritlsf_pool_t *pool, ori_timer_wheels_t *tws, uint64_t id, double delay_us, timer_event_type_t event_type) {
-	timer_id_t *new_id = (timer_id_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(timer_id_t));
+    timer_id_t *new_id = (timer_id_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(timer_id_t));
     new_id->next = NULL;
     new_id->prev = NULL;
     new_id->delay_us = delay_us;
@@ -61,9 +61,9 @@ static inline void oritw_id_free(oritlsf_pool_t *pool, ori_timer_wheels_t *tws, 
     if (!pid) return;
     timer_id_t *id = *pid;
     if (!id) {
-		*pid = NULL;
-		return;
-	}
+        *pid = NULL;
+        return;
+    }
     if (id->id == 0) return;
     id->delay_us = 0;
     id->id = 0;
@@ -99,9 +99,9 @@ static inline void oritw_free_internal(oritlsf_pool_t *pool, ori_timer_wheel_t *
     if (!pevent) return;
     timer_event_t *event = *pevent;
     if (!event) {
-		*pevent = NULL;
-		return;
-	}
+        *pevent = NULL;
+        return;
+    }
     event->expiration_tick = 0;
     event->timer_id = 0;
     event->bucket_index = WHEEL_SIZE;
@@ -114,18 +114,18 @@ static inline void oritw_free(oritlsf_pool_t *pool, ori_timer_wheels_t *timers, 
     if (!pevent) return;
     timer_event_t *event = *pevent;
     if (!event) {
-		*pevent = NULL;
-		return;
-	}
+        *pevent = NULL;
+        return;
+    }
     if (event->timer_id == 0 || event->bucket_index >= WHEEL_SIZE || event->shard_index >= MAX_TIMER_SHARD) {
-		*pevent = NULL;
-		return;
-	}
+        *pevent = NULL;
+        return;
+    }
     ori_timer_wheel_t *timer = timers->timer[event->shard_index];
     if (!timer) {
-		*pevent = NULL;
-		return;
-	}
+        *pevent = NULL;
+        return;
+    }
     oritw_free_internal(pool, timer, pevent);
 }
 
@@ -192,9 +192,9 @@ static inline void oritw_remove_event_internal(oritlsf_pool_t *pool, ori_timer_w
     if (!pevent_to_remove) return;
     timer_event_t *event_to_remove = *pevent_to_remove;
     if (!event_to_remove) {
-		*pevent_to_remove = NULL;
-		return;
-	}
+        *pevent_to_remove = NULL;
+        return;
+    }
     uint64_t expire = event_to_remove->expiration_tick;
     timer_wheel_t *wheel = &timer->timer_wheel;
     timer_bucket_t *bucket = &wheel->buckets[event_to_remove->bucket_index];
@@ -221,19 +221,19 @@ static inline void oritw_remove_event(
     if (!pevent_to_remove) return;
     timer_event_t *event_to_remove = *pevent_to_remove;
     if (!event_to_remove) {
-		*pevent_to_remove = NULL;
-		return;
-	}
+        *pevent_to_remove = NULL;
+        return;
+    }
     uint32_t shard_index = event_to_remove->shard_index;
     if (shard_index >= MAX_TIMER_SHARD) {
-		*pevent_to_remove = NULL;
-		return;
-	}
+        *pevent_to_remove = NULL;
+        return;
+    }
     ori_timer_wheel_t *timer = timers->timer[shard_index];
     if (!timer) {
-		*pevent_to_remove = NULL;
-		return;
-	}
+        *pevent_to_remove = NULL;
+        return;
+    }
     bool should_reschedule = false;
     oritw_remove_event_internal(pool, timer, pevent_to_remove, &should_reschedule);
     if (should_reschedule) {
@@ -242,7 +242,7 @@ static inline void oritw_remove_event(
 }
 
 static inline timer_event_t *oritw_validate_min_gap_and_long_jump(
-	    oritlsf_pool_t *pool,
+        oritlsf_pool_t *pool,
         ori_timer_wheels_t *timers,
         uint64_t delay_us,
         uint32_t shard_index,
@@ -301,7 +301,7 @@ static inline timer_event_t *oritw_validate_min_gap_and_long_jump(
 }
 
 static inline timer_event_t *oritw_calculate_shard_index(
-	    oritlsf_pool_t *pool,
+        oritlsf_pool_t *pool,
         ori_timer_wheels_t *timers,
         uint64_t delay_us,
         uint32_t *shard_index,

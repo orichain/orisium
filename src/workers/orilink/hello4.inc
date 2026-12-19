@@ -124,7 +124,7 @@ status_t handle_workers_ipc_udp_data_cow_hello4(worker_context_t *worker_ctx, ip
     //----------------------------------------------------------------------
     // Temporary Key
     //----------------------------------------------------------------------
-	kdf(aes_key, HASHES_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"aes_key", 7);
+    kdf(aes_key, HASHES_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"aes_key", 7);
     //----------------------------------------------------------------------
     // cek Mac
     //----------------------------------------------------------------------
@@ -425,17 +425,17 @@ status_t handle_workers_ipc_udp_data_cow_hello4(worker_context_t *worker_ctx, ip
     kdf(security->local_disconnect_nonce, AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"remote_nonce_disconnect", sizeof("remote_nonce_disconnect") - 1);
     kdf(security->remote_disconnect_nonce, AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"local_nonce_disconnect", sizeof("local_nonce_disconnect") - 1);
     for (uint16_t illp=0;illp<PARALLEL_DATA_WINDOW_SIZE;++illp) {
-		int local_needed = snprintf(NULL, 0, "local_nonce_data_%d", illp);
-		char local_info[local_needed + 1];
-		snprintf(local_info, local_needed + 1, "local_nonce_data_%d", illp);
-		int remote_needed = snprintf(NULL, 0, "remote_nonce_data_%d", illp);
-		char remote_info[remote_needed + 1];
-		snprintf(remote_info, remote_needed + 1, "remote_nonce_data_%d", illp);
-		kdf(security->local_data_nonce[illp], AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)local_info, local_needed);
-		kdf(security->remote_data_nonce[illp], AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)remote_info, remote_needed);
-		security->local_data_ctr[illp] = security->local_ctr;
-		security->remote_data_ctr[illp] = security->remote_ctr;
-	}
+        int local_needed = snprintf(NULL, 0, "local_nonce_data_%d", illp);
+        char local_info[local_needed + 1];
+        snprintf(local_info, local_needed + 1, "local_nonce_data_%d", illp);
+        int remote_needed = snprintf(NULL, 0, "remote_nonce_data_%d", illp);
+        char remote_info[remote_needed + 1];
+        snprintf(remote_info, remote_needed + 1, "remote_nonce_data_%d", illp);
+        kdf(security->local_data_nonce[illp], AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)local_info, local_needed);
+        kdf(security->remote_data_nonce[illp], AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)remote_info, remote_needed);
+        security->local_data_ctr[illp] = security->local_ctr;
+        security->remote_data_ctr[illp] = security->remote_ctr;
+    }
     //======================================================================
     if (worker_master_info(worker_ctx, identity->local_session_index, IT_SECURE) != SUCCESS) {
         LOG_ERROR("%sFailed to send IT_SECURE to Master.", worker_ctx->label);

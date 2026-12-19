@@ -77,7 +77,7 @@ status_t handle_workers_ipc_udp_data_sio_hello3_ack(worker_context_t *worker_ctx
     //----------------------------------------------------------------------
     // Temporary Key
     //----------------------------------------------------------------------
-	kdf(aes_key, HASHES_BYTES, kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"aes_key", 7);
+    kdf(aes_key, HASHES_BYTES, kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"aes_key", 7);
     if (generate_nonce(worker_ctx->label, local_nonce) != SUCCESS) {
         LOG_ERROR("%sFailed to generate_nonce.", worker_ctx->label);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
@@ -87,7 +87,7 @@ status_t handle_workers_ipc_udp_data_sio_hello3_ack(worker_context_t *worker_ctx
     //----------------------------------------------------------------------
     // HELLO4 Memakai mac_key baru
     //----------------------------------------------------------------------
-	kdf(mac_key, HASHES_BYTES, kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"mac_key", 7);
+    kdf(mac_key, HASHES_BYTES, kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"mac_key", 7);
     //----------------------------------------------------------------------
     uint8_t local_identity[
     sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint8_t) + sizeof(uint64_t)

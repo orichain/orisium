@@ -67,7 +67,7 @@ static inline status_t read_id_si(const char* label, uint64_t id, uint8_t *sessi
 }
 
 static inline status_t ensure_directory_exists(const char *label, const char *path) {
-	if (!path) {
+    if (!path) {
         LOG_ERROR("%sNULL path provided to ensure_directory_exists.", label);
         return FAILURE;
     }

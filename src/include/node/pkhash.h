@@ -8,16 +8,16 @@
 #include "utilities.h"
 #include <stdint.h>
 #if defined(__OpenBSD__)
-	#include <sys/endian.h>
+    #include <sys/endian.h>
 #endif
 
 typedef struct {
-	uint8_t hash[HASHES_BYTES];
-	uint8_t vermaj;
-	uint8_t vermin;
-	uint8_t sgn_publickey[SIGN_PUBLICKEY_BYTES];
+    uint8_t hash[HASHES_BYTES];
+    uint8_t vermaj;
+    uint8_t vermin;
+    uint8_t sgn_publickey[SIGN_PUBLICKEY_BYTES];
     uint8_t kem_publickey[KEM_PUBLICKEY_BYTES];
-	uint8_t signature[SIGN_GENERATE_SIGNATURE_BBYTES];
+    uint8_t signature[SIGN_GENERATE_SIGNATURE_BBYTES];
     uint64_t saldo1;
     uint64_t saldo2;
     uint64_t txno;

@@ -4,42 +4,42 @@
 #include "workers/heartbeat/send.h"
 
 static inline status_t first_heartbeat_finalization(worker_context_t *worker_ctx, sio_c_session_t *session, orilink_identity_t *identity, uint8_t *trycount) {
-	if (session->heartbeat.heartbeat_cnt == 0x00) {
-		uint64_t_status_t current_time = get_monotonic_time_ns(worker_ctx->label);
-		if (current_time.status != SUCCESS) {
+    if (session->heartbeat.heartbeat_cnt == 0x00) {
+        uint64_t_status_t current_time = get_monotonic_time_ns(worker_ctx->label);
+        if (current_time.status != SUCCESS) {
             LOG_ERROR("%sError get_monotonic_time_ns.", worker_ctx->label);
-			return FAILURE;
-		}
-		session->heartbeat.heartbeat_ack.rcvd_time = current_time.r_uint64_t;
-		uint64_t interval_ull;
-		uint8_t strycount;
-		if (!session->heartbeat.heartbeat_ack.rcvd) {
-			session->heartbeat.heartbeat_ack.rcvd = true;
-			interval_ull = session->heartbeat.heartbeat_ack.rcvd_time - session->hello4_ack.ack_sent_time;
-			session->heartbeat.heartbeat_ack.ack_sent_time = session->hello4_ack.ack_sent_time;
-			strycount = session->hello4_ack.ack_sent_try_count;
-		} else {
-			interval_ull = session->heartbeat.heartbeat_ack.rcvd_time - session->heartbeat.heartbeat_ack.ack_sent_time;
-			strycount = session->heartbeat.heartbeat_ack.ack_sent_try_count;
-		}
-		if (strycount > (uint8_t)0) {
-			double try_count = (double)strycount-(double)1;
-			calculate_retry(worker_ctx, session, identity->local_wot, try_count);
-		}
-		double rtt_value = (double)interval_ull;
+            return FAILURE;
+        }
+        session->heartbeat.heartbeat_ack.rcvd_time = current_time.r_uint64_t;
+        uint64_t interval_ull;
+        uint8_t strycount;
+        if (!session->heartbeat.heartbeat_ack.rcvd) {
+            session->heartbeat.heartbeat_ack.rcvd = true;
+            interval_ull = session->heartbeat.heartbeat_ack.rcvd_time - session->hello4_ack.ack_sent_time;
+            session->heartbeat.heartbeat_ack.ack_sent_time = session->hello4_ack.ack_sent_time;
+            strycount = session->hello4_ack.ack_sent_try_count;
+        } else {
+            interval_ull = session->heartbeat.heartbeat_ack.rcvd_time - session->heartbeat.heartbeat_ack.ack_sent_time;
+            strycount = session->heartbeat.heartbeat_ack.ack_sent_try_count;
+        }
+        if (strycount > (uint8_t)0) {
+            double try_count = (double)strycount-(double)1;
+            calculate_retry(worker_ctx, session, identity->local_wot, try_count);
+        }
+        double rtt_value = (double)interval_ull;
         calculate_rtt(worker_ctx, session, identity->local_wot, rtt_value);
 #if !defined(LONGINTV_TEST)
         printf("%sRTT Hello-4 Ack = %lf ms, Remote Ctr %u, Local Ctr %u\n", worker_ctx->label, session->rtt->value_prediction / 1e6, (unsigned int)session->security->remote_ctr, (unsigned int)session->security->local_ctr);
 #endif
         //----------------------------------------------------------------------
-		session->heartbeat.heartbeat_ack.ack_sent_time = current_time.r_uint64_t;
-		session->heartbeat.heartbeat_cnt += 0x01;
+        session->heartbeat.heartbeat_ack.ack_sent_time = current_time.r_uint64_t;
+        session->heartbeat.heartbeat_cnt += 0x01;
         //----------------------------------------------------------------------
-		session->hello4_ack.ack_sent = true;
+        session->hello4_ack.ack_sent = true;
         //----------------------------------------------------------------------
         session->heartbeat.heartbeat_ack.ack_sent = false;
         //----------------------------------------------------------------------
-	}
+    }
     return SUCCESS;
 }
 

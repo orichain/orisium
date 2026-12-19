@@ -8,7 +8,7 @@
 #include "utilities.h"
 #include <stdint.h>
 #if defined(__OpenBSD__)
-	#include <sys/endian.h>
+    #include <sys/endian.h>
 #endif
 
 static inline status_t serialize_node_pkhash(const char *label, const uint8_t *src, uint8_t *current_buffer, size_t buffer_size, size_t *offset) {
@@ -45,9 +45,9 @@ static inline status_t deserialize_node_pkhash(const char *label, uint8_t *dst, 
 }
 
 typedef struct {
-	uint8_t men[HASHES_BYTES];
-	uint8_t wamen[HASHES_BYTES];
-	uint8_t dprkemen[HASHES_BYTES][DPR_COUNT];
+    uint8_t men[HASHES_BYTES];
+    uint8_t wamen[HASHES_BYTES];
+    uint8_t dprkemen[HASHES_BYTES][DPR_COUNT];
 } node_men_t;
 
 static inline status_t serialize_node_men(const char *label, const node_men_t *src, uint8_t *current_buffer, size_t buffer_size, size_t *offset) {
@@ -89,29 +89,29 @@ static inline status_t deserialize_node_men(const char *label, node_men_t *dst, 
 }
 
 typedef struct {
-	uint64_t no;
-	uint8_t vermaj;
-	uint8_t vermin;
+    uint64_t no;
+    uint8_t vermaj;
+    uint8_t vermin;
     uint64_t updateno;
-	uint8_t presiden[HASHES_BYTES];
-	uint8_t wapres[HASHES_BYTES];
-	node_men_t mendagri;
-	node_men_t menlu;
-	node_men_t menhan;
-	node_men_t menkeu;
-	node_men_t menkumham;
-	node_men_t menkominfo;
-	node_men_t mensos;
-	node_men_t menperin;
-	node_men_t menperdag;
-	node_men_t menristek;
-	node_men_t menpanrb;
-	node_men_t menag;
-	uint8_t irjen[HASHES_BYTES];
-	uint8_t ab[IPV6_ADDRESS_LEN][AB_COUNT];
-	uint8_t prevhash[HASHES_BYTES];
-	uint8_t hash[HASHES_BYTES];
-	uint8_t signature[SIGN_GENERATE_SIGNATURE_BBYTES];
+    uint8_t presiden[HASHES_BYTES];
+    uint8_t wapres[HASHES_BYTES];
+    node_men_t mendagri;
+    node_men_t menlu;
+    node_men_t menhan;
+    node_men_t menkeu;
+    node_men_t menkumham;
+    node_men_t menkominfo;
+    node_men_t mensos;
+    node_men_t menperin;
+    node_men_t menperdag;
+    node_men_t menristek;
+    node_men_t menpanrb;
+    node_men_t menag;
+    uint8_t irjen[HASHES_BYTES];
+    uint8_t ab[IPV6_ADDRESS_LEN][AB_COUNT];
+    uint8_t prevhash[HASHES_BYTES];
+    uint8_t hash[HASHES_BYTES];
+    uint8_t signature[SIGN_GENERATE_SIGNATURE_BBYTES];
 } era_t;
 
 static inline status_t era_serialize(const char *label, const era_t *src, uint8_t *key, size_t key_len, uint8_t *value, size_t value_len) {

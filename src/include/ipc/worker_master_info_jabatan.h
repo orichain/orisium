@@ -55,29 +55,29 @@ static inline status_t ipc_deserialize_worker_master_info_jabatan(const char *la
 }
 
 static inline ipc_protocol_t_status_t ipc_prepare_cmd_worker_master_info_jabatan(const char *label, oritlsf_pool_t *pool, worker_type_t wot, uint8_t index, uint8_t session_index, jabatan_t jabatan) {
-	ipc_protocol_t_status_t result;
-	result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
-	result.status = FAILURE;
-	if (!result.r_ipc_protocol_t) {
-		LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
-		return result;
-	}
-	result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
-	result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
+    ipc_protocol_t_status_t result;
+    result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
+    result.status = FAILURE;
+    if (!result.r_ipc_protocol_t) {
+        LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
+        return result;
+    }
+    result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
+    result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
     result.r_ipc_protocol_t->wot = wot;
     result.r_ipc_protocol_t->index = index;
-	result.r_ipc_protocol_t->type = IPC_WORKER_MASTER_INFO_JABATAN;
-	ipc_worker_master_info_jabatan_t *payload = (ipc_worker_master_info_jabatan_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_worker_master_info_jabatan_t));
-	if (!payload) {
-		LOG_ERROR("%sFailed to allocate ipc_worker_master_info_jabatan_t payload. %s", label, strerror(errno));
-		CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
-		return result;
-	}
+    result.r_ipc_protocol_t->type = IPC_WORKER_MASTER_INFO_JABATAN;
+    ipc_worker_master_info_jabatan_t *payload = (ipc_worker_master_info_jabatan_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_worker_master_info_jabatan_t));
+    if (!payload) {
+        LOG_ERROR("%sFailed to allocate ipc_worker_master_info_jabatan_t payload. %s", label, strerror(errno));
+        CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
+        return result;
+    }
     payload->session_index = session_index;
-	payload->jabatan = jabatan;
-	result.r_ipc_protocol_t->payload.ipc_worker_master_info_jabatan = payload;
-	result.status = SUCCESS;
-	return result;
+    payload->jabatan = jabatan;
+    result.r_ipc_protocol_t->payload.ipc_worker_master_info_jabatan = payload;
+    result.status = SUCCESS;
+    return result;
 }
 
 #endif

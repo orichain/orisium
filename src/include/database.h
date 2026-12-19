@@ -106,7 +106,7 @@ static inline int database_open(
 }
 
 static inline void database_close(
-	    MDB_env *env,
+        MDB_env *env,
         MDB_dbi dbi
         )
 {
@@ -139,7 +139,7 @@ static inline int database_txn_commit(
 {
     MDB_txn *txn = *t;
     *t = NULL;
-	int rc = mdb_txn_commit(txn);
+    int rc = mdb_txn_commit(txn);
     txn = NULL;
     return database_error(label, rc);
 }

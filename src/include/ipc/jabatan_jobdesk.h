@@ -113,47 +113,47 @@ static inline status_t ipc_deserialize_jabatan_jobdesk(const char *label, ipc_pr
 }
 
 static inline ipc_protocol_t_status_t ipc_prepare_cmd_jabatan_jobdesk(
-	    const char *label,
-	    oritlsf_pool_t *pool,
-	    worker_type_t wot,
-	    uint8_t index,
-	    worker_type_t src_wot,
-	    uint8_t src_index,
-	    uint8_t src_session_index,
-	    worker_type_t dst_wot,
-	    uint8_t dst_index,
-	    uint8_t dst_session_index,
-	    uint8_t last_task_finished
+        const char *label,
+        oritlsf_pool_t *pool,
+        worker_type_t wot,
+        uint8_t index,
+        worker_type_t src_wot,
+        uint8_t src_index,
+        uint8_t src_session_index,
+        worker_type_t dst_wot,
+        uint8_t dst_index,
+        uint8_t dst_session_index,
+        uint8_t last_task_finished
         )
 {
-	ipc_protocol_t_status_t result;
-	result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
-	result.status = FAILURE;
-	if (!result.r_ipc_protocol_t) {
-		LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
-		return result;
-	}
-	result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
-	result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
+    ipc_protocol_t_status_t result;
+    result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
+    result.status = FAILURE;
+    if (!result.r_ipc_protocol_t) {
+        LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
+        return result;
+    }
+    result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
+    result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
     result.r_ipc_protocol_t->wot = wot;
     result.r_ipc_protocol_t->index = index;
-	result.r_ipc_protocol_t->type = IPC_JABATAN_JOBDESK;
-	ipc_jabatan_jobdesk_t *payload = (ipc_jabatan_jobdesk_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_jabatan_jobdesk_t));
-	if (!payload) {
-		LOG_ERROR("%sFailed to allocate ipc_jabatan_jobdesk_t payload. %s", label, strerror(errno));
-		CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
-		return result;
-	}
-	payload->src_wot = src_wot;
-	payload->src_index = src_index;
+    result.r_ipc_protocol_t->type = IPC_JABATAN_JOBDESK;
+    ipc_jabatan_jobdesk_t *payload = (ipc_jabatan_jobdesk_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_jabatan_jobdesk_t));
+    if (!payload) {
+        LOG_ERROR("%sFailed to allocate ipc_jabatan_jobdesk_t payload. %s", label, strerror(errno));
+        CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
+        return result;
+    }
+    payload->src_wot = src_wot;
+    payload->src_index = src_index;
     payload->src_session_index = src_session_index;
     payload->dst_wot = dst_wot;
-	payload->dst_index = dst_index;
+    payload->dst_index = dst_index;
     payload->dst_session_index = dst_session_index;
-	payload->last_task_finished = last_task_finished;
-	result.r_ipc_protocol_t->payload.ipc_jabatan_jobdesk = payload;
-	result.status = SUCCESS;
-	return result;
+    payload->last_task_finished = last_task_finished;
+    result.r_ipc_protocol_t->payload.ipc_jabatan_jobdesk = payload;
+    result.status = SUCCESS;
+    return result;
 }
 
 #endif

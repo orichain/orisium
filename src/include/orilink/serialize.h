@@ -22,7 +22,7 @@
 #include <stddef.h>
 
 static inline size_t calculate_orilink_payload_fixed_size(const char *label, orilink_protocol_type_t type, bool plus_header) {
-	size_t payload_fixed_size = 0;
+    size_t payload_fixed_size = 0;
     switch (type) {
         case ORILINK_HELLO1: {
                                  payload_fixed_size = sizeof(uint64_t) +
@@ -126,7 +126,7 @@ static inline size_t calculate_orilink_payload_fixed_size(const char *label, ori
 }
 
 static inline size_t_status_t calculate_orilink_payload_size(const char *label, const orilink_protocol_t *p) {
-	size_t_status_t result;
+    size_t_status_t result;
     result.r_size_t = 0;
     result.status = FAILURE;
     size_t payload_fixed_size = calculate_orilink_payload_fixed_size(label, p->type, true);

@@ -91,7 +91,7 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                          p->payload.ipc_master_worker_info = payload;
                                          result_pyld = ipc_deserialize_master_worker_info(label, p, buffer, len, &current_buffer_offset);
                                          break;
-		                             }
+                                     }
         case IPC_WORKER_MASTER_INFO: {
                                          if (current_buffer_offset + fixed_payload_size > len) {
                                              LOG_ERROR("%sBuffer terlalu kecil untuk IPC_WORKER_MASTER_INFO fixed header.", label);
@@ -109,8 +109,8 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                          p->payload.ipc_worker_master_info = payload;
                                          result_pyld = ipc_deserialize_worker_master_info(label, p, buffer, len, &current_buffer_offset);
                                          break;
-		                             }
-		case IPC_WORKER_MASTER_INFO_JABATAN: {
+                                     }
+        case IPC_WORKER_MASTER_INFO_JABATAN: {
                                          if (current_buffer_offset + fixed_payload_size > len) {
                                              LOG_ERROR("%sBuffer terlalu kecil untuk IPC_WORKER_MASTER_INFO_JABATAN fixed header.", label);
                                              CLOSE_IPC_PROTOCOL(pool, &p);
@@ -145,7 +145,7 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                          p->payload.ipc_worker_worker_info = payload;
                                          result_pyld = ipc_deserialize_worker_worker_info(label, p, buffer, len, &current_buffer_offset);
                                          break;
-		                             }
+                                     }
         case IPC_WORKER_WORKER_DATA: {
                                        if (current_buffer_offset + fixed_payload_size > len) {
                                            LOG_ERROR("%sBuffer terlalu kecil untuk IPC_WORKER_WORKER_DATA fixed header.", label);
@@ -413,7 +413,7 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                               p->payload.ipc_worker_master_heartbeat = payload;
                                               result_pyld = ipc_deserialize_worker_master_heartbeat(label, p, buffer, len, &current_buffer_offset);
                                               break;
-		                                  }
+                                          }
         case IPC_UDP_DATA: {
                                if (current_buffer_offset + fixed_payload_size > len) {
                                    LOG_ERROR("%sBuffer terlalu kecil untuk IPC_UDP_DATA fixed header.", label);
@@ -435,7 +435,7 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                p->payload.ipc_udp_data = payload;
                                result_pyld = ipc_deserialize_udp_data(label, p, buffer, len, &current_buffer_offset);
                                break;
-		                   }
+                           }
         case IPC_UDP_DATA_ACK: {
                                    if (current_buffer_offset + fixed_payload_size > len) {
                                        LOG_ERROR("%sBuffer terlalu kecil untuk IPC_UDP_DATA_ACK fixed header.", label);
@@ -453,7 +453,7 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                    p->payload.ipc_udp_data_ack = payload;
                                    result_pyld = ipc_deserialize_udp_data_ack(label, p, buffer, len, &current_buffer_offset);
                                    break;
-		                       }
+                               }
         case IPC_WORKER_MASTER_HELLO1: {
                                            if (current_buffer_offset + fixed_payload_size > len) {
                                                LOG_ERROR("%sBuffer terlalu kecil untuk IPC_WORKER_MASTER_HELLO1 fixed header.", label);
@@ -471,7 +471,7 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                            p->payload.ipc_worker_master_hello1 = payload;
                                            result_pyld = ipc_deserialize_worker_master_hello1(label, p, buffer, len, &current_buffer_offset);
                                            break;
-		                               }
+                                       }
         case IPC_WORKER_MASTER_HELLO2: {
                                            if (current_buffer_offset + fixed_payload_size > len) {
                                                LOG_ERROR("%sBuffer terlalu kecil untuk IPC_WORKER_MASTER_HELLO1 fixed header.", label);
@@ -489,7 +489,7 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                            p->payload.ipc_worker_master_hello2 = payload;
                                            result_pyld = ipc_deserialize_worker_master_hello2(label, p, buffer, len, &current_buffer_offset);
                                            break;
-		                               }
+                                       }
         case IPC_MASTER_WORKER_HELLO1_ACK: {
                                                if (current_buffer_offset + fixed_payload_size > len) {
                                                    LOG_ERROR("%sBuffer terlalu kecil untuk IPC_MASTER_WORKER_HELLO1_ACK fixed header.", label);
@@ -507,7 +507,7 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                                p->payload.ipc_master_worker_hello1_ack = payload;
                                                result_pyld = ipc_deserialize_master_worker_hello1_ack(label, p, buffer, len, &current_buffer_offset);
                                                break;
-		                                   }
+                                           }
         case IPC_MASTER_WORKER_HELLO2_ACK: {
                                                if (current_buffer_offset + fixed_payload_size > len) {
                                                    LOG_ERROR("%sBuffer terlalu kecil untuk IPC_MASTER_WORKER_HELLO2_ACK fixed header.", label);
@@ -525,7 +525,7 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                                p->payload.ipc_master_worker_hello2_ack = payload;
                                                result_pyld = ipc_deserialize_master_worker_hello2_ack(label, p, buffer, len, &current_buffer_offset);
                                                break;
-		                                   }
+                                           }
         default:
                                            LOG_ERROR("%sUnknown protocol type for deserialization: 0x%02x", label, p->type);
                                            result.status = FAILURE_IPYLD;

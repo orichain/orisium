@@ -11,7 +11,7 @@
 #include "types.h"
 #include <stdint.h>
 #if defined(__OpenBSD__)
-	#include <sys/endian.h>
+    #include <sys/endian.h>
 #endif
 
 static inline int nodekeys_keys_get_last(

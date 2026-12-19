@@ -11,8 +11,8 @@ static inline void cleanup_control_packet(worker_context_t *ctx, packet_t *h, bo
         h->ack_rcvd = false;
     }
     if (clean_data) {
-		if (h->udp_data) oritlsf_free(&ctx->oritlsf_pool, (void **)&h->udp_data->data);
-		oritlsf_free(&ctx->oritlsf_pool, (void **)&h->udp_data);
+        if (h->udp_data) oritlsf_free(&ctx->oritlsf_pool, (void **)&h->udp_data->data);
+        oritlsf_free(&ctx->oritlsf_pool, (void **)&h->udp_data);
     }
     h->sent_try_count = 0x00;
     if (h->retry_timer_id.event) {
@@ -49,8 +49,8 @@ static inline void cleanup_control_packet_ack(oritlsf_pool_t *pool, packet_ack_t
     }
     //----------------------------------------------------------------------
     if (clean_data) {
-		if (h->udp_data) oritlsf_free(pool, (void **)&h->udp_data->data);
-		oritlsf_free(pool, (void **)&h->udp_data);
+        if (h->udp_data) oritlsf_free(pool, (void **)&h->udp_data->data);
+        oritlsf_free(pool, (void **)&h->udp_data);
     }
     h->ack_sent_try_count = 0x00;
     h->last_trycount = (uint8_t)0;

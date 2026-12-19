@@ -114,13 +114,13 @@ static inline et_result_t write_ipc_protocol_message(
 }
 
 static inline ssize_t_status_t send_ipc_protocol_message(const char *label, oritlsf_pool_t *pool, uint8_t* key_aes, uint8_t* key_mac, uint8_t* nonce, uint32_t *ctr, int *uds_fd, et_buffer_t *buffer, const ipc_protocol_t* p) {
-	ssize_t_status_t result;
+    ssize_t_status_t result;
     result.r_ssize_t = 0;
     result.status = FAILURE;
     size_t_status_t psize = calculate_ipc_payload_size(label, p);
     if (psize.status != SUCCESS) {
-		return result;
-	}
+        return result;
+    }
     size_t serialized_ipc_data_len = psize.r_size_t;
     if (serialized_ipc_data_len > IPC_MAX_PACKET_SIZE) {
         LOG_ERROR("%sipc_serialize error. Serialized_ipc_data_len: %d, IPC_MAX_PACKET_SIZE %d.", label, serialized_ipc_data_len, IPC_MAX_PACKET_SIZE);
@@ -132,9 +132,9 @@ static inline ssize_t_status_t send_ipc_protocol_message(const char *label, orit
     }
     uint8_t *serialized_ipc_data_buffer = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, serialized_ipc_data_len);
     if (!serialized_ipc_data_buffer) {
-		result.status = FAILURE_NOMEM;
-		return result;
-	}
+        result.status = FAILURE_NOMEM;
+        return result;
+    }
     ssize_t_status_t serialize_result = ipc_serialize(label, pool, key_aes, key_mac, nonce, ctr, p, &serialized_ipc_data_buffer, serialized_ipc_data_len);
     if (serialize_result.status != SUCCESS) {
         LOG_ERROR("%sError serializing IPC protocol: %d", serialize_result.status, p->type);

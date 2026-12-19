@@ -336,16 +336,16 @@ status_t handle_workers_ipc_udp_data_sio_hello4_ack(worker_context_t *worker_ctx
     kdf(security->remote_disconnect_nonce, AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"remote_nonce_disconnect", sizeof("remote_nonce_disconnect") - 1);
     for (uint16_t illp=0;illp<PARALLEL_DATA_WINDOW_SIZE;++illp) {
         int local_needed = snprintf(NULL, 0, "local_nonce_data_%d", illp);
-		char local_info[local_needed + 1];
-		snprintf(local_info, local_needed + 1, "local_nonce_data_%d", illp);
-		int remote_needed = snprintf(NULL, 0, "remote_nonce_data_%d", illp);
-		char remote_info[remote_needed + 1];
-		snprintf(remote_info, remote_needed + 1, "remote_nonce_data_%d", illp);
-		kdf(security->local_data_nonce[illp], AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)local_info, local_needed);
-		kdf(security->remote_data_nonce[illp], AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)remote_info, remote_needed);
-		security->local_data_ctr[illp] = security->local_ctr;
-		security->remote_data_ctr[illp] = security->remote_ctr;
-	}
+        char local_info[local_needed + 1];
+        snprintf(local_info, local_needed + 1, "local_nonce_data_%d", illp);
+        int remote_needed = snprintf(NULL, 0, "remote_nonce_data_%d", illp);
+        char remote_info[remote_needed + 1];
+        snprintf(remote_info, remote_needed + 1, "remote_nonce_data_%d", illp);
+        kdf(security->local_data_nonce[illp], AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)local_info, local_needed);
+        kdf(security->remote_data_nonce[illp], AES_NONCE_BYTES, security->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)remote_info, remote_needed);
+        security->local_data_ctr[illp] = security->local_ctr;
+        security->remote_data_ctr[illp] = security->remote_ctr;
+    }
     CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received_orilink_protocol);
     //======================================================================
     //

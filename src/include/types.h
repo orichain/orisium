@@ -47,7 +47,7 @@ typedef enum {
 } status_t;
 
 typedef enum {
-	UNKNOWN = (uint8_t)0x00,
+    UNKNOWN = (uint8_t)0x00,
     SIO = (uint8_t)0x01,
     LOGIC = (uint8_t)0x02,
     COW = (uint8_t)0x03,
@@ -97,7 +97,7 @@ typedef enum {
 } idcop_type_t;
 
 typedef enum {
-	CCN_UNKNOWN = (uint8_t)0x00,
+    CCN_UNKNOWN = (uint8_t)0x00,
     CCN_AB_TIMESYNC = (uint8_t)0x01,
     CDCN_AB_TIMESYNC = (uint8_t)0x02
 } cowsession_type_t;
@@ -107,7 +107,7 @@ typedef enum {
 } ipcdata_type_t;
 
 typedef enum {
-	IT_READY = (uint8_t)0x00,
+    IT_READY = (uint8_t)0x00,
     IT_SHUTDOWN = (uint8_t)0x01,
     IT_REKEYING = (uint8_t)0x02,
     IT_AWKSRDY = (uint8_t)0x03,
@@ -128,51 +128,51 @@ typedef enum {
 } info_type_t;
 
 typedef enum {
-	OIT_DISCONNECT = (uint8_t)0x00,
+    OIT_DISCONNECT = (uint8_t)0x00,
     OIT_NOSPACE = (uint8_t)0xf1
 } orilink_info_type_t;
 
 typedef enum {
-	CONNECTED = (uint8_t)0x00,
+    CONNECTED = (uint8_t)0x00,
     CANNOTCONNECT = (uint8_t)0x01,
     DISCONNECTED = (uint8_t)0x02
 } connection_type_t;
 
 typedef enum {
-	MLKEM1024 = (uint8_t)0x00,
-	FALCONPADDED512 = (uint8_t)0x01,
-	MLDSA87 = (uint8_t)0x02,
+    MLKEM1024 = (uint8_t)0x00,
+    FALCONPADDED512 = (uint8_t)0x01,
+    MLDSA87 = (uint8_t)0x02,
 } pqc_algo_type_t;
 
 typedef struct {
-	size_t r_size_t;
-	status_t status;
+    size_t r_size_t;
+    status_t status;
 } size_t_status_t;
 
 typedef struct {
-	ssize_t r_ssize_t;
-	status_t status;
+    ssize_t r_ssize_t;
+    status_t status;
 } ssize_t_status_t;
 
 typedef struct {
-	uint32_t r_uint32_t;
-	status_t status;
+    uint32_t r_uint32_t;
+    status_t status;
 } uint32_t_status_t;
 
 typedef struct {
-	int r_int;
-	status_t status;
+    int r_int;
+    status_t status;
 } int_status_t;
 
 typedef struct {
-	uint64_t r_uint64_t;
-	status_t status;
+    uint64_t r_uint64_t;
+    status_t status;
 } uint64_t_status_t;
 
 typedef struct {
     size_t len;
-	uint8_t *data;
-	status_t status;
+    uint8_t *data;
+    status_t status;
 } p8zs_t;
 
 typedef struct {
@@ -186,7 +186,7 @@ typedef struct {
 } et_buffer_t;
 
 typedef enum {
-	EIT_FD = (uint8_t)0x00,
+    EIT_FD = (uint8_t)0x00,
     EIT_USER = (uint8_t)0x01,
     EIT_TIMER = (uint8_t)0x02
 } event_type_t;

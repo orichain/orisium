@@ -7,17 +7,17 @@
 #include "utilities.h"
 #include <stdint.h>
 #if defined(__OpenBSD__)
-	#include <sys/endian.h>
+    #include <sys/endian.h>
 #endif
 
 typedef struct {
-	uint64_t no;
-	uint8_t vermaj;
-	uint8_t vermin;
-	uint8_t sgn_privatekey[SIGN_PRIVATEKEY_BYTES];
-	uint8_t sgn_publickey[SIGN_PUBLICKEY_BYTES];
-	uint8_t kem_privatekey[KEM_PRIVATEKEY_BYTES];
-	uint8_t kem_publickey[KEM_PUBLICKEY_BYTES];
+    uint64_t no;
+    uint8_t vermaj;
+    uint8_t vermin;
+    uint8_t sgn_privatekey[SIGN_PRIVATEKEY_BYTES];
+    uint8_t sgn_publickey[SIGN_PUBLICKEY_BYTES];
+    uint8_t kem_privatekey[KEM_PRIVATEKEY_BYTES];
+    uint8_t kem_publickey[KEM_PUBLICKEY_BYTES];
 } nodekeys_t;
 
 static inline status_t nodekeys_serialize(const char *label, const nodekeys_t *src, uint8_t *key, size_t key_len, uint8_t *value, size_t value_len) {

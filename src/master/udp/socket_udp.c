@@ -13,7 +13,7 @@ status_t setup_master_socket_udp(const char *label, master_context_t *master_ctx
     }
     master_ctx->ipv6_udp = socket(AF_INET6, SOCK_DGRAM, 0);
     if (master_ctx->ipv6_udp == -1) {
-		LOG_ERROR("%ssocket failed. %s", label, strerror(errno));
+        LOG_ERROR("%ssocket failed. %s", label, strerror(errno));
         return FAILURE;
     }
     status_t r_snbkg = set_nonblocking(label, master_ctx->ipv4_udp);
@@ -27,7 +27,7 @@ status_t setup_master_socket_udp(const char *label, master_context_t *master_ctx
         return r_snbkg;
     }
     if (setsockopt(master_ctx->ipv6_udp, IPPROTO_IPV6, IPV6_V6ONLY, &v6only, sizeof(v6only)) == -1) {
-		LOG_ERROR("%ssetsockopt failed. %s", label, strerror(errno));
+        LOG_ERROR("%ssetsockopt failed. %s", label, strerror(errno));
         return FAILURE;
     }
     memset(&ipv4_addr, 0, sizeof(struct sockaddr_in));

@@ -142,7 +142,7 @@ static inline void ipc_free_protocol_queue_node(oritlsf_pool_t *pool, ipc_protoc
 }
 
 static inline void ipc_remove_protocol_queue(
-	    oritlsf_pool_t *pool,
+        oritlsf_pool_t *pool,
         ipc_protocol_queue_t **head,
         ipc_protocol_queue_t **tail,
         ipc_protocol_queue_t *queue
@@ -200,7 +200,7 @@ static inline ipc_protocol_queue_t *ipc_pop_tail_protocol_queue(
 }
 
 static inline void ipc_cleanup_protocol_queue(
-	    oritlsf_pool_t *pool,
+        oritlsf_pool_t *pool,
         ipc_protocol_queue_t **head,
         ipc_protocol_queue_t **tail
         )

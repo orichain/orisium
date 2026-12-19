@@ -47,7 +47,7 @@ static inline orilink_raw_protocol_t_status_t receive_orilink_raw_protocol_packe
         //--- Atomic Datagrams (All or Nothing)
         //======================================================================
         if (errno == EAGAIN || errno == EWOULDBLOCK) {
-			oritlsf_free(pool, (void **)&result.r_orilink_raw_protocol_t);
+            oritlsf_free(pool, (void **)&result.r_orilink_raw_protocol_t);
             result.status = FAILURE_EAGNEWBLK;
             return result;
         } else {
@@ -70,14 +70,14 @@ static inline orilink_raw_protocol_t_status_t receive_orilink_raw_protocol_packe
     result.r_orilink_raw_protocol_t->n = (uint16_t)bytes_read_payload;
     result.r_orilink_raw_protocol_t->recv_buffer = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, bytes_read_payload);
     if (!result.r_orilink_raw_protocol_t->recv_buffer) {
-		oritlsf_free(pool, (void **)&result.r_orilink_raw_protocol_t);
+        oritlsf_free(pool, (void **)&result.r_orilink_raw_protocol_t);
         result.status = FAILURE_NOMEM;
         return result;
     }
     memcpy(result.r_orilink_raw_protocol_t->recv_buffer, temp_buffer, bytes_read_payload);
     bytes_read_payload = (ssize_t)0;
     if (orilink_read_cleartext_header(label, result.r_orilink_raw_protocol_t) != SUCCESS) {
-		if (result.r_orilink_raw_protocol_t) oritlsf_free(pool, (void **)&result.r_orilink_raw_protocol_t->recv_buffer);
+        if (result.r_orilink_raw_protocol_t) oritlsf_free(pool, (void **)&result.r_orilink_raw_protocol_t->recv_buffer);
         oritlsf_free(pool, (void **)&result.r_orilink_raw_protocol_t);
         result.status = FAILURE;
         return result;
@@ -87,15 +87,15 @@ static inline orilink_raw_protocol_t_status_t receive_orilink_raw_protocol_packe
 }
 
 static inline status_t udp_data_to_orilink_raw_protocol_packet(const char *label, oritlsf_pool_t *pool, ipc_udp_data_t *iudp_datai, orilink_raw_protocol_t **poudp_datao) {
-	if (!poudp_datao) {
-		return FAILURE;
-	}
-	orilink_raw_protocol_t *oudp_datao = *poudp_datao;
-	if (!oudp_datao) {
-		*poudp_datao = NULL;
-		return FAILURE;
-	}
-	oudp_datao->recv_buffer = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, iudp_datai->len);
+    if (!poudp_datao) {
+        return FAILURE;
+    }
+    orilink_raw_protocol_t *oudp_datao = *poudp_datao;
+    if (!oudp_datao) {
+        *poudp_datao = NULL;
+        return FAILURE;
+    }
+    oudp_datao->recv_buffer = (uint8_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, iudp_datai->len);
     if (!oudp_datao->recv_buffer) {
         *poudp_datao = NULL;
         return FAILURE_NOMEM;
@@ -103,7 +103,7 @@ static inline status_t udp_data_to_orilink_raw_protocol_packet(const char *label
     memcpy(oudp_datao->recv_buffer, iudp_datai->data, iudp_datai->len);
     oudp_datao->n = iudp_datai->len;
     if (orilink_read_cleartext_header(label, oudp_datao) != SUCCESS) {
-		if (oudp_datao) oritlsf_free(pool, (void **)&oudp_datao->recv_buffer);
+        if (oudp_datao) oritlsf_free(pool, (void **)&oudp_datao->recv_buffer);
         oritlsf_free(pool, (void **)poudp_datao);
         return FAILURE;
     }

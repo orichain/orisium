@@ -33,13 +33,13 @@ status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *
     //----------------------------------------------------------------------
     // Setup label
     //----------------------------------------------------------------------
-	int needed = snprintf(NULL, 0, "[%s %d]: ", woname, *ctx->index);
+    int needed = snprintf(NULL, 0, "[%s %d]: ", woname, *ctx->index);
     ctx->label = (char *)oritlsf_calloc(__FILE__, __LINE__,
                                         &ctx->oritlsf_pool,
                                         needed + 1,
                                         sizeof(char)
                                         );
-	snprintf(ctx->label, needed + 1, "[%s %d]: ", woname, *ctx->index);
+    snprintf(ctx->label, needed + 1, "[%s %d]: ", woname, *ctx->index);
     //----------------------------------------------------------------------
     ctx->buffer = (et_buffer_t *)oritlsf_calloc(__FILE__, __LINE__,
                                                 &ctx->oritlsf_pool,
@@ -108,12 +108,12 @@ status_t setup_worker(worker_context_t *ctx, const char *woname, worker_type_t *
     //----------------------------------------------------------------------
     ctx->is_rekeying = false;
     //----------------------------------------------------------------------
-	if (async_create(ctx->label, &ctx->async) != SUCCESS) {
-		return FAILURE;
-	}
-	if (async_create_inout_event(ctx->label, &ctx->async, ctx->master_uds_fd, EIT_FD) != SUCCESS) {
-		return FAILURE;
-	}
+    if (async_create(ctx->label, &ctx->async) != SUCCESS) {
+        return FAILURE;
+    }
+    if (async_create_inout_event(ctx->label, &ctx->async, ctx->master_uds_fd, EIT_FD) != SUCCESS) {
+        return FAILURE;
+    }
     //----------------------------------------------------------------------
     if ((*wot == SIO || *wot == COW) &&
             oritw_setup(ctx->label, &ctx->oritlsf_pool, &ctx->async, &ctx->timer) != SUCCESS) {
@@ -153,7 +153,7 @@ void cleanup_worker(worker_context_t *ctx) {
     //----------------------------------------------------------------------
     async_timer_close(ctx->label, &ctx->async, &ctx->heartbeat_timer);
     //----------------------------------------------------------------------
-	int needed = strlen(ctx->label);
+    int needed = strlen(ctx->label);
     char llabel[needed + 1];
 #if defined (__linux__)
     snprintf(llabel, needed + 1, "%s", ctx->label);
@@ -169,7 +169,7 @@ void cleanup_worker(worker_context_t *ctx) {
     //----------------------------------------------------------------------
     CLOSE_ET_BUFFER(&ctx->oritlsf_pool, &ctx->buffer);
     //----------------------------------------------------------------------
-	void *reclaimed_buffer = oritlsf_cleanup_pool(llabel, &ctx->oritlsf_pool);
+    void *reclaimed_buffer = oritlsf_cleanup_pool(llabel, &ctx->oritlsf_pool);
     if (reclaimed_buffer != ctx->arena_buffer) {
         LOG_ERROR("%sFailed To oritlsf_cleanup_pool.", llabel);
     }

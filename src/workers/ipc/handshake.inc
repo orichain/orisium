@@ -46,7 +46,7 @@ status_t handle_workers_ipc_hello1_ack(worker_context_t *worker_ctx, ipc_raw_pro
     //----------------------------------------------------------------------
     // HELLO2 Memakai mac_key baru
     //----------------------------------------------------------------------
-	kdf(worker_ctx->mac_key, HASHES_BYTES, worker_ctx->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"mac_key", 7);
+    kdf(worker_ctx->mac_key, HASHES_BYTES, worker_ctx->kem_sharedsecret, KEM_SHAREDSECRET_BYTES, (uint8_t *)"mac_key", 7);
     //----------------------------------------------------------------------
     uint8_t wot_index[sizeof(uint8_t) + sizeof(uint8_t)];
     uint8_t encrypted_wot_index[sizeof(uint8_t) + sizeof(uint8_t)];

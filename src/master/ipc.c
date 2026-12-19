@@ -6,9 +6,9 @@
 status_t handle_worker_ipc_data(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);
 
 status_t handle_master_ipc_closed_event(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index, int *file_descriptor) {
-	const char *worker_name = get_worker_name(wot);
+    const char *worker_name = get_worker_name(wot);
     LOG_DEBUG("%sWorker UDS FD %d (%s Worker %d) terputus.", label, *file_descriptor, worker_name, index);
-	return SUCCESS;
+    return SUCCESS;
 }
 
 status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx, int *file_descriptor, et_buffer_t *buffer) {
@@ -194,5 +194,5 @@ status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx
         // !!!!!!Drain Sampe Kering!!!!!!
         //======================================================================
     } while (retr.status == SUCCESS && retr.event_type == EIT_FD);
-	return SUCCESS;
+    return SUCCESS;
 }

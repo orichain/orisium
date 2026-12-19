@@ -97,9 +97,9 @@ static inline double worker_check_healthy_us() {
 }
 
 static inline status_t sleep_ns(long nanoseconds) {
-	if (nanoseconds < 0) {
-		return FAILURE;
-	}
+    if (nanoseconds < 0) {
+        return FAILURE;
+    }
     struct timespec ts;
     ts.tv_sec = nanoseconds / 1000000000L;
     ts.tv_nsec = nanoseconds % 1000000000L;
@@ -123,9 +123,9 @@ static inline status_t sleep_s(double seconds) {
 }
 
 static inline uint64_t_status_t get_monotonic_time_ns(const char *label) {
-	uint64_t_status_t result;
-	result.status = FAILURE;
-	result.r_uint64_t = 0;
+    uint64_t_status_t result;
+    result.status = FAILURE;
+    result.r_uint64_t = 0;
     struct timespec ts;
     if (clock_gettime(CLOCK_MONOTONIC, &ts) == -1) {
         LOG_ERROR("%s%s", label, strerror(errno));
