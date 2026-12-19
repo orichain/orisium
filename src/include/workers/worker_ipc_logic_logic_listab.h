@@ -38,6 +38,8 @@ static inline status_t worker_apply_logic_logic_listab(worker_context_t *ctx, co
         .try_count = update->try_count,
         .rtt = update->rtt,
     };
+    calculate_oricle_double(ctx->label, &ctx->oritlsf_pool, "[RETRY AB]",
+            entry->retry, (double)update->try_count, ((double)MAX_RETRY_CNT * (double)2));
     return SUCCESS;
 }
 

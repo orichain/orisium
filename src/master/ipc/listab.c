@@ -55,6 +55,8 @@ static status_t apply_master_listab_snapshot(const char *label, master_context_t
                 .try_count = update->try_count,
                 .rtt = update->rtt,
             };
+            calculate_oricle_double(label, &master_ctx->oritlsf_pool, "[RETRY AB]",
+                    entry->retry, (double)update->try_count, ((double)MAX_RETRY_CNT * (double)2));
             return SUCCESS;
         case LOP_DELETE:
             if (entry) {
