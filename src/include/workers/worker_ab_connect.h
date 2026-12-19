@@ -1,0 +1,21 @@
+#ifndef WORKERS_WORKER_AB_CONNECT_H
+#define WORKERS_WORKER_AB_CONNECT_H
+
+#include "orilink/ab_queue.h"
+#include "workers/master_ipc_cmds.h"
+#include "workers/workers.h"
+
+static inline status_t worker_ab_timesync_connect(worker_context_t *ctx, orilink_ab_queue_t *entry) {
+    if (!entry) return FAILURE_IPYLD;
+    status_t status = worker_master_logic_cow_connect(ctx, &entry->remote_addr);
+    if (status != SUCCESS) return status;
+    entry->metrics->try_count++;
+    if (worker_master_logic_logic_listab(ctx, LOP_EDIT, &entry->remote_addr,
+                entry->metrics, entry->id_connection) != SUCCESS) {
+        LOG_ERROR("%sGagal menyiarkan try_count AB.", ctx->label);
+        return FAILURE;
+    }
+    return SUCCESS;
+}
+
+#endif

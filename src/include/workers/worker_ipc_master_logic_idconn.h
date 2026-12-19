@@ -4,6 +4,7 @@
 #include "ipc.h"
 #include "orilink/ab_queue.h"
 #include "workers/master_ipc_cmds.h"
+#include "workers/worker_ab_connect.h"
 #include "workers/workers.h"
 #include <arpa/inet.h>
 
@@ -65,7 +66,7 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
                 LOG_INFO("%sMeminta cow_connect lagi ke AB %s port %u.", worker_ctx->label, ip_str,
                         (unsigned)ntohs(next->remote_addr.sin6_port));
             }
-            if (worker_master_logic_cow_connect(worker_ctx, &next->remote_addr) != SUCCESS) {
+            if (worker_ab_timesync_connect(worker_ctx, next) != SUCCESS) {
                 LOG_ERROR("%sGagal meminta ulang koneksi AB.", worker_ctx->label);
             }
         }
