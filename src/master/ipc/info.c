@@ -54,6 +54,9 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                             .src_index = rcvd_index,
                             .src_session_index = iinfoi->session_index,
                         };
+                        if (new_task_metrics(label, master_ctx, LOGIC, cow_session->logic_index) != SUCCESS) {
+                            LOG_ERROR("%sFailed to input new task in LOGIC %u metrics.", label, (unsigned)cow_session->logic_index);
+                        }
                         if (master_logic_idconn(label, master_ctx, cow_session->logic_index, &idconn) != SUCCESS) {
                             LOG_ERROR("%sFailed to notify LOGIC %u about deleted Id Connection %llu.",
                                     label, (unsigned)cow_session->logic_index, (unsigned long long)cow_session->id_connection);
@@ -101,6 +104,9 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                             .src_index = rcvd_index,
                             .src_session_index = iinfoi->session_index,
                         };
+                        if (new_task_metrics(label, master_ctx, LOGIC, cow_session->logic_index) != SUCCESS) {
+                            LOG_ERROR("%sFailed to input new task in LOGIC %u metrics.", label, (unsigned)cow_session->logic_index);
+                        }
                         if (master_logic_idconn(label, master_ctx, cow_session->logic_index, &idconn) != SUCCESS) {
                             LOG_ERROR("%sFailed to notify LOGIC %u about Id Connection %llu.",
                                     label, (unsigned)cow_session->logic_index, (unsigned long long)cow_session->id_connection);
