@@ -1,6 +1,6 @@
 # Orisium — Status pengembangan
 
-Snapshot 19 Desember 2026. Acuan: `origin/main` pada `ccc7bc9`.
+Snapshot 19 Desember 2026. Acuan: `origin/main` pada `1f85148`.
 
 ## Sudah masuk ke acuan
 
@@ -77,6 +77,33 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `ccc7bc9`.
 - `b08ec73`: enkripsi id bersarang dihapus; payload diskonek mengandalkan
   pengamanan paket Orilink.
 - `ccc7bc9`: master menyimpan ACK diskonek dan menjawab retry dari situ.
+- `f8c4d90`, `d669e4c`: notifikasi IDCONN diskonek memakai
+  `CDCN_AB_TIMESYNC`; master mengirimnya pada `IOP_DELETE` diskonek dan LOGIC
+  menerimanya selain `CCN_AB_TIMESYNC`.
+- `b2647f8`: `cow_disconnect_start()` di COW mencoba menyampelkan prediksi RTT
+  sesi ke estimator RTT AB lokalnya dan menyiarkannya sebagai `LOP_EDIT`.
+  Jalur lokal ini belum efektif: antrean AB hanya dimuat LOGIC, sehingga
+  entri di COW selalu kosong dan broadcast-nya ditolak untuk non-LOGIC. Jalur
+  RTT diskonek yang efektif adalah lewat master (butir-butir berikutnya).
+- `ffccd92`, `6997c3f`, `75c6114`: `IT_DISCONNECT` diganti
+  `IPC_WORKER_MASTER_DISCONNECT` (`0xec`) yang membawa `session_index`,
+  `try_count`, dan `rtt`; case dispatch duplikat dihapus.
+- `aa83bb9`: `ipc_master_logic_idconn_t` membawa `double rtt`. Codec
+  `master_logic_idconn.h` menambah `DOUBLE_ARRAY_SIZE` pada ukuran payload dan
+  menulis/membaca RTT sebagai double big-endian di akhir payload. Kedua
+  pengirim diskonek CDCN di `src/master/ipc/info.c` mengisi
+  `.rtt = update->rtt` dari `IPC_WORKER_MASTER_DISCONNECT`. LOGIC penerima
+  IDCONN menyimpan RTT itu ke `metrics` entri AB dan menyampelkannya ke
+  estimator RTT lokal sebelum broadcast `LOP_EDIT`; LOGIC penerima relay
+  LISTAB juga menyampelkan RTT ke estimator lokalnya, sejajar sampel retry.
+  Konstruktor IDCONN lain (`IOP_ADD`, `IOP_DELETE_TIMEOUT`) tetap mengirim
+  `rtt = 0`.
+- `1f85148`: `calculate_oricle_double()` menampilkan sampel khusus desc
+  `[RETRY AB]` dan `[RTT AB]` dengan `LOG_INFO` setelah clamp dan sebelum
+  filter/kalibrasi berjalan. Formatnya menghasilkan kurung ganda
+  (`[[RTT AB]]Sampel: …`) karena desc sudah berisi kurung; dibiarkan apa
+  adanya. Uji runtime: sampel RTT 122507910.82 ns (≈122,5 ms) diterima semua
+  LOGIC lewat relay `LOP_EDIT` dari LOGIC asal.
 
 ## Perubahan yang menyertai catatan ini
 
@@ -89,8 +116,10 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `ccc7bc9`.
 
 ## Belum tersambung
 
-- Estimator `rtt` per AB belum diberi sampel; baru estimator `retry` yang
-  menerima `try_count`.
+- Estimator `rtt` per AB di snapshot master dan di LOGIC sudah menerima sampel
+  dari jalur diskonek (payload IDCONN di LOGIC asal, relay LISTAB di LOGIC
+  penerima, dan handler master). Sampel lokal COW di `cow_disconnect_start()`
+  belum efektif karena antrean AB COW tidak dimuat.
 - Rotasi AB saat reconnect sudah berjalan, tetapi pemilihan AB terbaik
   (`select_best_ab`) belum memakai hasil estimator.
 - Looping jobdesk berikutnya setelah koneksi pulih belum ada; saat ini LOGIC
@@ -99,7 +128,6 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `ccc7bc9`.
   `task_count` LOGIC dapat naik tanpa penutup pada jalur itu.
 - SIO belum bisa menjadi inisiator `DISCONNECT`; arah itu menunggu pemicu
   "AB mengusir node".
-- Rekap RTT COW saat diskonek belum dikirim.
 - `ORILINK_DATA_REQ` belum diimplementasikan.
 - Perubahan IP AB masih lewat `genesis.h`: perlu tanda tangan ulang IRJEN dan
   binary baru, bukan pembaruan runtime.
@@ -127,9 +155,10 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `ccc7bc9`.
 - Sesudah pemuatan genesis dan penyampaian jabatan, LOGIC pengirim
   menyiarkan `LOP_ADD` untuk setiap entri. Master meneruskan perubahan ke
   seluruh LOGIC lain tanpa menghitung `avgtt` atau mencatat tugas baru.
-- Setiap LOGIC penerima menyimpan salinan metriknya sendiri dan memberi sampel
-  `try_count` ke estimator retry-nya. Pengirim heartbeat/ACK belum menerbitkan
-  `LOP_EDIT` atau `LOP_DELETE`.
+- Setiap LOGIC penerima menyimpan salinan metriknya sendiri, memberi sampel
+  `try_count` ke estimator retry-nya, dan memberi sampel `rtt` ke estimator
+  RTT-nya bila nilai RTT pada operasi itu valid (`> 0` dan `< 1e300`).
+  Pengirim heartbeat/ACK belum menerbitkan `LOP_EDIT` atau `LOP_DELETE`.
 
 ## Autentikasi AB di Orilink
 
@@ -165,7 +194,12 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `ccc7bc9`.
   jumlah inisialisasi, initial/temp/ewma/prediction) dan sampel kalibrasi
   dalam satu FAM; state internal filter (velocity, kovarians, timestamp)
   belum ikut.
-- Estimator antrean AB baru menerima sampel retry; `rtt` menunggu rekap.
+- Estimator `rtt` menerima sampel prediksi RTT sesi dari jalur diskonek CDCN:
+  COW melaporkannya ke master lewat `IPC_WORKER_MASTER_DISCONNECT`, master
+  menyampelkannya ke snapshot AB-nya dan meneruskannya sebagai field `rtt`
+  pada payload IDCONN ke LOGIC, lalu LOGIC menyiarkannya lewat LISTAB.
+  Sampel `[RETRY AB]` dan `[RTT AB]` ditampilkan dengan `LOG_INFO` di
+  `calculate_oricle_double()` sebelum dihitung.
 
 ## Restore worker yang respawn
 
@@ -212,10 +246,14 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `ccc7bc9`.
   menit, maksimum 64 entri, entri tertua dihapus, kedaluwarsa dibersihkan
   saat simpan/cari). `DISCONNECT` dengan trycount > 1 dijawab dari ACK
   tersimpan tanpa melibatkan SIO.
-- SIO mengirim `IT_DISCONNECT`; master membebaskan slot `cow_c_session` dan
-  `sio_c_session` yang cocok lalu mengirim `IDCONN` `IOP_DELETE` ke LOGIC
-  terbaik. `IOP_DELETE` hanya mereset state; `IOP_DELETE_TIMEOUT` memicu
-  `cow_connect` ulang.
+- COW dan SIO mengirim `IPC_WORKER_MASTER_DISCONNECT` ke master setelah
+  pertukaran FIN/ACK selesai; payloadnya membawa `session_index`, `try_count`
+  diskonek, dan `rtt` (prediksi RTT sesi COW; SIO mengirim 0). Master
+  menyampelkan retry dan RTT itu ke snapshot AB-nya, membebaskan slot
+  `cow_c_session` dan `sio_c_session` yang cocok, lalu mengirim `IDCONN`
+  `IOP_DELETE`/`CDCN_AB_TIMESYNC` (kini membawa field `rtt`) ke LOGIC terbaik.
+  `IOP_DELETE` hanya mereset state; `IOP_DELETE_TIMEOUT` memicu `cow_connect`
+  ulang.
 
 ## Rencana pengembangan
 
