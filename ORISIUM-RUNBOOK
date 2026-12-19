@@ -1,6 +1,6 @@
 # Orisium — Status pengembangan
 
-Snapshot 19 Desember 2026. Acuan: `origin/main` pada `efa6b79`.
+Snapshot 19 Desember 2026. Acuan: `origin/main` pada `9299550`.
 
 ## Sudah masuk ke acuan
 
@@ -40,6 +40,23 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `efa6b79`.
   miliknya dilepas dan LOGIC asal menerima `IDCONN DELETE`.
 - `efa6b79`: blok bootstrap lama yang seluruhnya dikomentari di event loop
   master dihapus.
+- `73b8bd8`: deserialisasi IPC dan Orilink menolak byte sisa; panjang payload
+  harus terpakai seluruhnya.
+- `0af5cd4`: SIO dan COW mengirim `IT_SECURE` ke master setelah handshake,
+  sehingga `in_secure` pada sesi COW/SIO benar-benar disetel.
+- `25869fb`: `CCN_AB` diganti `CCN_AB_TIMESYNC`; nilai wire tetap `0x01`.
+- `f08d989`: LOGIC pengirim menutup metrik tugasnya saat `cow_connect`
+  diteruskan ke COW.
+- `62cfe23`: `IDCONN ADD` dikirim saat `IT_SECURE` dari COW untuk
+  `CCN_AB_TIMESYNC`, bukan saat id baru ditugaskan.
+- `a4c229b`: `IDCONN DELETE` juga dibatasi ke `CCN_AB_TIMESYNC`.
+- `10af553`: notifikasi `IDCONN` membawa identitas COW sumber; LOGIC
+  menyimpannya di entri antrean AB.
+- `89e9f1a`: `IOP_DELETE` menjadi `IOP_DELETE_TIMEOUT` agar diskonek timeout
+  bisa dibedakan dari diskonek yang disengaja.
+- `9c1b798`: LOGIC meminta `cow_connect` baru hanya saat
+  `IOP_DELETE_TIMEOUT`; master tetap memilih COW terbaik.
+- `9299550`: tugas LOGIC dihitung saat `IDCONN` dikirim.
 
 ## Perubahan yang menyertai catatan ini
 
@@ -56,9 +73,10 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `efa6b79`.
   Handler heartbeat/ACK COW dan SIO belum memperbarui metrik per AB.
 - Antrean menyimpan alamat; pemilihan atau rotasi koneksi dari antrean belum
   terhubung ke alur koneksi Orilink.
-- `IDCONN ADD` masih dikirim saat id ditugaskan, belum saat koneksi benar-benar
-  secure atau heartbeat pertama; `IT_SECURE` belum dikirim worker mana pun.
-- Looping jobdesk setelah status koneksi diterima belum ada.
+- Looping jobdesk berikutnya setelah koneksi pulih belum ada; saat ini LOGIC
+  hanya meminta ulang `cow_connect` untuk AB yang sama.
+- Penutup `calculate_avgtt` untuk jalur `IDCONN ADD` belum ada, sehingga
+  `task_count` LOGIC dapat naik tanpa penutup pada jalur itu.
 - Perubahan IP AB masih lewat `genesis.h`: perlu tanda tangan ulang IRJEN dan
   binary baru, bukan pembaruan runtime.
 
@@ -94,8 +112,8 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `efa6b79`.
   dengan `sgn_privatekey` dari nodekeys; kunci di-zeroize setelah dipakai.
 - COW mencocokkan alamat peer dengan `genesis_ab_entries`, lalu memverifikasi
   tanda tangan memakai `pksgn_ab*`. Alamat yang tidak terdaftar ditolak.
-- Verifikasi hanya untuk `connection_type == CCN_AB`. Autentikasi baru satu
-  arah: COW belum membuktikan identitasnya ke AB.
+- Verifikasi hanya untuk `connection_type == CCN_AB_TIMESYNC`. Autentikasi baru
+  satu arah: COW belum membuktikan identitasnya ke AB.
 - Biaya SQIsign sign + verify sekitar 100 ms di VM ini. Sampel `HELLO4` ikut
   masuk estimator RTT, sehingga prediksi awal tinggi dan turun saat sampel
   heartbeat berikutnya masuk.
@@ -116,6 +134,16 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `efa6b79`.
   menerima `IDCONN DELETE`.
 - Uji kill PID di VM: LOGIC 0 dan COW 0 kembali, menerima jabatan, dan LOGIC 0
   menerima dua entri LISTAB serta timesync dari master.
+
+## Diskonek dan reconnect AB
+
+- Timeout COW mengirim `IDCONN DELETE`; LOGIC mereset entri AB, menyiarkan
+  `LOP_EDIT`, lalu meminta `cow_connect` lagi tanpa batas percobaan.
+- Master memilih COW terbaik untuk setiap percobaan, sehingga percobaan
+  bergiliran antar COW saat AB tidak tersedia.
+- Uji runtime: dengan ab0 mati, COW 0..5 timeout tiap ~15 detik; setelah ab0
+  hidup, COW 4 berhasil, `IDCONN ADD` diterima LOGIC 1 dan disiarkan ke LOGIC
+  lain.
 
 ## Rencana pengembangan
 
