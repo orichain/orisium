@@ -20,7 +20,7 @@ ORISIGN_LIB = $(ORISIGN_DIR)/liborisign.a
 COMMON_CFLAGS = -Wall -Wextra -Wno-unused-parameter -Werror=implicit-function-declaration $(LMDB_CFLAGS) $(GMP_CFLAGS)
 LDFLAGS = -pthread $(LMDB_LIBS) -lm -llmdb $(GMP_LIBS) -lcrypto
 CLANG_INCLUDE_DIRS := $(shell echo '' | $(CC) -E -x c - -v 2>&1 | awk '/^ \// { print "-I" $$1 }')
-INCLUDE_DIR = $(CLANG_INCLUDE_DIRS) -I./$(SRC_DIR)/include -isystem $(ORISIGN_DIR)
+INCLUDE_DIR = $(CLANG_INCLUDE_DIRS) -I./$(SRC_DIR)/include -I./orisium-libs/include -isystem $(ORISIGN_DIR)
 COMMON_CFLAGS += $(INCLUDE_DIR)
 
 BUILD_MODE ?= DEVELOPMENT

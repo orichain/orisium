@@ -5,6 +5,7 @@
 #include "ipc/protocol.h"
 #include "kalman.h"
 #include "orilink/protocol.h"
+#include "utilities/network.h"
 #include <stdbool.h>
 #include <stdint.h>
 #include <sys/types.h>

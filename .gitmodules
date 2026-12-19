@@ -1,3 +1,6 @@
 [submodule "orisign"]
 	path = orisign
 	url = https://github.com/orichain/orisign.git
+[submodule "orisium-libs"]
+	path = orisium-libs
+	url = https://github.com/orichain/orisium-libs.git
