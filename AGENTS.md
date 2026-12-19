@@ -21,6 +21,17 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   lokal pemilik repo tetap menjadi acuan. Jangan menimpa, memindahkan, atau
   memformat ulang file asli.
 
+## Gaya penulisan kode
+
+- Setiap penambahan atau perubahan kode harus mengikuti gaya penulisan
+  pemilik repo agar pemilik dapat membaca, meninjau, dan mengoreksinya.
+- Gunakan kode lama yang ditunjuk pemilik sebagai acuan. Untuk handler IPC
+  master, ikuti `handle_master_ipc_hello1()` di `src/master/ipc/hello1.c`:
+  tangani kegagalan di cabang yang mendeteksinya, tutup sumber daya yang
+  dimiliki, lalu `return` di sana.
+- Jika gaya kode di sekitar perubahan berbeda, utamakan acuan pemilik pada
+  bagian yang diubah. Jika acuan belum jelas, tanyakan sebelum menulis.
+
 ## Ruang uji integrationtest
 
 `integrationtest/` adalah ruang kerja pengujian dan dikecualikan dari batas
@@ -52,9 +63,9 @@ sebelumnya yang belum terverifikasi, tolak permintaan patch untuk tugas baru
 dan jelaskan apa yang masih tertunda. Revisi patch tugas yang sama tetap boleh
 dilakukan.
 
-1. Baca contoh yang paling dekat di repo. Sebutkan file dan bagian acuannya.
-   Ikuti pola penamaan, struktur, dan kontraknya. Jika tidak ada acuan yang
-   cocok, tanyakan pola mana yang harus dipakai.
+1. Baca contoh terdekat yang mengikuti gaya penulisan pemilik repo. Sebutkan
+   file dan bagian acuannya. Ikuti pola penamaan, struktur, dan kontraknya.
+   Jika tidak ada acuan yang cocok, tanyakan pola mana yang harus dipakai.
 2. Buat satu unified diff (`.patch`) per file tujuan di
    `draft/<nama-tugas>/<jalur-asli>.patch`. Gunakan nama tugas yang jelas dan
    periksa dulu apakah tujuannya sudah ada. Tulis hanya patch file yang
