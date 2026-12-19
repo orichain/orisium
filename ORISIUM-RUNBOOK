@@ -1,6 +1,6 @@
 # Orisium — Status pengembangan
 
-Snapshot 19 Desember 2026. Acuan: `origin/main` pada `cfddd43`.
+Snapshot 19 Desember 2026. Acuan: `origin/main` pada `ccc7bc9`.
 
 ## Sudah masuk ke acuan
 
@@ -68,6 +68,15 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `cfddd43`.
 - `0de944d`: `try_count` AB diturunkan saat `IDCONN ADD` sebelum siaran.
 - `cfddd43`: `try_count` menjadi sampel estimator Kalman retry di LOGIC asal,
   LOGIC penerima LISTAB, dan snapshot master.
+- `8e050bf`: FIN/ACK diskonek COW-AB memakai `ORILINK_DISCONNECT`/
+  `ORILINK_DISCONNECT_ACK`, state di sesi, retry berbatas, dan `IT_DISCONNECT`
+  di master.
+- `f872b1b`: label nonce diskonek di SIO ditukar agar pasangan local/remote
+  sejalan dengan COW.
+- `f93b96b`: nonce khusus diskonek diturunkan dari shared secret.
+- `b08ec73`: enkripsi id bersarang dihapus; payload diskonek mengandalkan
+  pengamanan paket Orilink.
+- `ccc7bc9`: master menyimpan ACK diskonek dan menjawab retry dari situ.
 
 ## Perubahan yang menyertai catatan ini
 
@@ -88,6 +97,10 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `cfddd43`.
   hanya meminta ulang `cow_connect` untuk AB yang sama.
 - Penutup `calculate_avgtt` untuk jalur `IDCONN ADD` belum ada, sehingga
   `task_count` LOGIC dapat naik tanpa penutup pada jalur itu.
+- SIO belum bisa menjadi inisiator `DISCONNECT`; arah itu menunggu pemicu
+  "AB mengusir node".
+- Rekap RTT COW saat diskonek belum dikirim.
+- `ORILINK_DATA_REQ` belum diimplementasikan.
 - Perubahan IP AB masih lewat `genesis.h`: perlu tanda tangan ulang IRJEN dan
   binary baru, bukan pembaruan runtime.
 
@@ -148,6 +161,11 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `cfddd43`.
   LISTAB, dan snapshot master.
 - Nilai sampel dibatasi `MAX_RETRY_CNT * 2`; prediksi juga dipotong di batas
   yang sama.
+- Snapshot `ipc_master_logic_listab_t` membawa wrapper oricle (first_check,
+  jumlah inisialisasi, initial/temp/ewma/prediction) dan sampel kalibrasi
+  dalam satu FAM; state internal filter (velocity, kovarians, timestamp)
+  belum ikut.
+- Estimator antrean AB baru menerima sampel retry; `rtt` menunggu rekap.
 
 ## Restore worker yang respawn
 
@@ -169,6 +187,35 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `cfddd43`.
 - Uji runtime: dengan ab0 mati, COW 0..5 timeout tiap ~15 detik; setelah ab0
   hidup, COW 4 berhasil, `IDCONN ADD` diterima LOGIC 1 dan disiarkan ke LOGIC
   lain.
+
+## Protokol diskonek COW-AB
+
+- Pasangan pesan: `ORILINK_DISCONNECT` (`0x08`, COW inisiator) dan
+  `ORILINK_DISCONNECT_ACK` (`0x09`, SIO penjawab). Payload membawa
+  `local_id` dan `remote_id`; tidak ada enkripsi id bersarang.
+- Header Orilink: `ORILINK_DECRYPT_HEADER` aktif, sehingga ctr, version,
+  inc_ctr, local_index, dan local_session_index dienkripsi dengan `mac_key`
+  dan nonce diskonek. remote_wot/index/session, type, dan trycount tetap
+  cleartext (tercakup MAC).
+- Nonce diskonek diturunkan KDF dari `kem_sharedsecret` di `hello4.inc`
+  (SIO) dan `hello4_ack.inc` (COW) dengan label `local_nonce_disconnect` dan
+  `remote_nonce_disconnect`. SIO menukar labelnya, sehingga `SIO.local` =
+  `COW.remote` dan `SIO.remote` = `COW.local`.
+- Payload memakai AES-256-CTR dengan `aes_key` sesi, nonce diskonek, dan ctr
+  lokal 0 - bukan ctr sesi. `encrypt_decrypt_256()` tidak menaikkan ctr
+  pemanggil, jadi urutan ctr sesi tidak tersentuh.
+- Pengirim memakai nonce local, penerima nonce remote; pertukaran label di
+  SIO membuat pasangan itu cocok.
+- Retry: `retry_control_packet()` menaikkan trycount, memperbarui header,
+  menghitung ulang MAC, dan mengirim ulang paket tersimpan.
+- Master menyimpan ACK diskonek per `id_connection` + alamat peer (TTL 5
+  menit, maksimum 64 entri, entri tertua dihapus, kedaluwarsa dibersihkan
+  saat simpan/cari). `DISCONNECT` dengan trycount > 1 dijawab dari ACK
+  tersimpan tanpa melibatkan SIO.
+- SIO mengirim `IT_DISCONNECT`; master membebaskan slot `cow_c_session` dan
+  `sio_c_session` yang cocok lalu mengirim `IDCONN` `IOP_DELETE` ke LOGIC
+  terbaik. `IOP_DELETE` hanya mereset state; `IOP_DELETE_TIMEOUT` memicu
+  `cow_connect` ulang.
 
 ## Rencana pengembangan
 
