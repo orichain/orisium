@@ -47,6 +47,19 @@ typedef struct {
     struct sockaddr_in6 remote_addr;
     uint64_t try_count;
     double rtt;
+    uint8_t retry_first_check;
+    uint8_t retry_kalman_initialized_count;
+    double retry_initial_value;
+    double retry_temp_ewma_value;
+    double retry_value_prediction;
+    uint8_t rtt_first_check;
+    uint8_t rtt_kalman_initialized_count;
+    double rtt_initial_value;
+    double rtt_temp_ewma_value;
+    double rtt_value_prediction;
+    uint16_t retry_samples_len;
+    uint16_t rtt_samples_len;
+    double kalman_calibration_samples[];
 } ipc_master_logic_listab_t;
 
 typedef struct {

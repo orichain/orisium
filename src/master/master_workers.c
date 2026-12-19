@@ -421,14 +421,33 @@ status_t restore_worker_state(const char *label, master_context_t *master_ctx, w
     }
     if (wot == LOGIC) {
         for (const orilink_ab_queue_t *entry = master_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
-            const ipc_master_logic_listab_t update = {
-                .operation_type = LOP_ADD,
-                .id_connection = entry->id_connection,
-                .remote_addr = entry->remote_addr,
-                .try_count = entry->metrics->try_count,
-                .rtt = entry->metrics->rtt,
-            };
-            if (master_logic_listab(label, master_ctx, index, &update) != SUCCESS) {
+            const uint16_t retry_len = entry->retry->kalman_calibration_samples ? entry->retry->kalman_initialized_count : 0;
+            const uint16_t rtt_len = entry->rtt->kalman_calibration_samples ? entry->rtt->kalman_initialized_count : 0;
+            ipc_master_logic_listab_t *update = oritlsf_calloc(__FILE__, __LINE__, &master_ctx->oritlsf_pool, 1,
+                    sizeof(*update) + ((size_t)retry_len + (size_t)rtt_len) * sizeof(double));
+            if (!update) return FAILURE;
+            update->operation_type = LOP_ADD;
+            update->id_connection = entry->id_connection;
+            update->remote_addr = entry->remote_addr;
+            update->try_count = entry->metrics->try_count;
+            update->rtt = entry->metrics->rtt;
+            update->retry_first_check = entry->retry->first_check;
+            update->retry_kalman_initialized_count = entry->retry->kalman_initialized_count;
+            update->retry_initial_value = entry->retry->initial_value;
+            update->retry_temp_ewma_value = entry->retry->temp_ewma_value;
+            update->retry_value_prediction = entry->retry->value_prediction;
+            update->rtt_first_check = entry->rtt->first_check;
+            update->rtt_kalman_initialized_count = entry->rtt->kalman_initialized_count;
+            update->rtt_initial_value = entry->rtt->initial_value;
+            update->rtt_temp_ewma_value = entry->rtt->temp_ewma_value;
+            update->rtt_value_prediction = entry->rtt->value_prediction;
+            update->retry_samples_len = retry_len;
+            update->rtt_samples_len = rtt_len;
+            if (retry_len) memcpy(update->kalman_calibration_samples, entry->retry->kalman_calibration_samples, (size_t)retry_len * sizeof(double));
+            if (rtt_len) memcpy(ipc_master_logic_listab_rtt_samples(update), entry->rtt->kalman_calibration_samples, (size_t)rtt_len * sizeof(double));
+            status_t restore_status = master_logic_listab(label, master_ctx, index, update);
+            oritlsf_free(&master_ctx->oritlsf_pool, (void **)&update);
+            if (restore_status != SUCCESS) {
                 LOG_ERROR("%sFailed to restore LISTAB to LOGIC %u.", label, (unsigned)index);
                 return FAILURE;
             }

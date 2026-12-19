@@ -331,13 +331,25 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                            break;
                                        }
         case IPC_MASTER_LOGIC_LISTAB: {
-                                          if (len - current_buffer_offset != fixed_payload_size) {
+                                          if (current_buffer_offset + fixed_payload_size > len) {
+                                              LOG_ERROR("%sBuffer terlalu kecil untuk IPC_MASTER_LOGIC_LISTAB fixed header.", label);
+                                              CLOSE_IPC_PROTOCOL(pool, &p);
+                                              result.status = FAILURE_OOBUF;
+                                              return result;
+                                          }
+                                          const size_t lengths_offset = fixed_payload_size - 2 * sizeof(uint16_t);
+                                          uint16_t retry_len_be;
+                                          uint16_t rtt_len_be;
+                                          memcpy(&retry_len_be, buffer + current_buffer_offset + lengths_offset, sizeof(retry_len_be));
+                                          memcpy(&rtt_len_be, buffer + current_buffer_offset + lengths_offset + sizeof(uint16_t), sizeof(rtt_len_be));
+                                          const size_t samples_size = ((size_t)be16toh(retry_len_be) + (size_t)be16toh(rtt_len_be)) * sizeof(double);
+                                          if (len - current_buffer_offset != fixed_payload_size + samples_size) {
                                               LOG_ERROR("%sUkuran payload IPC_MASTER_LOGIC_LISTAB tidak valid.", label);
                                               CLOSE_IPC_PROTOCOL(pool, &p);
                                               result.status = FAILURE_IPYLD;
                                               return result;
                                           }
-                                          ipc_master_logic_listab_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                          ipc_master_logic_listab_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload) + samples_size);
                                           if (!payload) {
                                               LOG_ERROR("%sFailed to allocate IPC_MASTER_LOGIC_LISTAB payload.", label);
                                               CLOSE_IPC_PROTOCOL(pool, &p);

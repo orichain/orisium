@@ -44,6 +44,30 @@ static inline status_t handle_worker_master_logic_listab(worker_context_t *worke
                 .try_count = update->try_count,
                 .rtt = update->rtt,
             };
+            entry->retry->first_check = update->retry_first_check;
+            entry->retry->kalman_initialized_count = update->retry_kalman_initialized_count;
+            entry->retry->initial_value = update->retry_initial_value;
+            entry->retry->temp_ewma_value = update->retry_temp_ewma_value;
+            entry->retry->value_prediction = update->retry_value_prediction;
+            entry->rtt->first_check = update->rtt_first_check;
+            entry->rtt->kalman_initialized_count = update->rtt_kalman_initialized_count;
+            entry->rtt->initial_value = update->rtt_initial_value;
+            entry->rtt->temp_ewma_value = update->rtt_temp_ewma_value;
+            entry->rtt->value_prediction = update->rtt_value_prediction;
+            if (update->retry_samples_len > 0) {
+                if (!entry->retry->kalman_calibration_samples) {
+                    entry->retry->kalman_calibration_samples = oritlsf_calloc(__FILE__, __LINE__, &worker_ctx->oritlsf_pool, KALMAN_CALIBRATION_SAMPLES, sizeof(double));
+                    if (!entry->retry->kalman_calibration_samples) return FAILURE_NOMEM;
+                }
+                memcpy(entry->retry->kalman_calibration_samples, update->kalman_calibration_samples, (size_t)update->retry_samples_len * sizeof(double));
+            }
+            if (update->rtt_samples_len > 0) {
+                if (!entry->rtt->kalman_calibration_samples) {
+                    entry->rtt->kalman_calibration_samples = oritlsf_calloc(__FILE__, __LINE__, &worker_ctx->oritlsf_pool, KALMAN_CALIBRATION_SAMPLES, sizeof(double));
+                    if (!entry->rtt->kalman_calibration_samples) return FAILURE_NOMEM;
+                }
+                memcpy(entry->rtt->kalman_calibration_samples, ipc_master_logic_listab_rtt_samples_const(update), (size_t)update->rtt_samples_len * sizeof(double));
+            }
             LOG_INFO("%sMASTER LISTAB AB port %u id %llu.", worker_ctx->label,
                     (unsigned)ntohs(update->remote_addr.sin6_port),
                     (unsigned long long)update->id_connection);

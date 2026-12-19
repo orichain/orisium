@@ -90,7 +90,7 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                            break;
                                        }
         case IPC_MASTER_LOGIC_LISTAB: {
-                                         payload_fixed_size = IPC_MASTER_LOGIC_LISTAB_SIZE;
+                                         payload_fixed_size = IPC_MASTER_LOGIC_LISTAB_FIXED_SIZE;
                                          break;
                                      }
         case IPC_MASTER_WORKER_INFO_JABATAN: {
@@ -171,6 +171,15 @@ static inline size_t_status_t calculate_ipc_payload_size(const char *label, cons
                                payload_dynamic_size = p->payload.ipc_worker_worker_data->len;
                                break;
                            }
+        case IPC_MASTER_LOGIC_LISTAB: {
+                                          if (!p->payload.ipc_master_logic_listab) {
+                                              LOG_ERROR("%sIPC_MASTER_LOGIC_LISTAB payload is NULL.", label);
+                                              result.status = FAILURE;
+                                              return result;
+                                          }
+                                          payload_dynamic_size = ipc_master_logic_listab_samples_size(p->payload.ipc_master_logic_listab);
+                                          break;
+                                      }
         default:
                            payload_dynamic_size = 0;
     }
