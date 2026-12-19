@@ -107,7 +107,8 @@ status_t handle_workers_ipc_udp_data_cow_disconnect(worker_context_t *worker_ctx
     }
     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
     CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
-    if (worker_master_info(worker_ctx, identity->local_session_index, IT_DISCONNECT) != SUCCESS) {
+    if (worker_master_disconnect(worker_ctx, identity->local_session_index,
+                session->disconnect_ack.ack_sent_try_count, (double)0) != SUCCESS) {
         return FAILURE;
     }
     worker_type_t c_wot = identity->local_wot;

@@ -37,7 +37,10 @@ status_t handle_workers_ipc_udp_data_sio_disconnect_ack(worker_context_t *worker
     }
     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
     CLOSE_ORILINK_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
-    if (worker_master_info(worker_ctx, identity->local_session_index, IT_DISCONNECT) != SUCCESS) {
+    const double disconnect_rtt = (session->rtt->value_prediction > 0.0 && session->rtt->value_prediction < 1e300)
+            ? session->rtt->value_prediction : (double)0;
+    if (worker_master_disconnect(worker_ctx, identity->local_session_index,
+                session->disconnect.sent_try_count, disconnect_rtt) != SUCCESS) {
         return FAILURE;
     }
     worker_type_t c_wot = identity->local_wot;

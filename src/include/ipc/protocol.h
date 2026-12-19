@@ -14,6 +14,7 @@ typedef enum {
     IPC_WORKER_MASTER_HELLO2 = (uint8_t)0x02,
     IPC_MASTER_WORKER_HELLO2_ACK = (uint8_t)0x03,
 
+	IPC_WORKER_MASTER_DISCONNECT = (uint8_t)0xec,
 	IPC_LOGIC_MASTER_TIMESYNC = (uint8_t)0xed,
 	IPC_MASTER_LOGIC_LISTAB = (uint8_t)0xee,
 	IPC_MASTER_WORKER_INFO_JABATAN = (uint8_t)0xef,
@@ -34,6 +35,12 @@ typedef enum {
     IPC_WORKER_MASTER_HEARTBEAT = (uint8_t)0xfe,
     IPC_MASTER_WORKER_INFO = (uint8_t)0xff
 } ipc_protocol_type_t;
+
+typedef struct {
+	uint8_t session_index;
+	uint64_t try_count;
+    double rtt;
+} ipc_worker_master_disconnect_t;
 
 typedef struct {
 	uint8_t session_index;
@@ -248,6 +255,7 @@ typedef struct {
 		ipc_logic_cow_connect_t *ipc_logic_cow_connect;
         ipc_worker_worker_data_t *ipc_worker_worker_data;
         ipc_worker_master_info_t *ipc_worker_master_info;
+        ipc_worker_master_disconnect_t *ipc_worker_master_disconnect;
         ipc_worker_master_info_jabatan_t *ipc_worker_master_info_jabatan;
 		ipc_master_worker_info_t *ipc_master_worker_info;
         ipc_master_worker_info_jabatan_t *ipc_master_worker_info_jabatan;
@@ -285,6 +293,8 @@ static inline void CLOSE_IPC_PROTOCOL(oritlsf_pool_t *pool, ipc_protocol_t **pro
 				oritlsf_free(pool, (void **)&x->payload.ipc_master_worker_info);
 			} else if (x->type == IPC_WORKER_MASTER_INFO) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_master_info);
+			} else if (x->type == IPC_WORKER_MASTER_DISCONNECT) {
+				oritlsf_free(pool, (void **)&x->payload.ipc_worker_master_disconnect);
 			} else if (x->type == IPC_WORKER_MASTER_INFO_JABATAN) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_worker_master_info_jabatan);
 			} else if (x->type == IPC_WORKER_WORKER_INFO) {

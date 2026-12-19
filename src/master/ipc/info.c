@@ -1,6 +1,7 @@
 #include "ipc.h"
 #include "master/master.h"
 #include "master/worker_ipc_cmds.h"
+#include "orilink/ab_queue.h"
 #include "types.h"
 
 status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
@@ -544,6 +545,90 @@ status_t handle_master_ipc_logic_master_timesync(const char *label, master_conte
     LOG_INFO("%sTIMESYNC snapshot received from LOGIC %u: first_start %u next_timesync_deadline %llu.",
             label, (unsigned)rcvd_index, (unsigned)update->first_start,
             (unsigned long long)update->next_timesync_deadline);
+    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
+    return SUCCESS;
+}
+
+status_t handle_master_ipc_worker_master_disconnect(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
+    ipc_protocol_t_status_t deserialized = ipc_deserialize(label, &master_ctx->oritlsf_pool,
+            security->aes_key, security->remote_nonce, &security->remote_ctr,
+            ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n);
+    CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+    if (deserialized.status != SUCCESS) {
+        LOG_ERROR("%sFailed to deserialize IPC_WORKER_MASTER_DISCONNECT.", label);
+        return deserialized.status;
+    }
+    ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
+    const ipc_worker_master_disconnect_t *update = received->payload.ipc_worker_master_disconnect;
+    if (!update) {
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
+        return FAILURE_IPYLD;
+    }
+    if (calculate_avgtt(label, master_ctx, rcvd_wot, rcvd_index) != SUCCESS) {
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
+        return FAILURE;
+    }
+    if (rcvd_wot == COW && update->session_index < MAX_CONNECTION_PER_COW_WORKER) {
+        master_cow_c_session_t *cow_session = &master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + update->session_index];
+        if (cow_session->in_use) {
+            orilink_ab_queue_t *entry = orilink_find_ab_queue(master_ctx->orilink_ab_queue_head, &cow_session->remote_addr);
+            if (entry) {
+                calculate_oricle_double(label, &master_ctx->oritlsf_pool, "[RETRY AB]", entry->retry,
+                        (double)update->try_count, ((double)MAX_RETRY_CNT * (double)2));
+                if (update->rtt > 0.0 && update->rtt < 1e300) {
+                    calculate_oricle_double(label, &master_ctx->oritlsf_pool, "[RTT AB]", entry->rtt,
+                            update->rtt, ((double)MAX_RTT_SEC * (double)1e9 * (double)2));
+                }
+            }
+            for (uint16_t i = 0; i < MAX_MASTER_SIO_SESSIONS; ++i) {
+                master_sio_c_session_t *sio_session = &master_ctx->sio_c_session[i];
+                if (sio_session->in_use && sio_session->id_connection == cow_session->id_connection &&
+                    sockaddr_equal((const struct sockaddr *)&sio_session->remote_addr, (const struct sockaddr *)&cow_session->remote_addr)) {
+                    sio_session->sio_index = 0xff; sio_session->in_use = false; sio_session->in_secure = false; break;
+                }
+            }
+            uint8_t logic_index = select_best_worker(label, master_ctx, LOGIC);
+            if (logic_index < MAX_LOGIC_WORKERS) {
+                const ipc_master_logic_idconn_t idconn = { .operation_type = IOP_DELETE, .connection_type = CDCN_AB_TIMESYNC, .id_connection = cow_session->id_connection, .remote_addr = cow_session->remote_addr, .src_wot = COW, .src_index = rcvd_index, .src_session_index = update->session_index };
+                if (master_logic_idconn(label, master_ctx, logic_index, &idconn) != SUCCESS) {
+                    LOG_ERROR("%sFailed to notify LOGIC %u about ended Id Connection %llu.", label, (unsigned)logic_index, (unsigned long long)cow_session->id_connection);
+                }
+            }
+            cow_session->cow_index = 0xff; cow_session->logic_index = 0xff; cow_session->in_use = false; cow_session->in_secure = false;
+        }
+    } else if (rcvd_wot == SIO && update->session_index < MAX_CONNECTION_PER_SIO_WORKER) {
+        master_sio_c_session_t *sio_session = &master_ctx->sio_c_session[(rcvd_index * MAX_CONNECTION_PER_SIO_WORKER) + update->session_index];
+        if (sio_session->in_use) {
+            for (uint16_t i = 0; i < MAX_MASTER_COW_SESSIONS; ++i) {
+                master_cow_c_session_t *cow_session = &master_ctx->cow_c_session[i];
+                if (cow_session->in_use && cow_session->id_connection == sio_session->id_connection &&
+                    sockaddr_equal((const struct sockaddr *)&cow_session->remote_addr, (const struct sockaddr *)&sio_session->remote_addr)) {
+                    orilink_ab_queue_t *entry = orilink_find_ab_queue(master_ctx->orilink_ab_queue_head, &cow_session->remote_addr);
+                    if (entry) {
+                        calculate_oricle_double(label, &master_ctx->oritlsf_pool, "[RETRY AB]", entry->retry,
+                                (double)update->try_count, ((double)MAX_RETRY_CNT * (double)2));
+                        if (update->rtt > 0.0 && update->rtt < 1e300) {
+                            calculate_oricle_double(label, &master_ctx->oritlsf_pool, "[RTT AB]", entry->rtt,
+                                    update->rtt, ((double)MAX_RTT_SEC * (double)1e9 * (double)2));
+                        }
+                    }
+                    uint8_t logic_index = select_best_worker(label, master_ctx, LOGIC);
+                    if (logic_index < MAX_LOGIC_WORKERS) {
+                        const ipc_master_logic_idconn_t idconn = { .operation_type = IOP_DELETE, .connection_type = CDCN_AB_TIMESYNC, .id_connection = cow_session->id_connection, .remote_addr = cow_session->remote_addr, .src_wot = COW, .src_index = cow_session->cow_index, .src_session_index = (uint8_t)(i % MAX_CONNECTION_PER_COW_WORKER) };
+                        if (master_logic_idconn(label, master_ctx, logic_index, &idconn) != SUCCESS) {
+                            LOG_ERROR("%sFailed to notify LOGIC %u about ended Id Connection %llu.", label, (unsigned)logic_index, (unsigned long long)cow_session->id_connection);
+                        }
+                    }
+                    cow_session->cow_index = 0xff; cow_session->logic_index = 0xff; cow_session->in_use = false; cow_session->in_secure = false;
+                    break;
+                }
+            }
+            sio_session->sio_index = 0xff; sio_session->in_use = false; sio_session->in_secure = false;
+        }
+    } else {
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
+        return FAILURE_IPYLD;
+    }
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
     return SUCCESS;
 }

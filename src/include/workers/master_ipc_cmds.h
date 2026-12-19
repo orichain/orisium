@@ -614,6 +614,25 @@ static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, l
     return SUCCESS;
 }
 
+static inline status_t worker_master_disconnect(worker_context_t *ctx, uint8_t session_index, uint64_t try_count, double rtt)
+{
+    ipc_protocol_t_status_t cmd = ipc_prepare_cmd_worker_master_disconnect(
+            ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index, session_index, try_count, rtt);
+    if (cmd.status != SUCCESS) return FAILURE;
+    if (ctx->is_rekeying) {
+        status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index,
+                ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
+        if (queued != SUCCESS) CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+        return queued;
+    }
+    ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
+            ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
+            ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
+    CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+    if (sent.status != SUCCESS) LOG_ERROR("%sFailed to send disconnect to master.", ctx->label);
+    return sent.status;
+}
+
 static inline status_t worker_master_logic_cow_disconnect(worker_context_t *ctx, const orilink_ab_queue_t *entry)
 {
     if (*ctx->wot != LOGIC || !entry) return FAILURE_IPYLD;

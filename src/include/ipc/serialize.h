@@ -15,6 +15,7 @@
 #include "ipc/worker_master_hello1.h"
 #include "ipc/worker_master_hello2.h"
 #include "ipc/worker_master_info.h"
+#include "ipc/worker_master_disconnect.h"
 #include "ipc/worker_master_info_jabatan.h"
 #include "ipc/worker_worker_data.h"
 #include "ipc/worker_worker_info.h"
@@ -41,6 +42,10 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                          payload_fixed_size = sizeof(uint8_t) + sizeof(uint8_t);
                                          break;
                                      }
+        case IPC_WORKER_MASTER_DISCONNECT: {
+                                               payload_fixed_size = IPC_WORKER_MASTER_DISCONNECT_SIZE;
+                                               break;
+                                           }
         case IPC_WORKER_MASTER_INFO_JABATAN: {
                                          payload_fixed_size = sizeof(uint8_t) + sizeof(uint8_t);
                                          break;
@@ -249,6 +254,9 @@ static inline ssize_t_status_t ipc_serialize(const char *label, oritlsf_pool_t *
             break;
         case IPC_WORKER_MASTER_INFO:
             result_pyld = ipc_serialize_worker_master_info(label, p->payload.ipc_worker_master_info, current_buffer, buffer_size, &offset);
+            break;
+        case IPC_WORKER_MASTER_DISCONNECT:
+            result_pyld = ipc_serialize_worker_master_disconnect(label, p->payload.ipc_worker_master_disconnect, current_buffer, buffer_size, &offset);
             break;
         case IPC_WORKER_MASTER_INFO_JABATAN:
             result_pyld = ipc_serialize_worker_master_info_jabatan(label, p->payload.ipc_worker_master_info_jabatan, current_buffer, buffer_size, &offset);
