@@ -173,10 +173,24 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 if (broadcast_status == SUCCESS && !had_ab_queue && worker_ctx->orilink_ab_queue_head) {
                                     for (const orilink_ab_queue_t *entry = worker_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
                                         for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
-                                            if (dst_index == *worker_ctx->index) continue;
-                                            if (worker_master_logic_logic_listab(worker_ctx, dst_index, LOP_ADD, &entry->remote_addr, entry->metrics, entry->id_connection) != SUCCESS) broadcast_status = FAILURE;
+                                            if (dst_index == *worker_ctx->index) {
+                                                continue;
+                                            }
+                                            if (worker_master_logic_logic_listab(
+                                                worker_ctx,
+                                                dst_index,
+                                                LOP_ADD,
+                                                &entry->remote_addr,
+                                                entry->metrics,
+                                                entry->id_connection
+                                            ) != SUCCESS)
+                                            {
+                                                broadcast_status = FAILURE;
+                                            }
                                         }
-                                        if (broadcast_status != SUCCESS) break;
+                                        if (broadcast_status != SUCCESS) {
+                                            break;
+                                        }
                                     }
                                 }
                                 if (broadcast_status != SUCCESS) {
@@ -187,7 +201,14 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 }
                                 if (!had_ab_queue && worker_ctx->orilink_ab_queue_head) {
                                     for (const orilink_ab_queue_t *entry = worker_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
-                                        const ipc_logic_master_listab_t snapshot = { .session_index = 0xff, .operation_type = LOP_ADD, .id_connection = entry->id_connection, .remote_addr = entry->remote_addr, .try_count = entry->metrics->try_count, .rtt = entry->metrics->rtt };
+                                        const ipc_logic_master_listab_t snapshot = {
+                                            .session_index = 0xff,
+                                            .operation_type = LOP_ADD,
+                                            .id_connection = entry->id_connection,
+                                            .remote_addr = entry->remote_addr,
+                                            .try_count = entry->metrics->try_count,
+                                            .rtt = entry->metrics->rtt,
+                                        };
                                         if (worker_master_logic_master_listab(worker_ctx, &snapshot) != SUCCESS) {
                                             LOG_ERROR("%sFailed to send LISTAB snapshot to master.", worker_ctx->label);
                                         }

@@ -14,19 +14,14 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
         CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
     }
     ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
-    uint8_t slot_found;
-    uint64_t id_connection;
-    const struct sockaddr_in6 *remote_addr;
     const ipc_logic_cow_connect_t *request = received_protocol->payload.ipc_logic_cow_connect;
     if (request->dst_index != *worker_ctx->index) {
         LOG_ERROR("%sInvalid LOGIC COW CONNECT assignment.", worker_ctx->label);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_IPYLD;
     }
-    slot_found = request->session_index;
-    id_connection = request->id_connection;
-    remote_addr = &request->remote_addr;
     //----------------------------------------------------------------------
+    const uint8_t slot_found = request->session_index;
     if (*worker_ctx->wot != COW || !worker_sessions || slot_found >= MAX_CONNECTION_PER_COW_WORKER) {
         LOG_ERROR("%sInvalid COW connection slot %u.", worker_ctx->label, (unsigned)slot_found);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
@@ -41,7 +36,7 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
     orilink_identity_t *identity = session->identity;
     orilink_security_t *security = session->security;
     session->connection_type = request->connection_type;
-    identity->remote_addr = *remote_addr;
+    identity->remote_addr = request->remote_addr;
     if (request->connection_type == CDCN_AB_TIMESYNC) {
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return cow_disconnect_start(worker_ctx, session);
@@ -57,7 +52,7 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
     session->hello1.sent_try_count++;
     session->hello1.sent_time = current_time.r_uint64_t;
     //======================================================================
-    identity->id_connection = id_connection;
+    identity->id_connection = request->id_connection;
     orilink_protocol_t_status_t orilink_cmd_result = orilink_prepare_cmd_hello1(
         worker_ctx->label,
         &worker_ctx->oritlsf_pool,

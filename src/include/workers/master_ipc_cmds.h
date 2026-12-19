@@ -560,12 +560,16 @@ static inline status_t worker_master_logic_master_listab(worker_context_t *ctx,
 static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, uint8_t dst_index, listop_type_t operation,
         const struct sockaddr_in6 *remote_addr, const node_metrics_t *metrics, uint64_t id_connection)
 {
-    if (*ctx->wot != LOGIC || ctx->jabatan == AB || dst_index >= MAX_LOGIC_WORKERS || dst_index == *ctx->index || !remote_addr || (!metrics && operation != LOP_DELETE)) {
+    if (*ctx->wot != LOGIC || ctx->jabatan == AB ||
+        dst_index >= MAX_LOGIC_WORKERS || dst_index == *ctx->index ||
+        !remote_addr || (!metrics && operation != LOP_DELETE)) {
         LOG_ERROR("%sInvalid LISTAB broadcast request.", ctx->label);
         return FAILURE;
     }
     const node_metrics_t empty_metrics = {0};
-    if (!metrics) metrics = &empty_metrics;
+    if (!metrics) {
+        metrics = &empty_metrics;
+    }
     const ipc_logic_logic_listab_t update = {
         .src_wot = LOGIC,
         .src_index = *ctx->index,
@@ -581,7 +585,9 @@ static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, u
     };
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_logic_listab(
             ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &update);
-    if (cmd.status != SUCCESS) return cmd.status;
+    if (cmd.status != SUCCESS) {
+        return cmd.status;
+    }
 
     if (ctx->is_rekeying) {
         status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
@@ -594,11 +600,12 @@ static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, u
         ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
                 ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
                 ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
-        CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
         if (sent.status != SUCCESS) {
             LOG_ERROR("%sFailed to send LISTAB to master.", ctx->label);
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
             return sent.status;
         }
+        CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
     }
     return SUCCESS;
 }

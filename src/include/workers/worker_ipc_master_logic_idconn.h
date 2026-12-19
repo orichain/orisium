@@ -21,7 +21,6 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
     ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
     const ipc_master_logic_idconn_t *update = received->payload.ipc_master_logic_idconn;
     if (*worker_ctx->wot != LOGIC || !update ||
-        (update->connection_type != CCN_AB_TIMESYNC && update->connection_type != CDCN_AB_TIMESYNC) ||
         update->src_wot != COW || update->src_index >= MAX_COW_WORKERS ||
         update->src_session_index >= MAX_CONNECTION_PER_COW_WORKER) {
         LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_IDCONN route.", worker_ctx->label);
@@ -67,14 +66,32 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
     if (entry->id_connection != previous_id) {
         status_t broadcast_status = SUCCESS;
         for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
-            if (dst_index == *worker_ctx->index) continue;
-            if (worker_master_logic_logic_listab(worker_ctx, dst_index, LOP_EDIT, &entry->remote_addr,
-                        entry->metrics, entry->id_connection) != SUCCESS) broadcast_status = FAILURE;
+            if (dst_index == *worker_ctx->index) {
+                continue;
+            }
+            if (worker_master_logic_logic_listab(
+                worker_ctx,
+                dst_index,
+                LOP_EDIT,
+                &entry->remote_addr,
+                entry->metrics,
+                entry->id_connection
+            ) != SUCCESS)
+            {
+                broadcast_status = FAILURE;
+            }
         }
         if (broadcast_status != SUCCESS) {
             LOG_ERROR("%sFailed to broadcast AB queue update to other LOGIC.", worker_ctx->label);
         } else {
-            const ipc_logic_master_listab_t snapshot = { .session_index = 0xff, .operation_type = LOP_EDIT, .id_connection = entry->id_connection, .remote_addr = entry->remote_addr, .try_count = entry->metrics->try_count, .rtt = entry->metrics->rtt };
+            const ipc_logic_master_listab_t snapshot = {
+                .session_index = 0xff,
+                .operation_type = LOP_EDIT,
+                .id_connection = entry->id_connection,
+                .remote_addr = entry->remote_addr,
+                .try_count = entry->metrics->try_count,
+                .rtt = entry->metrics->rtt,
+            };
             if (worker_master_logic_master_listab(worker_ctx, &snapshot) != SUCCESS) {
                 LOG_ERROR("%sFailed to send LISTAB snapshot to master.", worker_ctx->label);
             }
