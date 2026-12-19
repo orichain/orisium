@@ -18,6 +18,9 @@ typedef enum {
     ORILINK_HELLO3_ACK = (uint8_t)0x05,
     ORILINK_HELLO4 = (uint8_t)0x06,
     ORILINK_HELLO4_ACK = (uint8_t)0x07,
+    
+    ORILINK_DISCONNECT = (uint8_t)0x08,
+    ORILINK_DISCONNECT_ACK = (uint8_t)0x09,
 
 	ORILINK_DATA_STREAM = (uint8_t)0xf8,
     ORILINK_DATA_STREAM_ACK = (uint8_t)0xf9,
@@ -117,6 +120,14 @@ typedef struct {
 
 typedef struct {
     uint64_t local_id;
+} orilink_disconnect_t;
+
+typedef struct {
+    uint64_t remote_id;
+} orilink_disconnect_ack_t;
+
+typedef struct {
+    uint64_t local_id;
     uint8_t publickey2[KEM_PUBLICKEY_BYTES / 2];
 } orilink_hello2_t;
 
@@ -190,6 +201,8 @@ typedef struct {
         orilink_hello3_ack_t *orilink_hello3_ack;
         orilink_hello4_t *orilink_hello4;
         orilink_hello4_ack_t *orilink_hello4_ack;
+        orilink_disconnect_t *orilink_disconnect;
+        orilink_disconnect_ack_t *orilink_disconnect_ack;
         orilink_heartbeat_t *orilink_heartbeat;
         orilink_heartbeat_ack_t *orilink_heartbeat_ack;
         orilink_info_t *orilink_info;
@@ -244,6 +257,12 @@ static inline void CLOSE_ORILINK_PROTOCOL(oritlsf_pool_t *pool, orilink_protocol
 					    AES_TAG_BYTES
 				      );
 				oritlsf_free(pool, (void **)&x->payload.orilink_hello4_ack);
+			} else if (x->type == ORILINK_DISCONNECT) {
+				memset(x->payload.orilink_disconnect, 0, sizeof(orilink_disconnect_t));
+				oritlsf_free(pool, (void **)&x->payload.orilink_disconnect);
+			} else if (x->type == ORILINK_DISCONNECT_ACK) {
+				memset(x->payload.orilink_disconnect_ack, 0, sizeof(orilink_disconnect_ack_t));
+				oritlsf_free(pool, (void **)&x->payload.orilink_disconnect_ack);
 			} else if (x->type == ORILINK_HEARTBEAT) {
 				oritlsf_free(pool, (void **)&x->payload.orilink_heartbeat);
 			} else if (x->type == ORILINK_HEARTBEAT_ACK) {

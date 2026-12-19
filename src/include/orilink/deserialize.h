@@ -288,6 +288,42 @@ static inline orilink_protocol_t_status_t orilink_deserialize(const char *label,
                                      result_pyld = orilink_deserialize_hello4_ack(label, p, buffer, len, &current_buffer_offset);
                                      break;
 		                         }
+        case ORILINK_DISCONNECT: {
+                                     if (current_buffer_offset + fixed_payload_size > len) {
+                                         LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_DISCONNECT fixed header.", label);
+                                         CLOSE_ORILINK_PROTOCOL(pool, &p);
+                                         result.status = FAILURE_OOBUF;
+                                         return result;
+                                     }
+                                     orilink_disconnect_t *payload = (orilink_disconnect_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(orilink_disconnect_t));
+                                     if (!payload) {
+                                         LOG_ERROR("%sFailed to allocate orilink_disconnect_t without FAM. %s", label, strerror(errno));
+                                         CLOSE_ORILINK_PROTOCOL(pool, &p);
+                                         result.status = FAILURE_NOMEM;
+                                         return result;
+                                     }
+                                     p->payload.orilink_disconnect = payload;
+                                     result_pyld = orilink_deserialize_disconnect(label, p, buffer, len, &current_buffer_offset);
+                                     break;
+                                 }
+        case ORILINK_DISCONNECT_ACK: {
+                                         if (current_buffer_offset + fixed_payload_size > len) {
+                                             LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_DISCONNECT_ACK fixed header.", label);
+                                             CLOSE_ORILINK_PROTOCOL(pool, &p);
+                                             result.status = FAILURE_OOBUF;
+                                             return result;
+                                         }
+                                         orilink_disconnect_ack_t *payload = (orilink_disconnect_ack_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(orilink_disconnect_ack_t));
+                                         if (!payload) {
+                                             LOG_ERROR("%sFailed to allocate orilink_disconnect_ack_t without FAM. %s", label, strerror(errno));
+                                             CLOSE_ORILINK_PROTOCOL(pool, &p);
+                                             result.status = FAILURE_NOMEM;
+                                             return result;
+                                         }
+                                         p->payload.orilink_disconnect_ack = payload;
+                                         result_pyld = orilink_deserialize_disconnect_ack(label, p, buffer, len, &current_buffer_offset);
+                                         break;
+                                     }
         case ORILINK_HEARTBEAT: {
 			                        if (current_buffer_offset + fixed_payload_size > len) {
                                         LOG_ERROR("%sBuffer terlalu kecil untuk ORILINK_HEARTBEAT fixed header.", label);

@@ -13,6 +13,8 @@
 #include "orilink/hello3_ack.h"
 #include "orilink/hello4.h"
 #include "orilink/hello4_ack.h"
+#include "orilink/disconnect.h"
+#include "orilink/disconnect_ack.h"
 #include "orilink/info.h"
 #include "orilink/info_ack.h"
 #include "orilink/protocol.h"
@@ -74,6 +76,14 @@ static inline size_t calculate_orilink_payload_fixed_size(const char *label, ori
                                          SIGN_GENERATE_SIGNATURE_BBYTES;
                                      break;
                                  }
+        case ORILINK_DISCONNECT: {
+                                     payload_fixed_size = sizeof(uint64_t);
+                                     break;
+                                 }
+        case ORILINK_DISCONNECT_ACK: {
+                                         payload_fixed_size = sizeof(uint64_t);
+                                         break;
+                                     }
         case ORILINK_HEARTBEAT: {
                                     payload_fixed_size = sizeof(uint64_t) + sizeof(uint64_t) + DOUBLE_ARRAY_SIZE;
                                     break;
@@ -287,6 +297,12 @@ static inline ssize_t_status_t orilink_serialize(const char *label, oritlsf_pool
             break;
         case ORILINK_HELLO4_ACK:
             result_pyld = orilink_serialize_hello4_ack(label, p->payload.orilink_hello4_ack, current_buffer, buffer_size, &offset);
+            break;
+        case ORILINK_DISCONNECT:
+            result_pyld = orilink_serialize_disconnect(label, p->payload.orilink_disconnect, current_buffer, buffer_size, &offset);
+            break;
+        case ORILINK_DISCONNECT_ACK:
+            result_pyld = orilink_serialize_disconnect_ack(label, p->payload.orilink_disconnect_ack, current_buffer, buffer_size, &offset);
             break;
         case ORILINK_HEARTBEAT:
             result_pyld = orilink_serialize_heartbeat(label, p->payload.orilink_heartbeat, current_buffer, buffer_size, &offset);
