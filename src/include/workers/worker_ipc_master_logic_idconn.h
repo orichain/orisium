@@ -53,6 +53,9 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         entry->cow_index = 0xff;
         entry->cow_session_index = 0xff;
     }
+    if (update->operation_type == IOP_ADD && entry->metrics->try_count > 0) {
+        entry->metrics->try_count--;
+    }
     if (entry->id_connection != previous_id &&
         worker_master_logic_logic_listab(worker_ctx, LOP_EDIT, &entry->remote_addr,
                 entry->metrics, entry->id_connection) != SUCCESS) {
