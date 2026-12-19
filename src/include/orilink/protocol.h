@@ -44,14 +44,8 @@ typedef struct {
 } orilink_identity_t;
 
 typedef struct {
-    double hb_interval;
-    double sum_hb_interval;
-    double count_ack;
-    uint64_t last_ack;
-    uint64_t last_checkhealthy;
-    uint64_t last_task_started;
-    uint64_t last_task_finished;
-    uint64_t longest_task_time;
+    uint64_t try_count;
+    double rtt;
 } node_metrics_t;
 
 typedef struct orilink_ab_queue_t {
@@ -59,9 +53,9 @@ typedef struct orilink_ab_queue_t {
     struct sockaddr_in6 remote_addr;
     uint8_t cow_index;
     uint8_t cow_session_index;
-    oricle_double_t *healthy;
-    oricle_long_double_t *avgtt;
     node_metrics_t *metrics;
+    oricle_double_t *rtt;
+    oricle_double_t *retry;
     struct orilink_ab_queue_t *next;
     struct orilink_ab_queue_t *prev;
 } orilink_ab_queue_t;

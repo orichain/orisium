@@ -7,7 +7,7 @@
 
 enum {
     IPC_LOGIC_LOGIC_LISTAB_SIZE = 7 * sizeof(uint8_t) + sizeof(uint64_t) + SOCKADDR_IN6_SIZE +
-                                 3 * DOUBLE_ARRAY_SIZE + 5 * sizeof(uint64_t)
+                                 sizeof(uint64_t) + DOUBLE_ARRAY_SIZE
 };
 
 static inline bool ipc_logic_logic_listab_valid(const ipc_logic_logic_listab_t *payload) {
@@ -36,20 +36,11 @@ static inline status_t ipc_serialize_logic_logic_listab(const char *label, const
     cursor += sizeof(id_connection_be);
     serialize_sockaddr_in6(&payload->remote_addr, cursor);
     cursor += SOCKADDR_IN6_SIZE;
-    double_to_uint8_be(payload->hb_interval, cursor);
+    const uint64_t try_count_be = htobe64(payload->try_count);
+    memcpy(cursor, &try_count_be, sizeof(try_count_be));
+    cursor += sizeof(try_count_be);
+    double_to_uint8_be(payload->rtt, cursor);
     cursor += DOUBLE_ARRAY_SIZE;
-    double_to_uint8_be(payload->sum_hb_interval, cursor);
-    cursor += DOUBLE_ARRAY_SIZE;
-    double_to_uint8_be(payload->count_ack, cursor);
-    cursor += DOUBLE_ARRAY_SIZE;
-    const uint64_t times_be[] = {
-        htobe64(payload->last_ack),
-        htobe64(payload->last_checkhealthy),
-        htobe64(payload->last_task_started),
-        htobe64(payload->last_task_finished),
-        htobe64(payload->longest_task_time),
-    };
-    memcpy(cursor, times_be, sizeof(times_be));
     *offset += IPC_LOGIC_LOGIC_LISTAB_SIZE;
     return SUCCESS;
 }
@@ -83,19 +74,12 @@ static inline status_t ipc_deserialize_logic_logic_listab(const char *label, ipc
         return FAILURE_IPYLD;
     }
     cursor += SOCKADDR_IN6_SIZE;
-    payload->hb_interval = uint8_be_to_double(cursor);
+    uint64_t try_count_be;
+    memcpy(&try_count_be, cursor, sizeof(try_count_be));
+    payload->try_count = be64toh(try_count_be);
+    cursor += sizeof(try_count_be);
+    payload->rtt = uint8_be_to_double(cursor);
     cursor += DOUBLE_ARRAY_SIZE;
-    payload->sum_hb_interval = uint8_be_to_double(cursor);
-    cursor += DOUBLE_ARRAY_SIZE;
-    payload->count_ack = uint8_be_to_double(cursor);
-    cursor += DOUBLE_ARRAY_SIZE;
-    uint64_t times_be[5];
-    memcpy(times_be, cursor, sizeof(times_be));
-    payload->last_ack = be64toh(times_be[0]);
-    payload->last_checkhealthy = be64toh(times_be[1]);
-    payload->last_task_started = be64toh(times_be[2]);
-    payload->last_task_finished = be64toh(times_be[3]);
-    payload->longest_task_time = be64toh(times_be[4]);
     *offset += IPC_LOGIC_LOGIC_LISTAB_SIZE;
     return SUCCESS;
 }

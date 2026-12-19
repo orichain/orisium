@@ -45,14 +45,8 @@ typedef struct {
 	listop_type_t operation_type;
     uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
-    double hb_interval;
-    double sum_hb_interval;
-    double count_ack;
-    uint64_t last_ack;
-    uint64_t last_checkhealthy;
-    uint64_t last_task_started;
-    uint64_t last_task_finished;
-    uint64_t longest_task_time;
+    uint64_t try_count;
+    double rtt;
 } ipc_master_logic_listab_t;
 
 typedef struct {
@@ -125,14 +119,8 @@ typedef struct {
     listop_type_t operation_type;
     uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
-    double hb_interval;
-    double sum_hb_interval;
-    double count_ack;
-    uint64_t last_ack;
-    uint64_t last_checkhealthy;
-    uint64_t last_task_started;
-    uint64_t last_task_finished;
-    uint64_t longest_task_time;
+    uint64_t try_count;
+    double rtt;
 } ipc_logic_logic_listab_t;
 
 typedef struct {
@@ -140,14 +128,8 @@ typedef struct {
     listop_type_t operation_type;
     uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
-    double hb_interval;
-    double sum_hb_interval;
-    double count_ack;
-    uint64_t last_ack;
-    uint64_t last_checkhealthy;
-    uint64_t last_task_started;
-    uint64_t last_task_finished;
-    uint64_t longest_task_time;
+    uint64_t try_count;
+    double rtt;
 } ipc_logic_master_listab_t;
 
 typedef struct {

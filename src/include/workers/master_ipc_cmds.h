@@ -576,14 +576,8 @@ static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, l
         .operation_type = operation,
         .id_connection = id_connection,
         .remote_addr = *remote_addr,
-        .hb_interval = metrics->hb_interval,
-        .sum_hb_interval = metrics->sum_hb_interval,
-        .count_ack = metrics->count_ack,
-        .last_ack = metrics->last_ack,
-        .last_checkhealthy = metrics->last_checkhealthy,
-        .last_task_started = metrics->last_task_started,
-        .last_task_finished = metrics->last_task_finished,
-        .longest_task_time = metrics->longest_task_time,
+        .try_count = metrics->try_count,
+        .rtt = metrics->rtt,
     };
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_logic_listab(
             ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &update);
@@ -611,14 +605,8 @@ static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, l
         .operation_type = operation,
         .id_connection = id_connection,
         .remote_addr = *remote_addr,
-        .hb_interval = metrics->hb_interval,
-        .sum_hb_interval = metrics->sum_hb_interval,
-        .count_ack = metrics->count_ack,
-        .last_ack = metrics->last_ack,
-        .last_checkhealthy = metrics->last_checkhealthy,
-        .last_task_started = metrics->last_task_started,
-        .last_task_finished = metrics->last_task_finished,
-        .longest_task_time = metrics->longest_task_time,
+        .try_count = metrics->try_count,
+        .rtt = metrics->rtt,
     };
     if (worker_master_logic_master_listab(ctx, &snapshot) != SUCCESS) {
         LOG_ERROR("%sFailed to send LISTAB snapshot to master.", ctx->label);

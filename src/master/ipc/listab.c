@@ -52,14 +52,8 @@ static status_t apply_master_listab_snapshot(const char *label, master_context_t
             }
             entry->id_connection = update->id_connection;
             *entry->metrics = (node_metrics_t){
-                .hb_interval = update->hb_interval,
-                .sum_hb_interval = update->sum_hb_interval,
-                .count_ack = update->count_ack,
-                .last_ack = update->last_ack,
-                .last_checkhealthy = update->last_checkhealthy,
-                .last_task_started = update->last_task_started,
-                .last_task_finished = update->last_task_finished,
-                .longest_task_time = update->longest_task_time,
+                .try_count = update->try_count,
+                .rtt = update->rtt,
             };
             return SUCCESS;
         case LOP_DELETE:

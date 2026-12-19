@@ -425,14 +425,8 @@ status_t restore_worker_state(const char *label, master_context_t *master_ctx, w
                 .operation_type = LOP_ADD,
                 .id_connection = entry->id_connection,
                 .remote_addr = entry->remote_addr,
-                .hb_interval = entry->metrics->hb_interval,
-                .sum_hb_interval = entry->metrics->sum_hb_interval,
-                .count_ack = entry->metrics->count_ack,
-                .last_ack = entry->metrics->last_ack,
-                .last_checkhealthy = entry->metrics->last_checkhealthy,
-                .last_task_started = entry->metrics->last_task_started,
-                .last_task_finished = entry->metrics->last_task_finished,
-                .longest_task_time = entry->metrics->longest_task_time,
+                .try_count = entry->metrics->try_count,
+                .rtt = entry->metrics->rtt,
             };
             if (master_logic_listab(label, master_ctx, index, &update) != SUCCESS) {
                 LOG_ERROR("%sFailed to restore LISTAB to LOGIC %u.", label, (unsigned)index);

@@ -40,6 +40,18 @@ static inline status_t orilink_add_tail_ab_queue(
         oritlsf_free(pool, (void **)&node);
         return FAILURE;
     }
+    node->rtt = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(oricle_double_t));
+    node->retry = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(oricle_double_t));
+    if (!node->rtt || !node->retry) {
+        LOG_ERROR("%sFailed to allocate AB node estimator.", label);
+        oritlsf_free(pool, (void **)&node->metrics);
+        if (node->rtt) oritlsf_free(pool, (void **)&node->rtt);
+        if (node->retry) oritlsf_free(pool, (void **)&node->retry);
+        oritlsf_free(pool, (void **)&node);
+        return FAILURE;
+    }
+    setup_oricle_double(node->rtt, (double)0);
+    setup_oricle_double(node->retry, (double)0);
     node->id_connection = UINT64_MAX;
     node->cow_index = 0xff;
     node->cow_session_index = 0xff;
@@ -96,6 +108,8 @@ static inline orilink_ab_queue_t *orilink_pop_head_ab_queue(
 }
 
 static inline void orilink_free_ab_queue_node(oritlsf_pool_t *pool, orilink_ab_queue_t *node) {
+    cleanup_oricle_double(pool, node->rtt);
+    cleanup_oricle_double(pool, node->retry);
     oritlsf_free(pool, (void **)&node->metrics);
     oritlsf_free(pool, (void **)&node);
 }
