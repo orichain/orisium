@@ -276,16 +276,16 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                            result_pyld = ipc_deserialize_logic_master_timesync(label, p, buffer, len, &current_buffer_offset);
                                            break;
                                        }
-        case IPC_LOGIC_COW_CONNECT: {
+        case IPC_LOGIC_COW_SESSION: {
                                          if (len - current_buffer_offset != fixed_payload_size) {
-                                             LOG_ERROR("%sUkuran payload IPC_LOGIC_COW_CONNECT tidak valid.", label);
+                                             LOG_ERROR("%sUkuran payload IPC_LOGIC_COW_SESSION tidak valid.", label);
                                              CLOSE_IPC_PROTOCOL(pool, &p);
                                              result.status = FAILURE_IPYLD;
                                              return result;
                                          }
                                          ipc_logic_cow_connect_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
                                          if (!payload) {
-                                             LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_CONNECT payload.", label);
+                                             LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_SESSION payload.", label);
                                              CLOSE_IPC_PROTOCOL(pool, &p);
                                              result.status = FAILURE_NOMEM;
                                              return result;

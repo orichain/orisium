@@ -164,7 +164,7 @@ static inline ssize_t_status_t send_ipc_protocol_message(const char *label, orit
             );
     oritlsf_free(pool, (void **)&final_send_buffer);
     oritlsf_free(pool, (void **)&serialized_ipc_data_buffer);
-    if (p->type == IPC_LOGIC_COW_CONNECT && wetr.failure) {
+    if (p->type == IPC_LOGIC_COW_SESSION && wetr.failure) {
         result.status = wetr.status;
         return result;
     }

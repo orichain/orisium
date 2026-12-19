@@ -20,7 +20,7 @@ typedef enum {
 	IPC_MASTER_LOGIC_TIMESYNC = (uint8_t)0xf0,
 	IPC_LOGIC_MASTER_LISTAB = (uint8_t)0xf1,
 	IPC_MASTER_LOGIC_IDCONN = (uint8_t)0xf2,
-	IPC_LOGIC_COW_CONNECT = (uint8_t)0xf3,
+	IPC_LOGIC_COW_SESSION = (uint8_t)0xf3,
 	IPC_LOGIC_LOGIC_LISTAB = (uint8_t)0xf4,
 	IPC_LOGIC_LOGIC_TIMESYNC = (uint8_t)0xf5,
 	IPC_JABATAN_JOBDESK = (uint8_t)0xf6,
@@ -153,14 +153,14 @@ typedef struct {
 	uint8_t dst_index;
     uint8_t dst_session_index;
     uint8_t session_index;
-    cowconn_type_t connection_type;
+    cowsession_type_t connection_type;
     uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
 } ipc_logic_cow_connect_t;
 
 typedef struct {
 	idcop_type_t operation_type;
-    cowconn_type_t connection_type;
+    cowsession_type_t connection_type;
     uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
     worker_type_t src_wot;
@@ -299,7 +299,7 @@ static inline void CLOSE_IPC_PROTOCOL(oritlsf_pool_t *pool, ipc_protocol_t **pro
 				oritlsf_free(pool, (void **)&x->payload.ipc_logic_logic_listab);
 			} else if (x->type == IPC_LOGIC_MASTER_LISTAB) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_logic_master_listab);
-			} else if (x->type == IPC_LOGIC_COW_CONNECT) {
+			} else if (x->type == IPC_LOGIC_COW_SESSION) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_logic_cow_connect);
 			} else if (x->type == IPC_MASTER_LOGIC_IDCONN) {
 				oritlsf_free(pool, (void **)&x->payload.ipc_master_logic_idconn);

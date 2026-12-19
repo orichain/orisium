@@ -1,12 +1,12 @@
-#ifndef IPC_LOGIC_COW_CONNECT_H
-#define IPC_LOGIC_COW_CONNECT_H
+#ifndef IPC_LOGIC_COW_SESSION_H
+#define IPC_LOGIC_COW_SESSION_H
 
 #include "ipc/protocol.h"
 #include "log.h"
 #include "utilities.h"
 
 enum {
-    IPC_LOGIC_COW_CONNECT_SIZE = 8 * sizeof(uint8_t) + sizeof(uint64_t) + SOCKADDR_IN6_SIZE
+    IPC_LOGIC_COW_SESSION_SIZE = 8 * sizeof(uint8_t) + sizeof(uint64_t) + SOCKADDR_IN6_SIZE
 };
 
 static inline status_t ipc_serialize_logic_cow_connect(
@@ -14,10 +14,10 @@ static inline status_t ipc_serialize_logic_cow_connect(
         uint8_t *buffer, size_t buffer_size, size_t *offset)
 {
     if (!payload || !buffer || !offset || payload->remote_addr.sin6_family != AF_INET6) {
-        LOG_ERROR("%sInvalid IPC_LOGIC_COW_CONNECT payload.", label);
+        LOG_ERROR("%sInvalid IPC_LOGIC_COW_SESSION payload.", label);
         return FAILURE_IPYLD;
     }
-    if (*offset > buffer_size || IPC_LOGIC_COW_CONNECT_SIZE > buffer_size - *offset) return FAILURE_OOBUF;
+    if (*offset > buffer_size || IPC_LOGIC_COW_SESSION_SIZE > buffer_size - *offset) return FAILURE_OOBUF;
 
     uint8_t *cursor = buffer + *offset;
     *cursor++ = (uint8_t)payload->src_wot;
@@ -33,7 +33,7 @@ static inline status_t ipc_serialize_logic_cow_connect(
     memcpy(cursor, &id_connection_be, sizeof(id_connection_be));
     cursor += sizeof(id_connection_be);
     serialize_sockaddr_in6(&payload->remote_addr, cursor);
-    *offset += IPC_LOGIC_COW_CONNECT_SIZE;
+    *offset += IPC_LOGIC_COW_SESSION_SIZE;
     return SUCCESS;
 }
 
@@ -41,10 +41,10 @@ static inline status_t ipc_deserialize_logic_cow_connect(
         const char *label, ipc_protocol_t *p, const uint8_t *buffer, size_t len, size_t *offset)
 {
     if (!p || !p->payload.ipc_logic_cow_connect || !buffer || !offset) {
-        LOG_ERROR("%sInvalid IPC_LOGIC_COW_CONNECT input.", label);
+        LOG_ERROR("%sInvalid IPC_LOGIC_COW_SESSION input.", label);
         return FAILURE_IPYLD;
     }
-    if (*offset > len || len - *offset != IPC_LOGIC_COW_CONNECT_SIZE) return FAILURE_OOBUF;
+    if (*offset > len || len - *offset != IPC_LOGIC_COW_SESSION_SIZE) return FAILURE_OOBUF;
 
     ipc_logic_cow_connect_t *payload = p->payload.ipc_logic_cow_connect;
     const uint8_t *cursor = buffer + *offset;
@@ -55,7 +55,7 @@ static inline status_t ipc_deserialize_logic_cow_connect(
     payload->dst_index = *cursor++;
     payload->dst_session_index = *cursor++;
     payload->session_index = *cursor++;
-    payload->connection_type = (cowconn_type_t)*cursor++;
+    payload->connection_type = (cowsession_type_t)*cursor++;
 
     uint64_t id_connection_be;
     memcpy(&id_connection_be, cursor, sizeof(id_connection_be));
@@ -63,13 +63,13 @@ static inline status_t ipc_deserialize_logic_cow_connect(
     cursor += sizeof(id_connection_be);
     deserialize_sockaddr_in6(cursor, &payload->remote_addr);
     if (payload->remote_addr.sin6_family != AF_INET6) {
-        LOG_ERROR("%sInvalid IPC_LOGIC_COW_CONNECT address family.", label);
+        LOG_ERROR("%sInvalid IPC_LOGIC_COW_SESSION address family.", label);
         return FAILURE_IPYLD;
     }
 #if !defined(__linux__)
     payload->remote_addr.sin6_len = sizeof(payload->remote_addr);
 #endif
-    *offset += IPC_LOGIC_COW_CONNECT_SIZE;
+    *offset += IPC_LOGIC_COW_SESSION_SIZE;
     return SUCCESS;
 }
 
@@ -79,23 +79,23 @@ static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_cow_connect(
 {
     ipc_protocol_t_status_t result = { .status = FAILURE };
     if (!request || request->remote_addr.sin6_family != AF_INET6) {
-        LOG_ERROR("%sInvalid IPC_LOGIC_COW_CONNECT payload.", label);
+        LOG_ERROR("%sInvalid IPC_LOGIC_COW_SESSION payload.", label);
         return result;
     }
     ipc_protocol_t *p = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*p));
     if (!p) {
-        LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_CONNECT protocol.", label);
+        LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_SESSION protocol.", label);
         return result;
     }
     p->version[0] = IPC_VERSION_MAJOR;
     p->version[1] = IPC_VERSION_MINOR;
     p->wot = wot;
     p->index = index;
-    p->type = IPC_LOGIC_COW_CONNECT;
+    p->type = IPC_LOGIC_COW_SESSION;
 
     ipc_logic_cow_connect_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
     if (!payload) {
-        LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_CONNECT payload.", label);
+        LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_SESSION payload.", label);
         CLOSE_IPC_PROTOCOL(pool, &p);
         return result;
     }

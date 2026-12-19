@@ -97,8 +97,9 @@ typedef enum {
 
 typedef enum {
 	CCN_UNKNOWN = (uint8_t)0x00,
-    CCN_AB_TIMESYNC = (uint8_t)0x01
-} cowconn_type_t;
+    CCN_AB_TIMESYNC = (uint8_t)0x01,
+    CDCN_AB_TIMESYNC = (uint8_t)0x02
+} cowsession_type_t;
 
 typedef enum {
     NODEKEYS = (uint8_t)0x00

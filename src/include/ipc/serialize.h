@@ -77,8 +77,8 @@ static inline size_t calculate_ipc_payload_fixed_size(const char *label, ipc_pro
                                            payload_fixed_size = IPC_LOGIC_MASTER_TIMESYNC_SIZE;
                                            break;
                                        }
-        case IPC_LOGIC_COW_CONNECT: {
-                                         payload_fixed_size = IPC_LOGIC_COW_CONNECT_SIZE;
+        case IPC_LOGIC_COW_SESSION: {
+                                         payload_fixed_size = IPC_LOGIC_COW_SESSION_SIZE;
                                          break;
                                      }
         case IPC_MASTER_LOGIC_IDCONN: {
@@ -274,7 +274,7 @@ static inline ssize_t_status_t ipc_serialize(const char *label, oritlsf_pool_t *
         case IPC_LOGIC_MASTER_TIMESYNC:
             result_pyld = ipc_serialize_logic_master_timesync(label, p->payload.ipc_logic_master_timesync, current_buffer, buffer_size, &offset);
             break;
-        case IPC_LOGIC_COW_CONNECT:
+        case IPC_LOGIC_COW_SESSION:
             result_pyld = ipc_serialize_logic_cow_connect(label, p->payload.ipc_logic_cow_connect, current_buffer, buffer_size, &offset);
             break;
         case IPC_MASTER_LOGIC_IDCONN:

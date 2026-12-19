@@ -47,7 +47,7 @@ static inline status_t ipc_deserialize_master_logic_idconn(const char *label, ip
     ipc_master_logic_idconn_t *payload = p->payload.ipc_master_logic_idconn;
     const uint8_t *cursor = buffer + *offset;
     payload->operation_type = (idcop_type_t)*cursor++;
-    payload->connection_type = (cowconn_type_t)*cursor++;
+    payload->connection_type = (cowsession_type_t)*cursor++;
     uint64_t id_connection_be;
     memcpy(&id_connection_be, cursor, sizeof(id_connection_be));
     payload->id_connection = be64toh(id_connection_be);

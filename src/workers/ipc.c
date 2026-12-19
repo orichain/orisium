@@ -170,7 +170,7 @@ status_t handle_workers_ipc_event(worker_context_t *worker_ctx, void **worker_se
                             }
                             break;
                         }
-                        case IPC_LOGIC_COW_CONNECT: {
+                        case IPC_LOGIC_COW_SESSION: {
                             if (handle_workers_ipc_cow_connect(worker_ctx, worker_sessions, &ircvdi) != SUCCESS) {
                                 return FAILURE;
                             }

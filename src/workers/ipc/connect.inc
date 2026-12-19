@@ -15,7 +15,7 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
     uint8_t slot_found;
     uint64_t id_connection;
     const struct sockaddr_in6 *remote_addr;
-    if (received_protocol->type != IPC_LOGIC_COW_CONNECT) {
+    if (received_protocol->type != IPC_LOGIC_COW_SESSION) {
         LOG_ERROR("%sInvalid COW connect protocol %u.", worker_ctx->label, (unsigned)received_protocol->type);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_IPYLD;
