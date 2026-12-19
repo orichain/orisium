@@ -123,12 +123,6 @@ status_t handle_master_ipc_event(const char *label, master_context_t *master_ctx
                             }
                             break;
                         }
-                        case IPC_WORKER_MASTER_DISCONNECT: {
-                            if (handle_master_ipc_worker_master_disconnect(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
-                                return FAILURE;
-                            }
-                            break;
-                        }
                         case IPC_WORKER_MASTER_INFO: {
                             if (handle_master_ipc_info(label, master_ctx, rcvd_wot, rcvd_index, security, &ircvdi) != SUCCESS) {
                                 return FAILURE;
