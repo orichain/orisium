@@ -59,6 +59,11 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         calculate_oricle_double(worker_ctx->label, &worker_ctx->oritlsf_pool, "[RETRY AB]",
                 entry->retry, (double)entry->metrics->try_count, ((double)MAX_RETRY_CNT * (double)2));
     }
+    if (update->rtt > 0.0 && update->rtt < 1e300) {
+        entry->metrics->rtt = update->rtt;
+        calculate_oricle_double(worker_ctx->label, &worker_ctx->oritlsf_pool, "[RTT AB]",
+                entry->rtt, entry->metrics->rtt, ((double)MAX_RTT_SEC * (double)1e9 * (double)2));
+    }
     if (entry->id_connection != previous_id &&
         worker_master_logic_logic_listab(worker_ctx, LOP_EDIT, &entry->remote_addr,
                 entry->metrics, entry->id_connection) != SUCCESS) {

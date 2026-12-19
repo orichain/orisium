@@ -40,6 +40,10 @@ static inline status_t worker_apply_logic_logic_listab(worker_context_t *ctx, co
     };
     calculate_oricle_double(ctx->label, &ctx->oritlsf_pool, "[RETRY AB]",
             entry->retry, (double)update->try_count, ((double)MAX_RETRY_CNT * (double)2));
+    if (update->rtt > 0.0 && update->rtt < 1e300) {
+        calculate_oricle_double(ctx->label, &ctx->oritlsf_pool, "[RTT AB]",
+                entry->rtt, entry->metrics->rtt, ((double)MAX_RTT_SEC * (double)1e9 * (double)2));
+    }
     return SUCCESS;
 }
 

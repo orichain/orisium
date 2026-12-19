@@ -7,7 +7,7 @@
 #include "utilities.h"
 
 enum {
-    IPC_MASTER_LOGIC_IDCONN_SIZE = 2 * sizeof(uint8_t) + sizeof(uint64_t) + SOCKADDR_IN6_SIZE + 3 * sizeof(uint8_t)
+    IPC_MASTER_LOGIC_IDCONN_SIZE = 2 * sizeof(uint8_t) + sizeof(uint64_t) + SOCKADDR_IN6_SIZE + 3 * sizeof(uint8_t) + DOUBLE_ARRAY_SIZE
 };
 
 static inline bool ipc_master_logic_idconn_valid(const ipc_master_logic_idconn_t *payload) {
@@ -34,6 +34,7 @@ static inline status_t ipc_serialize_master_logic_idconn(const char *label, cons
     *cursor++ = (uint8_t)payload->src_wot;
     *cursor++ = payload->src_index;
     *cursor++ = payload->src_session_index;
+    double_to_uint8_be(payload->rtt, cursor);
     *offset += IPC_MASTER_LOGIC_IDCONN_SIZE;
     return SUCCESS;
 }
@@ -58,6 +59,7 @@ static inline status_t ipc_deserialize_master_logic_idconn(const char *label, ip
     payload->src_wot = (worker_type_t)*cursor++;
     payload->src_index = *cursor++;
     payload->src_session_index = *cursor++;
+    payload->rtt = uint8_be_to_double(cursor);
     if (!ipc_master_logic_idconn_valid(payload)) {
         LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_IDCONN payload.", label);
         return FAILURE_IPYLD;

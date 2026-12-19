@@ -173,6 +173,7 @@ typedef struct {
     worker_type_t src_wot;
 	uint8_t src_index;
 	uint8_t src_session_index;
+	double rtt;
 } ipc_master_logic_idconn_t;
 
 typedef struct {
