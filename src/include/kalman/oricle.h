@@ -151,6 +151,9 @@ static inline void calculate_oricle_double(const char *label, oritlsf_pool_t *po
     if (max_value != 0.0) {
         if (value > max_value) value = max_value;
     }
+    if (desc && (strcmp(desc, "[RETRY AB]") == 0 || strcmp(desc, "[RTT AB]") == 0)) {
+        LOG_INFO("%s[%s]Sampel: %.2f", label, desc, value);
+    }
     if (!o->kalman_filter.is_initialized) {
         if (o->kalman_initialized_count == 0) {
             o->temp_ewma_value = value;
