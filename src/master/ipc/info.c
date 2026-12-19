@@ -43,7 +43,8 @@ status_t handle_master_ipc_info(const char *label, master_context_t *master_ctx,
                         return FAILURE;
                     }
                     master_cow_c_session_t *cow_session = &master_ctx->cow_c_session[(rcvd_index * MAX_CONNECTION_PER_COW_WORKER) + iinfoi->session_index];
-                    if (cow_session->in_use && cow_session->logic_index < MAX_LOGIC_WORKERS) {
+                    if (cow_session->in_use && cow_session->connection_type == CCN_AB_TIMESYNC &&
+                        cow_session->logic_index < MAX_LOGIC_WORKERS) {
                         const ipc_master_logic_idconn_t idconn = {
                             .operation_type = IOP_DELETE,
                             .connection_type = cow_session->connection_type,
