@@ -42,6 +42,10 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
 
     ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
     ipc_logic_cow_connect_t request = *received->payload.ipc_logic_cow_connect;
+    if (calculate_avgtt(label, master_ctx, rcvd_wot, rcvd_index) != SUCCESS) {
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
+        return FAILURE;
+    }
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
     if (rcvd_wot != LOGIC || rcvd_index >= MAX_LOGIC_WORKERS ||
         request.src_wot != LOGIC || request.src_index != rcvd_index ||
