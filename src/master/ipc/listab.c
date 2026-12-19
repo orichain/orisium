@@ -81,9 +81,9 @@ status_t handle_worker_ipc_logic_logic_listab(const char *label, master_context_
 
     ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
     const ipc_logic_logic_listab_t *update = received->payload.ipc_logic_logic_listab;
-    if (rcvd_wot != LOGIC || rcvd_index >= MAX_LOGIC_WORKERS || update->src_wot != LOGIC ||
-        update->src_index != rcvd_index || update->dst_wot != LOGIC ||
-        update->dst_index >= MAX_LOGIC_WORKERS || update->dst_index == rcvd_index) {
+    if (rcvd_wot != LOGIC || update->src_wot != LOGIC || update->src_index != rcvd_index ||
+        update->dst_wot != LOGIC || update->dst_index >= MAX_LOGIC_WORKERS ||
+        update->dst_index == rcvd_index) {
         LOG_ERROR("%sInvalid LISTAB broadcast route.", label);
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
         return FAILURE_IPYLD;

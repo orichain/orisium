@@ -47,7 +47,7 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
         return FAILURE;
     }
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
-    if (rcvd_wot != LOGIC || rcvd_index >= MAX_LOGIC_WORKERS ||
+    if (rcvd_wot != LOGIC ||
         request.src_wot != LOGIC || request.src_index != rcvd_index ||
         request.src_session_index != 0xff || request.dst_wot != COW ||
         request.dst_index != 0xff || request.dst_session_index != 0xff ||
