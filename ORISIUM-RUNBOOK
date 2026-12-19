@@ -1,6 +1,6 @@
 # Orisium — Status pengembangan
 
-Snapshot 19 Desember 2026. Acuan: `origin/main` pada `9299550`.
+Snapshot 19 Desember 2026. Acuan: `origin/main` pada `cfddd43`.
 
 ## Sudah masuk ke acuan
 
@@ -57,6 +57,17 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `9299550`.
 - `9c1b798`: LOGIC meminta `cow_connect` baru hanya saat
   `IOP_DELETE_TIMEOUT`; master tetap memilih COW terbaik.
 - `9299550`: tugas LOGIC dihitung saat `IDCONN` dikirim.
+- `d1ce5d6`: parameter dan field timestamp Kalman diganti ke `_ns` agar sesuai
+  sumber `get_monotonic_time_ns()`.
+- `866d3d1`: `ipc_master_logic_listab_t` membawa state estimator; satu FAM berisi
+  sampel retry lalu rtt, dengan panjang masing-masing.
+- `d996a6c`: struct estimator `rtt`/`retry` antrean AB dibebaskan saat cleanup,
+  bukan hanya array sampel internalnya.
+- `de6b89f`: `worker_master_logic_cow_connect()` menaikkan `try_count` AB dan
+  menyiarkannya lewat `LOP_EDIT` setelah permintaan berhasil dikirim.
+- `0de944d`: `try_count` AB diturunkan saat `IDCONN ADD` sebelum siaran.
+- `cfddd43`: `try_count` menjadi sampel estimator Kalman retry di LOGIC asal,
+  LOGIC penerima LISTAB, dan snapshot master.
 
 ## Perubahan yang menyertai catatan ini
 
@@ -69,10 +80,10 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `9299550`.
 
 ## Belum tersambung
 
-- `metrics`, `healthy`, dan `avgtt` belum diinisialisasi pada entri antrean.
-  Handler heartbeat/ACK COW dan SIO belum memperbarui metrik per AB.
-- Antrean menyimpan alamat; pemilihan atau rotasi koneksi dari antrean belum
-  terhubung ke alur koneksi Orilink.
+- Estimator `rtt` per AB belum diberi sampel; baru estimator `retry` yang
+  menerima `try_count`.
+- Rotasi AB saat reconnect sudah berjalan, tetapi pemilihan AB terbaik
+  (`select_best_ab`) belum memakai hasil estimator.
 - Looping jobdesk berikutnya setelah koneksi pulih belum ada; saat ini LOGIC
   hanya meminta ulang `cow_connect` untuk AB yang sama.
 - Penutup `calculate_avgtt` untuk jalur `IDCONN ADD` belum ada, sehingga
@@ -98,13 +109,14 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `9299550`.
 ## Sinkronisasi LISTAB antar-LOGIC
 
 - `IPC_LOGIC_LOGIC_LISTAB` (`0xf4`) membawa satu operasi `LOP_ADD`, `LOP_EDIT`,
-  atau `LOP_DELETE`, alamat AB, dan nilai `node_metrics_t`. Estimator
-  `healthy` dan `avgtt` tetap lokal.
+  atau `LOP_DELETE`, alamat AB, `id_connection`, dan `node_metrics_t`
+  (`try_count`, `rtt`). Estimator `retry`/`rtt` per AB tetap lokal.
 - Sesudah pemuatan genesis dan penyampaian jabatan, LOGIC pengirim
   menyiarkan `LOP_ADD` untuk setiap entri. Master meneruskan perubahan ke
   seluruh LOGIC lain tanpa menghitung `avgtt` atau mencatat tugas baru.
-- Setiap LOGIC penerima menyimpan salinan metriknya sendiri. Pengirim
-  heartbeat/ACK belum menerbitkan `LOP_EDIT` atau `LOP_DELETE`.
+- Setiap LOGIC penerima menyimpan salinan metriknya sendiri dan memberi sampel
+  `try_count` ke estimator retry-nya. Pengirim heartbeat/ACK belum menerbitkan
+  `LOP_EDIT` atau `LOP_DELETE`.
 
 ## Autentikasi AB di Orilink
 
@@ -112,8 +124,10 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `9299550`.
   dengan `sgn_privatekey` dari nodekeys; kunci di-zeroize setelah dipakai.
 - COW mencocokkan alamat peer dengan `genesis_ab_entries`, lalu memverifikasi
   tanda tangan memakai `pksgn_ab*`. Alamat yang tidak terdaftar ditolak.
-- Verifikasi hanya untuk `connection_type == CCN_AB_TIMESYNC`. Autentikasi baru
-  satu arah: COW belum membuktikan identitasnya ke AB.
+- Verifikasi hanya untuk `connection_type == CCN_AB_TIMESYNC`. Autentikasi
+  memang satu arah: AB adalah pintu masuk, jadi hanya AB yang membuktikan
+  identitasnya; identitas pemakai data diverifikasi di lapisan data dengan
+  `pksgn`.
 - Biaya SQIsign sign + verify sekitar 100 ms di VM ini. Sampel `HELLO4` ikut
   masuk estimator RTT, sehingga prediksi awal tinggi dan turun saat sampel
   heartbeat berikutnya masuk.
@@ -124,6 +138,16 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `9299550`.
   keduanya. Perubahan IP berarti mengubah genesis, menandatangani ulang dengan
   kunci IRJEN, lalu membangun dan men-deploy binary baru.
 - Snapshot master bersifat runtime dan tidak disimpan ke `dataab`.
+
+## Metrik AB dan estimator
+
+- `node_metrics_t` berisi `try_count` dan `rtt`; `orilink_ab_queue_t` menyimpan
+  estimator Kalman `retry` dan `rtt` per AB.
+- `try_count` naik setiap `cow_connect` berhasil dan turun saat `IDCONN ADD`.
+  Nilai itu menjadi sampel estimator retry di LOGIC asal, LOGIC penerima
+  LISTAB, dan snapshot master.
+- Nilai sampel dibatasi `MAX_RETRY_CNT * 2`; prediksi juga dipotong di batas
+  yang sama.
 
 ## Restore worker yang respawn
 
@@ -137,8 +161,9 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `9299550`.
 
 ## Diskonek dan reconnect AB
 
-- Timeout COW mengirim `IDCONN DELETE`; LOGIC mereset entri AB, menyiarkan
-  `LOP_EDIT`, lalu meminta `cow_connect` lagi tanpa batas percobaan.
+- Timeout COW mengirim `IDCONN DELETE`; LOGIC penerima dipilih master, mereset
+  entri AB, menyiarkan `LOP_EDIT`, lalu meminta `cow_connect` lagi tanpa batas
+  percobaan.
 - Master memilih COW terbaik untuk setiap percobaan, sehingga percobaan
   bergiliran antar COW saat AB tidak tersedia.
 - Uji runtime: dengan ab0 mati, COW 0..5 timeout tiap ~15 detik; setelah ab0
