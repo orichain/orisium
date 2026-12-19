@@ -82,6 +82,18 @@ typedef struct {
     struct sockaddr_in6 remote_addr;
 } master_cow_c_session_t;
 
+typedef struct master_disconnect_ack_entry_t {
+    uint64_t id_connection;
+    struct sockaddr_in6 remote_addr;
+    uint8_t *ack_data;
+    uint16_t ack_len;
+    uint64_t stored_time_ns;
+    struct master_disconnect_ack_entry_t *next;
+} master_disconnect_ack_entry_t;
+
+#define MASTER_DISCONNECT_ACK_TTL_NS 300000000000ULL
+#define MASTER_DISCONNECT_ACK_MAX 64
+
 typedef struct {
     //----------------------------------------------------------------------
     int master_pid;
@@ -104,6 +116,7 @@ typedef struct {
     uint8_t first_start;
     uint64_t next_timesync_deadline;
     orilink_ab_queue_t *orilink_ab_queue_head;
+    master_disconnect_ack_entry_t *disconnect_ack_head;
     orilink_ab_queue_t *orilink_ab_queue_tail;
     //----------------------------------------------------------------------
     bool all_workers_is_ready;
@@ -168,6 +181,11 @@ status_t calculate_avgtt(const char *label, master_context_t *master_ctx, worker
 status_t check_workers_healthy(const char *label, master_context_t *master_ctx);
 status_t recreate_worker(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index);
 status_t restore_worker_state(const char *label, master_context_t *master_ctx, worker_type_t wot, uint8_t index);
+void master_disconnect_ack_store(const char *label, master_context_t *master_ctx, uint64_t id_connection,
+        const struct sockaddr_in6 *remote_addr, const uint8_t *data, uint16_t len);
+status_t master_disconnect_ack_reply(const char *label, master_context_t *master_ctx,
+        uint64_t id_connection, const struct sockaddr_in6 *remote_addr);
+void master_disconnect_ack_cleanup(master_context_t *master_ctx);
 status_t handle_master_ipc_hello1(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, const char *worker_name, int *worker_uds_fd, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_master_ipc_hello2(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, worker_rekeying_t *rekeying, const char *worker_name, int *worker_uds_fd, ipc_raw_protocol_t_status_t *ircvdi);
 status_t handle_master_ipc_heartbeat(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi);

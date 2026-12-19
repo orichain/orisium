@@ -324,6 +324,7 @@ status_t setup_master(const char *label, master_context_t *master_ctx) {
     master_ctx->first_start = 1;
     master_ctx->next_timesync_deadline = 0;
     master_ctx->orilink_ab_queue_head = NULL;
+    master_ctx->disconnect_ack_head = NULL;
     master_ctx->orilink_ab_queue_tail = NULL;
     master_ctx->is_rekeying = false;
     master_ctx->all_workers_is_ready = false;

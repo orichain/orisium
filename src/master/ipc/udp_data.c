@@ -86,6 +86,14 @@ status_t handle_master_ipc_udp_data(const char *label, master_context_t *master_
         return send_result.status;
     } else {
         LOG_DEBUG("%sSent send_orilink_raw_protocol_packet.", label);
+        if (orilink_protocol == (uint8_t)ORILINK_DISCONNECT_ACK && rcvd_wot == SIO &&
+            rcvd_index < MAX_SIO_WORKERS && session_index < MAX_CONNECTION_PER_SIO_WORKER) {
+            master_sio_c_session_t *sio_session = &master_ctx->sio_c_session[(rcvd_index * MAX_CONNECTION_PER_SIO_WORKER) + session_index];
+            if (sio_session->in_use) {
+                master_disconnect_ack_store(label, master_ctx, sio_session->id_connection,
+                        &sio_session->remote_addr, iudpi->data, iudpi->len);
+            }
+        }
     }
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
     master_worker_udp_data_ack(
