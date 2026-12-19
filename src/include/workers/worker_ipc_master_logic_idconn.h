@@ -9,29 +9,31 @@
 #include <arpa/inet.h>
 
 static inline status_t handle_worker_master_logic_idconn(worker_context_t *worker_ctx, ipc_raw_protocol_t_status_t *ircvdi) {
-    ipc_protocol_t_status_t deserialized = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
-            worker_ctx->aes_key, worker_ctx->remote_nonce, &worker_ctx->remote_ctr,
-            ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n);
-    CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
-    if (deserialized.status != SUCCESS) {
+    ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(worker_ctx->label, &worker_ctx->oritlsf_pool,
+                                                                  worker_ctx->aes_key, worker_ctx->remote_nonce, &worker_ctx->remote_ctr,
+                                                                  ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n
+                                                                  );
+    if (deserialized_ircvdi.status != SUCCESS) {
         LOG_ERROR("%sFailed to deserialize IPC_MASTER_LOGIC_IDCONN.", worker_ctx->label);
-        return deserialized.status;
+        CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+        return deserialized_ircvdi.status;
     }
+    CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
 
-    ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
-    const ipc_master_logic_idconn_t *update = received->payload.ipc_master_logic_idconn;
-    if (*worker_ctx->wot != LOGIC || !update ||
+    ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
+    const ipc_master_logic_idconn_t *update = received_protocol->payload.ipc_master_logic_idconn;
+    if (*worker_ctx->wot != LOGIC ||
         update->src_wot != COW || update->src_index >= MAX_COW_WORKERS ||
         update->src_session_index >= MAX_CONNECTION_PER_COW_WORKER) {
         LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_IDCONN route.", worker_ctx->label);
-        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_IPYLD;
     }
 
     orilink_ab_queue_t *entry = orilink_find_ab_queue(worker_ctx->orilink_ab_queue_head, &update->remote_addr);
     if (!entry) {
         LOG_ERROR("%sIPC_MASTER_LOGIC_IDCONN untuk AB yang tidak ada di antrean.", worker_ctx->label);
-        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
+        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_NOTFOUND;
     }
 
@@ -44,6 +46,11 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
                 (unsigned)ntohs(update->remote_addr.sin6_port),
                 (unsigned long long)update->id_connection,
                 (unsigned)update->src_index, (unsigned)update->src_session_index);
+        if (entry->metrics->try_count > 0) {
+            entry->metrics->try_count--;
+            calculate_oricle_double(worker_ctx->label, &worker_ctx->oritlsf_pool, "[RETRY AB]",
+                    entry->retry, (double)entry->metrics->try_count, ((double)MAX_RETRY_CNT * (double)2));
+        }
     } else {
         LOG_INFO("%sIDCONN DELETE AB port %u id %llu dari COW %u/%u.", worker_ctx->label,
                 (unsigned)ntohs(update->remote_addr.sin6_port),
@@ -52,11 +59,6 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         entry->id_connection = UINT64_MAX;
         entry->cow_index = 0xff;
         entry->cow_session_index = 0xff;
-    }
-    if (update->operation_type == IOP_ADD && entry->metrics->try_count > 0) {
-        entry->metrics->try_count--;
-        calculate_oricle_double(worker_ctx->label, &worker_ctx->oritlsf_pool, "[RETRY AB]",
-                entry->retry, (double)entry->metrics->try_count, ((double)MAX_RETRY_CNT * (double)2));
     }
     if (update->rtt > 0.0 && update->rtt < 1e300) {
         entry->metrics->rtt = update->rtt;
@@ -108,8 +110,7 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         if (worker_master_logic_cow_disconnect(worker_ctx, entry) != SUCCESS) {
             LOG_ERROR("%sGagal meminta diskonek AB.", worker_ctx->label);
         }
-    }
-    if (update->operation_type == IOP_DELETE_TIMEOUT) {
+    } else if (update->operation_type == IOP_DELETE_TIMEOUT) {
         orilink_ab_queue_t *next = entry->next ? entry->next : worker_ctx->orilink_ab_queue_head;
         if (next) {
             char ip_str[INET6_ADDRSTRLEN];
@@ -122,7 +123,7 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
             }
         }
     }
-    CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received);
+    CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
     return SUCCESS;
 }
 

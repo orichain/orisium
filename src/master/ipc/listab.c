@@ -26,8 +26,9 @@ static status_t relay_logic_logic_listab(const char *label, master_context_t *ma
                 &session->rekeying->rekeying_queue_head, &session->rekeying->rekeying_queue_tail);
         if (queued != SUCCESS) {
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+            return queued;
         }
-        return queued;
+        return SUCCESS;
     }
     worker_security_t *security = session->security;
     ssize_t_status_t sent = send_ipc_protocol_message(label, &master_ctx->oritlsf_pool,
@@ -35,43 +36,6 @@ static status_t relay_logic_logic_listab(const char *label, master_context_t *ma
             worker_uds_fd, session->buffer, cmd.r_ipc_protocol_t);
     CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
     return sent.status;
-}
-
-static status_t apply_master_listab_snapshot(const char *label, master_context_t *master_ctx,
-        const ipc_logic_master_listab_t *update)
-{
-    orilink_ab_queue_t *entry = orilink_find_ab_queue(master_ctx->orilink_ab_queue_head, &update->remote_addr);
-    switch (update->operation_type) {
-        case LOP_ADD:
-        case LOP_EDIT:
-            if (!entry) {
-                if (update->operation_type == LOP_EDIT) {
-                    LOG_ERROR("%sSnapshot edit targets an unknown AB endpoint.", label);
-                    return FAILURE_NOTFOUND;
-                }
-                if (orilink_add_tail_ab_queue(label, &master_ctx->oritlsf_pool, &update->remote_addr,
-                            &master_ctx->orilink_ab_queue_head, &master_ctx->orilink_ab_queue_tail) != SUCCESS) {
-                    return FAILURE;
-                }
-                entry = master_ctx->orilink_ab_queue_tail;
-            }
-            entry->id_connection = update->id_connection;
-            *entry->metrics = (node_metrics_t){
-                .try_count = update->try_count,
-                .rtt = update->rtt,
-            };
-            calculate_oricle_double(label, &master_ctx->oritlsf_pool, "[RETRY AB]",
-                    entry->retry, (double)update->try_count, ((double)MAX_RETRY_CNT * (double)2));
-            return SUCCESS;
-        case LOP_DELETE:
-            if (entry) {
-                orilink_unlink_ab_queue(&master_ctx->orilink_ab_queue_head, &master_ctx->orilink_ab_queue_tail, entry);
-                orilink_free_ab_queue_node(&master_ctx->oritlsf_pool, entry);
-            }
-            return SUCCESS;
-        default:
-            return FAILURE_IPYLD;
-    }
 }
 
 status_t handle_worker_ipc_logic_logic_listab(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
@@ -108,31 +72,67 @@ status_t handle_worker_ipc_logic_logic_listab(const char *label, master_context_
 }
 
 status_t handle_master_ipc_logic_master_listab(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
-    ipc_protocol_t_status_t deserialized = ipc_deserialize(label, &master_ctx->oritlsf_pool,
-            security->aes_key, security->remote_nonce, &security->remote_ctr,
-            ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n);
-    CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
-    if (deserialized.status != SUCCESS) {
+    ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(label, &master_ctx->oritlsf_pool,
+                                                                  security->aes_key, security->remote_nonce, &security->remote_ctr,
+                                                                  ircvdi->r_ipc_raw_protocol_t->recv_buffer, ircvdi->r_ipc_raw_protocol_t->n
+                                                                  );
+    if (deserialized_ircvdi.status != SUCCESS) {
         LOG_ERROR("%sFailed to deserialize IPC_LOGIC_MASTER_LISTAB.", label);
-        return deserialized.status;
+        CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+        return deserialized_ircvdi.status;
     }
-    ipc_protocol_t *received = deserialized.r_ipc_protocol_t;
-    const ipc_logic_master_listab_t *update = received->payload.ipc_logic_master_listab;
-    if (rcvd_wot != LOGIC || rcvd_index >= MAX_LOGIC_WORKERS || update->session_index != 0xff) {
+    CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
+
+    ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
+    const ipc_logic_master_listab_t *update = received_protocol->payload.ipc_logic_master_listab;
+    if (rcvd_wot != LOGIC || update->session_index != 0xff) {
         LOG_ERROR("%sInvalid LOGIC MASTER LISTAB route.", label);
-        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
+        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_IPYLD;
     }
     LOG_INFO("%sLISTAB snapshot received from LOGIC %u: operation %u AB port %u id %llu.",
             label, (unsigned)rcvd_index, (unsigned)update->operation_type,
             (unsigned)ntohs(update->remote_addr.sin6_port),
             (unsigned long long)update->id_connection);
-    status_t status = apply_master_listab_snapshot(label, master_ctx, update);
-    if (status == SUCCESS) {
-        LOG_INFO("%sLISTAB snapshot applied from LOGIC %u: operation %u AB port %u.",
-                label, (unsigned)rcvd_index, (unsigned)update->operation_type,
-                (unsigned)ntohs(update->remote_addr.sin6_port));
+
+    orilink_ab_queue_t *entry = orilink_find_ab_queue(master_ctx->orilink_ab_queue_head, &update->remote_addr);
+    switch (update->operation_type) {
+        case LOP_ADD:
+        case LOP_EDIT:
+            if (!entry) {
+                if (update->operation_type == LOP_EDIT) {
+                    LOG_ERROR("%sSnapshot edit targets an unknown AB endpoint.", label);
+                    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+                    return FAILURE_NOTFOUND;
+                }
+                if (orilink_add_tail_ab_queue(label, &master_ctx->oritlsf_pool, &update->remote_addr,
+                            &master_ctx->orilink_ab_queue_head, &master_ctx->orilink_ab_queue_tail) != SUCCESS) {
+                    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+                    return FAILURE;
+                }
+                entry = master_ctx->orilink_ab_queue_tail;
+            }
+            entry->id_connection = update->id_connection;
+            *entry->metrics = (node_metrics_t){
+                .try_count = update->try_count,
+                .rtt = update->rtt,
+            };
+            calculate_oricle_double(label, &master_ctx->oritlsf_pool, "[RETRY AB]",
+                    entry->retry, (double)update->try_count, ((double)MAX_RETRY_CNT * (double)2));
+            break;
+        case LOP_DELETE:
+            if (entry) {
+                orilink_unlink_ab_queue(&master_ctx->orilink_ab_queue_head, &master_ctx->orilink_ab_queue_tail, entry);
+                orilink_free_ab_queue_node(&master_ctx->oritlsf_pool, entry);
+            }
+            break;
+        default:
+            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+            return FAILURE_IPYLD;
     }
-    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received);
-    return status;
+    LOG_INFO("%sLISTAB snapshot applied from LOGIC %u: operation %u AB port %u.",
+            label, (unsigned)rcvd_index, (unsigned)update->operation_type,
+            (unsigned)ntohs(update->remote_addr.sin6_port));
+    CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
+    return SUCCESS;
 }
