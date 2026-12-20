@@ -19,10 +19,10 @@ status_t handle_workers_ipc_udp_data_sio_hello4_ack(worker_context_t *worker_ctx
     }
     //----------------------------------------------------------------------
     if (session->hello4.ack_rcvd) {
-        LOG_DEBUG("%sHello4_Ack Received Already. Ignoring duplicate.", worker_ctx->label);
+        LOG_ERROR("%sHello4_Ack Received Already.", worker_ctx->label);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         CLOSE_ORILINK_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &oudp_datao);
-        return SUCCESS;
+        return FAILURE;
     }
     //----------------------------------------------------------------------
     status_t rhd = orilink_read_header(worker_ctx->label, &worker_ctx->oritlsf_pool, security->mac_key, security->remote_nonce, &security->remote_ctr, oudp_datao);
