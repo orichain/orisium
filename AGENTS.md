@@ -47,6 +47,50 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   daya, dan status yang dikembalikan. Nyatakan perubahan perilaku yang
   diminta dan hasil pemeriksaannya.
 
+## Kewajiban gaya ffb2f3a
+
+- Acuan gaya adalah tree `ffb2f3a` (kode terakhir pemilik):
+  `handle_master_ipc_hello1()` di `src/master/ipc/hello1.c:6-72` (sama persis
+  sampai HEAD), sender `worker_master_hello1()` dan `worker_master_heartbeat()`
+  di `src/include/workers/master_ipc_cmds.h:9` dan `:77`, dispatcher
+  `src/master/ipc.c:30-110`, dan `handle_master_workers_ipc_info()` di
+  `src/include/workers/worker_ipc_info.h:11`. Bila acuan ini bertentangan
+  dengan kode di sekitar perubahan, acuan ini yang menang.
+- Buka setiap handler IPC persis: `deserialized_ircvdi`, lalu `if/else` yang
+  menutup buffer mentah di kedua cabang dengan `LOG_DEBUG ... BERHASIL.` di
+  cabang sukses, lalu `received_protocol`, lalu pointer payload `i...i`
+  (`ihello1i`, `iinfoi`) yang langsung dipakai tanpa cek NULL.
+- Di cabang yang mendeteksi kegagalan tulis berurutan: `LOG_ERROR`, `CLOSE_*`,
+  lalu `return`. Jangan menutup paket sebelum statusnya diperiksa (0 kejadian
+  di `ffb2f3a`) dan jangan mengumpulkan status untuk di-return di bawah.
+  Master mengembalikan status deserialize (`hello1.c:14`, `hello2.c:14`);
+  worker mengembalikan `FAILURE` (`worker_ipc_info.h:19`).
+- Jangan memeriksa ulang yang sudah dijamin: di `ffb2f3a` tidak ada satu pun
+  guard `*ctx->wot`, cek `!update`, atau cek batas indeks angka di handler dan
+  sender. Indeks hanya dicek lewat hasil lookup (`session == NULL`,
+  `src/master/ipc.c:39`), bukan angka batas.
+- Sender memakai nama `cmd_result`/`send_result`: prepare gagal → `return
+  FAILURE`; antre gagal → tutup lalu `return FAILURE`; kirim gagal →
+  `LOG_ERROR("Failed to sent ... to Master.")`, tutup, lalu kembalikan
+  `send_result.status`; sukses → `LOG_DEBUG("Sent ... to Master.")`, tutup,
+  `return SUCCESS`. Teks log itu literal milik pemilik, jangan "diperbaiki".
+- Panggil fungsi langsung di syarat `if`; variabel status perantara hanya bila
+  hasilnya dibaca lebih dari sekali (contoh `rhello2` di dispatcher
+  `src/master/ipc.c:91-96` yang diuji dua kali). Jangan membungkus alur dalam
+  fungsi pembantu sekali pakai; `memcpy`/`memset` ditulis langsung.
+- `} else {` selalu menempel (178 berbanding 0 di `ffb2f3a`); `{` di baris
+  sendiri hanya setelah syarat multi-baris (`hello1.c:28-33`,
+  `src/master/ipc.c:51-60`). Tiap `case` memakai blok kurawal sendiri dan
+  `break;` di dalamnya. Loop `for` memakai inkremen prefix `++i`.
+- Log handler dan sender selalu label-first (`"%s..."`); komentar penjelas
+  memakai blok `//------` dan Bahasa Indonesia. Penamaan: `ctx`,
+  `worker_ctx`, `label`, `master_ctx`, hasil `*_result`, payload `i...i`,
+  field hasil `r_*`.
+- Batas acuan yang jujur: larangan one-liner dan spasi-only bukan dari
+  `ffb2f3a` (di sana ada 237 one-liner dan 1184 baris tab, hampir semua di
+  utilitas level rendah), melainkan keputusan pembersihan sesudahnya yang
+  ditegakkan `scripts/check_style.sh`; keduanya tetap berlaku.
+
 ## Validasi pada lapisan IPC
 
 - Pencegahan injeksi pesan adalah tanggung jawab protokol IPC. Endpoint
