@@ -66,9 +66,10 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   Master mengembalikan status deserialize (`hello1.c:14`, `hello2.c:14`);
   worker mengembalikan `FAILURE` (`worker_ipc_info.h:19`).
 - Jangan memeriksa ulang yang sudah dijamin: di `ffb2f3a` tidak ada satu pun
-  guard `*ctx->wot`, cek `!update`, atau cek batas indeks angka di handler dan
-  sender. Indeks hanya dicek lewat hasil lookup (`session == NULL`,
-  `src/master/ipc.c:39`), bukan angka batas.
+  guard `*ctx->wot`, cek `!update`, atau cek batas angka atas indeks dari pesan
+  IPC di handler dan sender. Indeks hanya dicek lewat hasil lookup
+  (`session == NULL`, `src/master/ipc.c:39`), bukan angka batas. Pengecualian
+  yang teramati: guard array event timer (`worker_timer.h:108,157`).
 - Sender memakai nama `cmd_result`/`send_result`: prepare gagal → `return
   FAILURE`; antre gagal → tutup lalu `return FAILURE`; kirim gagal →
   `LOG_ERROR("Failed to sent ... to Master.")`, tutup, lalu kembalikan
@@ -76,12 +77,18 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   `return SUCCESS`. Teks log itu literal milik pemilik, jangan "diperbaiki".
 - Panggil fungsi langsung di syarat `if`; variabel status perantara hanya bila
   hasilnya dibaca lebih dari sekali (contoh `rhello2` di dispatcher
-  `src/master/ipc.c:91-96` yang diuji dua kali). Jangan membungkus alur dalam
-  fungsi pembantu sekali pakai; `memcpy`/`memset` ditulis langsung.
-- `} else {` selalu menempel (178 berbanding 0 di `ffb2f3a`); `{` di baris
-  sendiri hanya setelah syarat multi-baris (`hello1.c:28-33`,
-  `src/master/ipc.c:51-60`). Tiap `case` memakai blok kurawal sendiri dan
-  `break;` di dalamnya. Loop `for` memakai inkremen prefix `++i`.
+  `src/master/ipc.c:91-96` yang diuji dua kali) atau ada kerja wajib
+  (cleanup) antara panggil dan cabang (contoh `st` di `node.h:52-56`).
+  Jangan membungkus alur dalam fungsi pembantu sekali pakai;
+  `memcpy`/`memset` ditulis langsung.
+- `} else {` selalu menempel (178 berbanding 0 di `ffb2f3a`). Di kode IPC
+  handler/dispatcher/sender, `{` di baris sendiri hanya setelah syarat
+  multi-baris (`hello1.c:28-33`, `src/master/ipc.c:51-60`); pembungkus syscall
+  (`async.h:248` dkk) dan helper metrik (`master_workers.c:369`) memakai
+  `{` sebaris — ikuti sekitarnya di sana. Tiap `case` di switch
+  handler/dispatcher memakai blok kurawal sendiri dan `break;` di dalamnya;
+  label boleh menumpuk di atas satu blok, dan dispatch serialize
+  satu-pernyataan (`ipc.h:169-199`) tanpa kurawal dibiarkan.
 - Log handler dan sender selalu label-first (`"%s..."`); komentar penjelas
   memakai blok `//------` dan Bahasa Indonesia. Penamaan: `ctx`,
   `worker_ctx`, `label`, `master_ctx`, hasil `*_result`, payload `i...i`,

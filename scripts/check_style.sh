@@ -64,6 +64,92 @@ if [ -n "$files" ]; then
     fi
 fi
 
+# Paket kirim wajib diperiksa statusnya dulu; jangan tutup sebelum cek
+close_files=$(grep -rl 'CLOSE_IPC_PROTOCOL' src --include='*.h' --include='*.c' --include='*.inc' || true)
+if [ -n "$close_files" ]; then
+    hits=$(awk '
+        /CLOSE_IPC_PROTOCOL/ { close_line = FNR; close_file = FILENAME }
+        {
+            if (close_line && FILENAME == close_file && FNR == close_line + 1 && ($0 ~ /if \(sent\.status/ || $0 ~ /if \(send_result\.status/)) {
+                printf "%s:%d: %s\n", FILENAME, FNR, $0
+            }
+        }
+    ' $close_files)
+    if [ -n "$hits" ]; then
+        printf '%s\n' "$hits" >&2
+        report "CLOSE_IPC_PROTOCOL sebelum status kirim diperiksa"
+    fi
+fi
+
+# } else { selalu menempel; else tidak boleh turun baris sendiri
+else_files=$(grep -rlE '^[ \t]*else \{' src --include='*.h' --include='*.c' --include='*.inc' || true)
+if [ -n "$else_files" ]; then
+    hits=$(awk '
+        {
+            if (FNR == 1) {
+                prev = ""
+            }
+            if ($0 ~ /^[ \t]*else \{/ && prev ~ /\}[ \t]*$/) {
+                printf "%s:%d: %s\n", FILENAME, FNR, $0
+            }
+            prev = $0
+        }
+    ' $else_files)
+    if [ -n "$hits" ]; then
+        printf '%s\n' "$hits" >&2
+        report "else turun baris sendiri: tulis } else { menempel"
+    fi
+fi
+
+# { di baris sendiri hanya boleh setelah syarat if multi-baris
+brace_files=$(grep -rlE '^[ \t]*\{$' src --include='*.h' --include='*.c' --include='*.inc' || true)
+if [ -n "$brace_files" ]; then
+    hits=$(awk '
+        {
+            if (FNR == 1) {
+                prev = ""
+            }
+            if ($0 ~ /^[ \t]*\{[ \t]*$/ && prev ~ /^[ \t]*if \(.*\)[ \t]*$/) {
+                printf "%s:%d: %s\n", FILENAME, FNR, $0
+            }
+            prev = $0
+        }
+    ' $brace_files)
+    if [ -n "$hits" ]; then
+        printf '%s\n' "$hits" >&2
+        report "{ di baris sendiri setelah syarat satu baris: tempelkan ke if"
+    fi
+fi
+
+# Penamaan bukaan handler: pemanggil ipc_deserialize memakai deserialized_ircvdi
+hits=""
+for f in $(grep -rl 'ipc_deserialize(' src --include='*.h' --include='*.c' --include='*.inc' || true); do
+    case "$f" in
+        src/include/ipc/deserialize.h) continue ;;
+    esac
+    if ! grep -q 'deserialized_ircvdi' "$f"; then
+        hits="$hits
+$f"
+    fi
+    if ! grep -q 'received_protocol' "$f"; then
+        hits="$hits
+$f: tanpa received_protocol"
+    fi
+done
+hits=$(printf '%s' "$hits" | sed '/^$/d')
+if [ -n "$hits" ]; then
+    printf '%s\n' "$hits" >&2
+    report "pemanggil ipc_deserialize tanpa nama deserialized_ircvdi/received_protocol"
+fi
+
+# Log handler dan sender selalu label-first ("%s...")
+hits=$(grep -rnE 'LOG_(ERROR|INFO|WARN|DEBUG)\("' src/master/ipc src/include/workers src/workers/ipc src/workers/orilink \
+        --include='*.h' --include='*.c' --include='*.inc' | grep -v 'LOG_[A-Z]*("%s' || true)
+if [ -n "$hits" ]; then
+    printf '%s\n' "$hits" >&2
+    report "log handler/sender tanpa label di awal: pakai \"%s...\""
+fi
+
 if [ "$fail" -ne 0 ]; then
     exit 1
 fi
