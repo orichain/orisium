@@ -91,27 +91,25 @@ static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_cow_connect(
         uint8_t session_index,
         cowsession_type_t connection_type,
         uint64_t id_connection,
-        const struct sockaddr_in6 *remote_addr) {
-    ipc_protocol_t_status_t result = { .status = FAILURE };
-    if (!remote_addr || remote_addr->sin6_family != AF_INET6) {
-        LOG_ERROR("%sInvalid IPC_LOGIC_COW_SESSION payload.", label);
+        const struct sockaddr_in6 *remote_addr
+        )
+{
+    ipc_protocol_t_status_t result;
+    result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
+    result.status = FAILURE;
+    if (!result.r_ipc_protocol_t) {
+        LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
         return result;
     }
-    ipc_protocol_t *p = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*p));
-    if (!p) {
-        LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_SESSION protocol.", label);
-        return result;
-    }
-    p->version[0] = IPC_VERSION_MAJOR;
-    p->version[1] = IPC_VERSION_MINOR;
-    p->wot = wot;
-    p->index = index;
-    p->type = IPC_LOGIC_COW_SESSION;
-
-    ipc_logic_cow_session_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+    result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
+    result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
+    result.r_ipc_protocol_t->wot = wot;
+    result.r_ipc_protocol_t->index = index;
+    result.r_ipc_protocol_t->type = IPC_LOGIC_COW_SESSION;
+    ipc_logic_cow_session_t *payload = (ipc_logic_cow_session_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_logic_cow_session_t));
     if (!payload) {
-        LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_SESSION payload.", label);
-        CLOSE_IPC_PROTOCOL(pool, &p);
+        LOG_ERROR("%sFailed to allocate ipc_logic_cow_session_t payload. %s", label, strerror(errno));
+        CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
         return result;
     }
     payload->src_wot = src_wot;
@@ -123,9 +121,8 @@ static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_cow_connect(
     payload->session_index = session_index;
     payload->connection_type = connection_type;
     payload->id_connection = id_connection;
-    payload->remote_addr = *remote_addr;
-    p->payload.ipc_logic_cow_session = payload;
-    result.r_ipc_protocol_t = p;
+    memcpy(&payload->remote_addr, remote_addr, SOCKADDR_IN6_SIZE);
+    result.r_ipc_protocol_t->payload.ipc_logic_cow_session = payload;
     result.status = SUCCESS;
     return result;
 }

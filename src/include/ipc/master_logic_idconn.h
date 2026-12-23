@@ -76,32 +76,48 @@ static inline status_t ipc_deserialize_master_logic_idconn(const char *label, ip
     return SUCCESS;
 }
 
-static inline ipc_protocol_t_status_t ipc_prepare_cmd_master_logic_idconn(const char *label, oritlsf_pool_t *pool, worker_type_t wot, uint8_t index, const ipc_master_logic_idconn_t *update) {
-    ipc_protocol_t_status_t result = { .status = FAILURE };
-    if (!update || !ipc_master_logic_idconn_valid(update)) {
-        LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_IDCONN payload.", label);
+static inline ipc_protocol_t_status_t ipc_prepare_cmd_master_logic_idconn(
+        const char *label,
+        oritlsf_pool_t *pool,
+        worker_type_t wot,
+        uint8_t index,
+        idcop_type_t operation_type,
+        cowsession_type_t connection_type,
+        uint64_t id_connection,
+        const struct sockaddr_in6 *remote_addr,
+        worker_type_t src_wot,
+        uint8_t src_index,
+        uint8_t src_session_index,
+        double rtt
+        )
+{
+    ipc_protocol_t_status_t result;
+    result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
+    result.status = FAILURE;
+    if (!result.r_ipc_protocol_t) {
+        LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
         return result;
     }
-    ipc_protocol_t *p = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*p));
-    if (!p) {
-        LOG_ERROR("%sFailed to allocate IPC_MASTER_LOGIC_IDCONN protocol.", label);
-        return result;
-    }
-    p->version[0] = IPC_VERSION_MAJOR;
-    p->version[1] = IPC_VERSION_MINOR;
-    p->wot = wot;
-    p->index = index;
-    p->type = IPC_MASTER_LOGIC_IDCONN;
-
-    ipc_master_logic_idconn_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+    result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
+    result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
+    result.r_ipc_protocol_t->wot = wot;
+    result.r_ipc_protocol_t->index = index;
+    result.r_ipc_protocol_t->type = IPC_MASTER_LOGIC_IDCONN;
+    ipc_master_logic_idconn_t *payload = (ipc_master_logic_idconn_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_master_logic_idconn_t));
     if (!payload) {
-        LOG_ERROR("%sFailed to allocate IPC_MASTER_LOGIC_IDCONN payload.", label);
-        CLOSE_IPC_PROTOCOL(pool, &p);
+        LOG_ERROR("%sFailed to allocate ipc_master_logic_idconn_t payload. %s", label, strerror(errno));
+        CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
         return result;
     }
-    *payload = *update;
-    p->payload.ipc_master_logic_idconn = payload;
-    result.r_ipc_protocol_t = p;
+    payload->operation_type = operation_type;
+    payload->connection_type = connection_type;
+    payload->id_connection = id_connection;
+    memcpy(&payload->remote_addr, remote_addr, SOCKADDR_IN6_SIZE);
+    payload->src_wot = src_wot;
+    payload->src_index = src_index;
+    payload->src_session_index = src_session_index;
+    payload->rtt = rtt;
+    result.r_ipc_protocol_t->payload.ipc_master_logic_idconn = payload;
     result.status = SUCCESS;
     return result;
 }

@@ -52,28 +52,28 @@ static inline status_t ipc_deserialize_worker_master_disconnect(const char *labe
 }
 
 static inline ipc_protocol_t_status_t ipc_prepare_cmd_worker_master_disconnect(const char *label, oritlsf_pool_t *pool, worker_type_t wot, uint8_t index, uint8_t session_index, uint64_t try_count, double rtt) {
-    ipc_protocol_t_status_t result = { .status = FAILURE };
-    ipc_protocol_t *p = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*p));
-    if (!p) {
-        LOG_ERROR("%sFailed to allocate IPC_WORKER_MASTER_DISCONNECT protocol.", label);
+    ipc_protocol_t_status_t result;
+    result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
+    result.status = FAILURE;
+    if (!result.r_ipc_protocol_t) {
+        LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
         return result;
     }
-    p->version[0] = IPC_VERSION_MAJOR;
-    p->version[1] = IPC_VERSION_MINOR;
-    p->wot = wot;
-    p->index = index;
-    p->type = IPC_WORKER_MASTER_DISCONNECT;
-    ipc_worker_master_disconnect_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+    result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
+    result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
+    result.r_ipc_protocol_t->wot = wot;
+    result.r_ipc_protocol_t->index = index;
+    result.r_ipc_protocol_t->type = IPC_WORKER_MASTER_DISCONNECT;
+    ipc_worker_master_disconnect_t *payload = (ipc_worker_master_disconnect_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_worker_master_disconnect_t));
     if (!payload) {
-        LOG_ERROR("%sFailed to allocate IPC_WORKER_MASTER_DISCONNECT payload.", label);
-        CLOSE_IPC_PROTOCOL(pool, &p);
+        LOG_ERROR("%sFailed to allocate ipc_worker_master_disconnect_t payload. %s", label, strerror(errno));
+        CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
         return result;
     }
     payload->session_index = session_index;
     payload->try_count = try_count;
     payload->rtt = rtt;
-    p->payload.ipc_worker_master_disconnect = payload;
-    result.r_ipc_protocol_t = p;
+    result.r_ipc_protocol_t->payload.ipc_worker_master_disconnect = payload;
     result.status = SUCCESS;
     return result;
 }

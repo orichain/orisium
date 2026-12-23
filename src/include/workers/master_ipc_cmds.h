@@ -459,20 +459,25 @@ static inline status_t worker_master_jabatan_jobdesk(worker_context_t *ctx, work
     return SUCCESS;
 }
 
-static inline status_t worker_master_snapshot_timesync(worker_context_t *ctx) {
-    const ipc_logic_master_timesync_t update = {
-        .session_index = 0xff,
-        .first_start = ctx->first_start,
-        .next_timesync_deadline = ctx->next_timesync_deadline,
-    };
+static inline status_t worker_master_snapshot_timesync(
+        worker_context_t *ctx,
+        uint8_t session_index,
+        uint8_t first_start,
+        uint64_t next_timesync_deadline) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_master_timesync(
-            ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &update);
+            ctx->label,
+            &ctx->oritlsf_pool,
+            *ctx->wot,
+            *ctx->index,
+            session_index,
+            first_start,
+            next_timesync_deadline
+            );
     if (cmd_result.status != SUCCESS) {
         return FAILURE;
     }
     if (ctx->is_rekeying) {
-        if (ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
-                ctx->master_uds_fd, ctx->buffer, cmd_result.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail) != SUCCESS) {
+        if (ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index, ctx->master_uds_fd, ctx->buffer, cmd_result.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail) != SUCCESS) {
             CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
         }
@@ -492,8 +497,9 @@ static inline status_t worker_master_snapshot_timesync(worker_context_t *ctx) {
             LOG_ERROR("%sFailed to sent worker_master_snapshot_timesync to Master.", ctx->label);
             CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return send_result.status;
+        } else {
+            LOG_DEBUG("%sSent worker_master_snapshot_timesync to Master.", ctx->label);
         }
-        LOG_DEBUG("%sSent worker_master_snapshot_timesync to Master.", ctx->label);
         CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
     return SUCCESS;

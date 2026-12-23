@@ -39,26 +39,26 @@ static inline status_t ipc_deserialize_master_worker_info_jabatan(const char *la
 }
 
 static inline ipc_protocol_t_status_t ipc_prepare_cmd_master_worker_info_jabatan(const char *label, oritlsf_pool_t *pool, worker_type_t wot, uint8_t index, jabatan_t jabatan) {
-    ipc_protocol_t_status_t result = { .status = FAILURE };
-    ipc_protocol_t *p = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*p));
-    if (!p) {
-        LOG_ERROR("%sFailed to allocate IPC_MASTER_WORKER_INFO_JABATAN protocol.", label);
+    ipc_protocol_t_status_t result;
+    result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
+    result.status = FAILURE;
+    if (!result.r_ipc_protocol_t) {
+        LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
         return result;
     }
-    p->version[0] = IPC_VERSION_MAJOR;
-    p->version[1] = IPC_VERSION_MINOR;
-    p->wot = wot;
-    p->index = index;
-    p->type = IPC_MASTER_WORKER_INFO_JABATAN;
-    ipc_master_worker_info_jabatan_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+    result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
+    result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
+    result.r_ipc_protocol_t->wot = wot;
+    result.r_ipc_protocol_t->index = index;
+    result.r_ipc_protocol_t->type = IPC_MASTER_WORKER_INFO_JABATAN;
+    ipc_master_worker_info_jabatan_t *payload = (ipc_master_worker_info_jabatan_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_master_worker_info_jabatan_t));
     if (!payload) {
-        LOG_ERROR("%sFailed to allocate IPC_MASTER_WORKER_INFO_JABATAN payload.", label);
-        CLOSE_IPC_PROTOCOL(pool, &p);
+        LOG_ERROR("%sFailed to allocate ipc_master_worker_info_jabatan_t payload. %s", label, strerror(errno));
+        CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
         return result;
     }
     payload->jabatan = jabatan;
-    p->payload.ipc_master_worker_info_jabatan = payload;
-    result.r_ipc_protocol_t = p;
+    result.r_ipc_protocol_t->payload.ipc_master_worker_info_jabatan = payload;
     result.status = SUCCESS;
     return result;
 }

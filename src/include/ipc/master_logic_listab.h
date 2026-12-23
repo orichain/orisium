@@ -165,36 +165,73 @@ static inline status_t ipc_deserialize_master_logic_listab(const char *label, ip
     return SUCCESS;
 }
 
-static inline ipc_protocol_t_status_t ipc_prepare_cmd_master_logic_listab(const char *label, oritlsf_pool_t *pool, worker_type_t wot, uint8_t index, const ipc_master_logic_listab_t *update) {
-    ipc_protocol_t_status_t result = { .status = FAILURE };
-    if (!update || !ipc_master_logic_listab_valid(update)) {
-        LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_LISTAB payload.", label);
+static inline ipc_protocol_t_status_t ipc_prepare_cmd_master_logic_listab(
+        const char *label,
+        oritlsf_pool_t *pool,
+        worker_type_t wot,
+        uint8_t index,
+        listop_type_t operation_type,
+        uint64_t id_connection,
+        const struct sockaddr_in6 *remote_addr,
+        uint64_t try_count,
+        double rtt,
+        uint8_t retry_first_check,
+        uint8_t retry_kalman_initialized_count,
+        double retry_initial_value,
+        double retry_temp_ewma_value,
+        double retry_value_prediction,
+        uint8_t rtt_first_check,
+        uint8_t rtt_kalman_initialized_count,
+        double rtt_initial_value,
+        double rtt_temp_ewma_value,
+        double rtt_value_prediction,
+        uint16_t retry_samples_len,
+        uint16_t rtt_samples_len,
+        const double *retry_samples,
+        const double *rtt_samples
+        )
+{
+    ipc_protocol_t_status_t result;
+    result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
+    result.status = FAILURE;
+    if (!result.r_ipc_protocol_t) {
+        LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
         return result;
     }
-    ipc_protocol_t *p = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*p));
-    if (!p) {
-        LOG_ERROR("%sFailed to allocate IPC_MASTER_LOGIC_LISTAB protocol.", label);
-        return result;
-    }
-    p->version[0] = IPC_VERSION_MAJOR;
-    p->version[1] = IPC_VERSION_MINOR;
-    p->wot = wot;
-    p->index = index;
-    p->type = IPC_MASTER_LOGIC_LISTAB;
-    ipc_master_logic_listab_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1,
-            sizeof(*payload) + ipc_master_logic_listab_samples_size(update));
+    result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
+    result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
+    result.r_ipc_protocol_t->wot = wot;
+    result.r_ipc_protocol_t->index = index;
+    result.r_ipc_protocol_t->type = IPC_MASTER_LOGIC_LISTAB;
+    ipc_master_logic_listab_t *payload = (ipc_master_logic_listab_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1,
+            sizeof(ipc_master_logic_listab_t) + ((size_t)retry_samples_len + (size_t)rtt_samples_len) * sizeof(double));
     if (!payload) {
-        LOG_ERROR("%sFailed to allocate IPC_MASTER_LOGIC_LISTAB payload.", label);
-        CLOSE_IPC_PROTOCOL(pool, &p);
+        LOG_ERROR("%sFailed to allocate ipc_master_logic_listab_t payload. %s", label, strerror(errno));
+        CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
         return result;
     }
-    *payload = *update;
-    const size_t retry_bytes = (size_t)update->retry_samples_len * sizeof(double);
-    const size_t rtt_bytes = (size_t)update->rtt_samples_len * sizeof(double);
-    memcpy(payload->kalman_calibration_samples, update->kalman_calibration_samples, retry_bytes);
-    memcpy(ipc_master_logic_listab_rtt_samples(payload), ipc_master_logic_listab_rtt_samples_const(update), rtt_bytes);
-    p->payload.ipc_master_logic_listab = payload;
-    result.r_ipc_protocol_t = p;
+    payload->operation_type = operation_type;
+    payload->id_connection = id_connection;
+    memcpy(&payload->remote_addr, remote_addr, SOCKADDR_IN6_SIZE);
+    payload->try_count = try_count;
+    payload->rtt = rtt;
+    payload->retry_first_check = retry_first_check;
+    payload->retry_kalman_initialized_count = retry_kalman_initialized_count;
+    payload->retry_initial_value = retry_initial_value;
+    payload->retry_temp_ewma_value = retry_temp_ewma_value;
+    payload->retry_value_prediction = retry_value_prediction;
+    payload->rtt_first_check = rtt_first_check;
+    payload->rtt_kalman_initialized_count = rtt_kalman_initialized_count;
+    payload->rtt_initial_value = rtt_initial_value;
+    payload->rtt_temp_ewma_value = rtt_temp_ewma_value;
+    payload->rtt_value_prediction = rtt_value_prediction;
+    payload->retry_samples_len = retry_samples_len;
+    payload->rtt_samples_len = rtt_samples_len;
+    const size_t retry_bytes = (size_t)retry_samples_len * sizeof(double);
+    const size_t rtt_bytes = (size_t)rtt_samples_len * sizeof(double);
+    memcpy(payload->kalman_calibration_samples, retry_samples, retry_bytes);
+    memcpy(ipc_master_logic_listab_rtt_samples(payload), rtt_samples, rtt_bytes);
+    result.r_ipc_protocol_t->payload.ipc_master_logic_listab = payload;
     result.status = SUCCESS;
     return result;
 }

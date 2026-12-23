@@ -638,12 +638,16 @@ static inline status_t master_logic_idconn(
         const char *label,
         master_context_t *master_ctx,
         uint8_t index,
-        const ipc_master_logic_idconn_t *update
+        idcop_type_t operation_type,
+        cowsession_type_t connection_type,
+        uint64_t id_connection,
+        const struct sockaddr_in6 *remote_addr,
+        worker_type_t src_wot,
+        uint8_t src_index,
+        uint8_t src_session_index,
+        double rtt
         )
 {
-    if (!update || index >= MAX_LOGIC_WORKERS) {
-        return FAILURE;
-    }
     master_worker_session_t *session = get_master_worker_session(master_ctx, LOGIC, index);
     if (!session || !session->upp || session->upp->uds[0] == -1 ||
         !session->rekeying || !session->security || !session->buffer) {
@@ -654,7 +658,19 @@ static inline status_t master_logic_idconn(
     et_buffer_t *buffer = session->buffer;
     worker_security_t *security = session->security;
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_master_logic_idconn(
-            label, &master_ctx->oritlsf_pool, LOGIC, index, update);
+            label,
+            &master_ctx->oritlsf_pool,
+            LOGIC,
+            index,
+            operation_type,
+            connection_type,
+            id_connection,
+            remote_addr,
+            src_wot,
+            src_index,
+            src_session_index,
+            rtt
+            );
     if (cmd_result.status != SUCCESS) {
         return FAILURE;
     }
@@ -680,8 +696,9 @@ static inline status_t master_logic_idconn(
             LOG_ERROR("%sFailed to sent master_logic_idconn to LOGIC %u.", label, (unsigned)index);
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
+        } else {
+            LOG_DEBUG("%sSent master_logic_idconn to LOGIC %u.", label, (unsigned)index);
         }
-        LOG_DEBUG("%sSent master_logic_idconn to LOGIC %u.", label, (unsigned)index);
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
     return SUCCESS;
@@ -723,11 +740,31 @@ static inline status_t master_worker_info_jabatan(const char *label, master_cont
     return SUCCESS;
 }
 
-static inline status_t master_logic_listab(const char *label, master_context_t *master_ctx, uint8_t index, const ipc_master_logic_listab_t *update)
+static inline status_t master_logic_listab(
+        const char *label,
+        master_context_t *master_ctx,
+        uint8_t index,
+        listop_type_t operation_type,
+        uint64_t id_connection,
+        const struct sockaddr_in6 *remote_addr,
+        uint64_t try_count,
+        double rtt,
+        uint8_t retry_first_check,
+        uint8_t retry_kalman_initialized_count,
+        double retry_initial_value,
+        double retry_temp_ewma_value,
+        double retry_value_prediction,
+        uint8_t rtt_first_check,
+        uint8_t rtt_kalman_initialized_count,
+        double rtt_initial_value,
+        double rtt_temp_ewma_value,
+        double rtt_value_prediction,
+        uint16_t retry_samples_len,
+        uint16_t rtt_samples_len,
+        const double *retry_samples,
+        const double *rtt_samples
+        )
 {
-    if (!update || index >= MAX_LOGIC_WORKERS) {
-        return FAILURE;
-    }
     master_worker_session_t *session = get_master_worker_session(master_ctx, LOGIC, index);
     if (!session || !session->upp || session->upp->uds[0] == -1 ||
         !session->rekeying || !session->security || !session->buffer) {
@@ -738,7 +775,30 @@ static inline status_t master_logic_listab(const char *label, master_context_t *
     et_buffer_t *buffer = session->buffer;
     worker_security_t *security = session->security;
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_master_logic_listab(
-            label, &master_ctx->oritlsf_pool, LOGIC, index, update);
+            label,
+            &master_ctx->oritlsf_pool,
+            LOGIC,
+            index,
+            operation_type,
+            id_connection,
+            remote_addr,
+            try_count,
+            rtt,
+            retry_first_check,
+            retry_kalman_initialized_count,
+            retry_initial_value,
+            retry_temp_ewma_value,
+            retry_value_prediction,
+            rtt_first_check,
+            rtt_kalman_initialized_count,
+            rtt_initial_value,
+            rtt_temp_ewma_value,
+            rtt_value_prediction,
+            retry_samples_len,
+            rtt_samples_len,
+            retry_samples,
+            rtt_samples
+            );
     if (cmd_result.status != SUCCESS) {
         return FAILURE;
     }
@@ -762,11 +822,14 @@ static inline status_t master_logic_listab(const char *label, master_context_t *
     return SUCCESS;
 }
 
-static inline status_t master_logic_timesync(const char *label, master_context_t *master_ctx, uint8_t index)
+static inline status_t master_logic_timesync(
+        const char *label,
+        master_context_t *master_ctx,
+        uint8_t index,
+        uint8_t first_start,
+        uint64_t next_timesync_deadline
+        )
 {
-    if (index >= MAX_LOGIC_WORKERS) {
-        return FAILURE;
-    }
     master_worker_session_t *session = get_master_worker_session(master_ctx, LOGIC, index);
     if (!session || !session->upp || session->upp->uds[0] == -1 ||
         !session->rekeying || !session->security || !session->buffer) {
@@ -776,12 +839,14 @@ static inline status_t master_logic_timesync(const char *label, master_context_t
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
     worker_security_t *security = session->security;
-    const ipc_master_logic_timesync_t update = {
-        .first_start = master_ctx->first_start,
-        .next_timesync_deadline = master_ctx->next_timesync_deadline,
-    };
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_master_logic_timesync(
-            label, &master_ctx->oritlsf_pool, LOGIC, index, &update);
+            label,
+            &master_ctx->oritlsf_pool,
+            LOGIC,
+            index,
+            first_start,
+            next_timesync_deadline
+            );
     if (cmd_result.status != SUCCESS) {
         return FAILURE;
     }

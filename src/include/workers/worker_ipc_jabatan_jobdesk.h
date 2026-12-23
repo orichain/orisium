@@ -164,7 +164,12 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
                                                                  LOG_ERROR("%sGagal menyiarkan timesync AB ke LOGIC %u.", worker_ctx->label, (unsigned)dst_index);
                                                              }
                                                          }
-                                                         if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {
+                                                         if (worker_master_snapshot_timesync(
+                                                             worker_ctx,
+                                                             0xff,
+                                                             worker_ctx->first_start,
+                                                             worker_ctx->next_timesync_deadline
+                                                         ) != SUCCESS) {
                                                              LOG_ERROR("%sFailed to send timesync snapshot to master.", worker_ctx->label);
                                                          }
                                                      }
@@ -187,7 +192,12 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
                                                                      LOG_ERROR("%sGagal menyiarkan timesync AB ke LOGIC %u.", worker_ctx->label, (unsigned)dst_index);
                                                                  }
                                                              }
-                                                             if (worker_master_snapshot_timesync(worker_ctx) != SUCCESS) {
+                                                             if (worker_master_snapshot_timesync(
+                                                                 worker_ctx,
+                                                                 0xff,
+                                                                 worker_ctx->first_start,
+                                                                 worker_ctx->next_timesync_deadline
+                                                             ) != SUCCESS) {
                                                                  LOG_ERROR("%sFailed to send timesync snapshot to master.", worker_ctx->label);
                                                              }
                                                          }
