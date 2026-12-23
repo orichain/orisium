@@ -96,6 +96,40 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   dan `*ctx->index`. Teruskan argumen operasi langsung ke prepare yang mengisi
   payload per field. Contoh penerapan: `worker_master_logic_cow_connect()` dan
   `worker_master_logic_cow_disconnect()` pada `0df3ecb`.
+- Larangan untuk `ipc_prepare_cmd_*` (penyimpangan yang ditemukan pada audit
+  prepare IPC sesudah `ffb2f3a`): jangan memakai inisialisasi
+  `ipc_protocol_t_status_t result = { .status = FAILURE };`, pointer lokal
+  `ipc_protocol_t *p`, `oritlsf_calloc` tanpa cast atau dengan
+  `sizeof(*p)`/`sizeof(*payload)`, teks log alokasi
+  `Failed to allocate IPC_<JENIS> protocol/payload.` tanpa
+  `strerror(errno)`, guard payload di awal prepare (`!update`, `!entry`,
+  `!request`, cek family atau validasi enum), parameter struct utuh
+  (`*update`/`*request`/`*entry`) dengan `*payload = *update;`, dan penutup
+  tanda tangan multi-baris `) {` sebaris. Di sender dan pemanggilnya juga
+  dilarang struct sementara `update`/`snapshot` serta guard `!update` dan
+  bound angka indeks yang sudah diperiksa oleh lookup sesi. Validasi family,
+  enum, dan batas len tetap milik serialize/deserialize.
+- Kewajiban untuk `ipc_prepare_cmd_*` (pola yang diterapkan pada patch COW
+  `0df3ecb`, LISTAB, dan selaraskan-prepare): tanda tangan multi-baris
+  ditutup `)` di baris sendiri lalu `{` di baris sendiri (tanda tangan pendek
+  satu baris mengikuti varian pemilik seperti
+  `ipc_prepare_cmd_worker_master_hello1()`); badan mengikuti
+  `ipc_prepare_cmd_worker_worker_info()`: `result` dideklarasikan lalu
+  `result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(..., sizeof(ipc_protocol_t));`
+  dan `result.status = FAILURE;` pada baris berikutnya, header diisi lewat
+  `result.r_ipc_protocol_t->...`, payload dialokasikan dengan cast tipe dan
+  `sizeof(<tipe>)` (payload FAM menambah panjangnya seperti
+  `ipc_prepare_cmd_udp_data()`), log gagal alokasi
+  `Failed to allocate ipc_protocol_t. %s` dan
+  `Failed to allocate <tipe> payload. %s` dengan `strerror(errno)`, cabang
+  gagal payload menutup `CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);`,
+  field payload diisi per field dari parameter pemanggil, `remote_addr`
+  disalin dengan `memcpy(&payload->remote_addr, remote_addr, SOCKADDR_IN6_SIZE)`,
+  lalu `result.r_ipc_protocol_t->payload.<field> = payload;` dan
+  `result.status = SUCCESS;`. Contoh penerapan terkini:
+  `ipc_prepare_cmd_logic_cow_connect()`, `ipc_prepare_cmd_logic_logic_listab()`,
+  `ipc_prepare_cmd_logic_master_listab()`, `ipc_prepare_cmd_master_logic_listab()`,
+  dan `ipc_prepare_cmd_master_logic_idconn()` setelah patch selaraskan-prepare.
 - Panggil fungsi langsung di syarat `if`; variabel status perantara hanya bila
   hasilnya dibaca lebih dari sekali (contoh `rhello2` di dispatcher
   `src/master/ipc.c:91-96` yang diuji dua kali) atau ada kerja wajib
