@@ -14,6 +14,8 @@ static inline status_t relay_worker_master_worker_info(
         uint8_t index,
         worker_type_t src_wot,
         uint8_t src_index,
+        uint8_t src_session_index,
+        uint8_t dst_session_index,
         info_type_t flag
         )
 {
@@ -34,10 +36,10 @@ static inline status_t relay_worker_master_worker_info(
             index,
             src_wot,
             src_index,
-            0xff,
+            src_session_index,
             wot,
             index,
-            0xff,
+            dst_session_index,
             flag
             );
     if (cmd_result.status != SUCCESS) {

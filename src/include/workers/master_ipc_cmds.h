@@ -321,7 +321,7 @@ static inline status_t worker_master_info_jabatan(worker_context_t *ctx, uint8_t
     return SUCCESS;
 }
 
-static inline status_t worker_master_worker_info(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, info_type_t flag) {
+static inline status_t worker_master_worker_info(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t src_session_index, uint8_t dst_session_index, info_type_t flag) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_info(
             ctx->label,
             &ctx->oritlsf_pool,
@@ -329,10 +329,10 @@ static inline status_t worker_master_worker_info(worker_context_t *ctx, worker_t
             *ctx->index,
             *ctx->wot,
             *ctx->index,
-            0xff,
+            src_session_index,
             dst_wot,
             dst_index,
-            0xff,
+            dst_session_index,
             flag
             );
     if (cmd_result.status != SUCCESS) {

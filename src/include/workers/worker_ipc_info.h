@@ -75,7 +75,7 @@ static inline status_t handle_master_workers_ipc_info(worker_context_t *worker_c
                               break;
                           }
         case IT_AWKSRDY: {
-                             if (worker_master_worker_info(worker_ctx, DBR, 0xff, IT_READNKEYS) != SUCCESS) {
+                             if (worker_master_worker_info(worker_ctx, DBR, 0xff, 0xff, 0xff, IT_READNKEYS) != SUCCESS) {
                                  LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                  worker_ctx->shutdown_requested = 1;
                                  CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
@@ -165,7 +165,7 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
                                    }
                                    oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&out_nodekeys_keys);
                                } else {
-                                   if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, IT_NKEYSEMPTY) != SUCCESS) {
+                                   if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, 0xff, 0xff, IT_NKEYSEMPTY) != SUCCESS) {
                                        LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                        worker_ctx->shutdown_requested = 1;
                                        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
@@ -176,7 +176,7 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
                                break;
                            }
         case IT_NKEYSEMPTY: {
-                                if (worker_master_worker_info(worker_ctx, DBW, 0x00, IT_APPNDNKEYS) != SUCCESS) {
+                                if (worker_master_worker_info(worker_ctx, DBW, 0x00, 0xff, 0xff, IT_APPNDNKEYS) != SUCCESS) {
                                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                     worker_ctx->shutdown_requested = 1;
                                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
@@ -204,14 +204,14 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
                                     oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&nodekeys);
                                 }
                                 if (rc == MDB_SUCCESS) {
-                                    if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, IT_APPNDNKEYS_SUCCESS) != SUCCESS) {
+                                    if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, 0xff, 0xff, IT_APPNDNKEYS_SUCCESS) != SUCCESS) {
                                         LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                         worker_ctx->shutdown_requested = 1;
                                         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
                                         return FAILURE;
                                     }
                                 } else {
-                                    if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, IT_APPNDNKEYS_FAILURE) != SUCCESS) {
+                                    if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, 0xff, 0xff, IT_APPNDNKEYS_FAILURE) != SUCCESS) {
                                         LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                         worker_ctx->shutdown_requested = 1;
                                         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
@@ -222,7 +222,7 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
                                 break;
                             }
         case IT_APPNDNKEYS_SUCCESS: {
-                                        if (worker_master_worker_info(worker_ctx, DBR, 0xff, IT_READNKEYS) != SUCCESS) {
+                                        if (worker_master_worker_info(worker_ctx, DBR, 0xff, 0xff, 0xff, IT_READNKEYS) != SUCCESS) {
                                             LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                             worker_ctx->shutdown_requested = 1;
                                             CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
@@ -244,7 +244,7 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
                                  LOG_ERROR("%sEra Ada", worker_ctx->label);
                                  oritlsf_free(&worker_ctx->oritlsf_pool, (void **)&out_database_era);
                              } else {
-                                 if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, IT_ERAEMPTY) != SUCCESS) {
+                                 if (worker_master_worker_info(worker_ctx, iinfoi->src_wot, iinfoi->src_index, 0xff, 0xff, IT_ERAEMPTY) != SUCCESS) {
                                      LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                      worker_ctx->shutdown_requested = 1;
                                      CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
@@ -255,7 +255,7 @@ static inline status_t handle_worker_workers_ipc_info(worker_context_t *worker_c
                              break;
                          }
         case IT_ERAEMPTY: {
-                              if (worker_master_worker_info(worker_ctx, DBW, 0x00, IT_APPNDERA) != SUCCESS) {
+                              if (worker_master_worker_info(worker_ctx, DBW, 0x00, 0xff, 0xff, IT_APPNDERA) != SUCCESS) {
                                   LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                   worker_ctx->shutdown_requested = 1;
                                   CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);

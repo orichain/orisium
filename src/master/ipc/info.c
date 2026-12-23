@@ -285,6 +285,8 @@ status_t handle_worker_ipc_info(const char *label, master_context_t *master_ctx,
                 worker_index,
                 iinfoi->src_wot,
                 iinfoi->src_index,
+                iinfoi->src_session_index,
+                iinfoi->dst_session_index,
                 iinfoi->flag
             ) != SUCCESS
             )
