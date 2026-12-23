@@ -283,14 +283,14 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                              result.status = FAILURE_IPYLD;
                                              return result;
                                          }
-                                         ipc_logic_cow_connect_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                         ipc_logic_cow_session_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
                                          if (!payload) {
                                              LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_SESSION payload.", label);
                                              CLOSE_IPC_PROTOCOL(pool, &p);
                                              result.status = FAILURE_NOMEM;
                                              return result;
                                          }
-                                         p->payload.ipc_logic_cow_connect = payload;
+                                         p->payload.ipc_logic_cow_session = payload;
                                          result_pyld = ipc_deserialize_logic_cow_connect(label, p, buffer, len, &current_buffer_offset);
                                          break;
                                      }

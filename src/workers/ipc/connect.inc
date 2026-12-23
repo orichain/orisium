@@ -14,7 +14,7 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
         CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
     }
     ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
-    const ipc_logic_cow_connect_t *request = received_protocol->payload.ipc_logic_cow_connect;
+    const ipc_logic_cow_session_t *request = received_protocol->payload.ipc_logic_cow_session;
     if (request->dst_index != *worker_ctx->index) {
         LOG_ERROR("%sInvalid LOGIC COW CONNECT assignment.", worker_ctx->label);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);

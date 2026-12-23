@@ -10,7 +10,7 @@ enum {
 };
 
 static inline status_t ipc_serialize_logic_cow_connect(
-        const char *label, const ipc_logic_cow_connect_t *payload,
+        const char *label, const ipc_logic_cow_session_t *payload,
         uint8_t *buffer, size_t buffer_size, size_t *offset)
 {
     if (!payload || !buffer || !offset || payload->remote_addr.sin6_family != AF_INET6) {
@@ -42,7 +42,7 @@ static inline status_t ipc_serialize_logic_cow_connect(
 static inline status_t ipc_deserialize_logic_cow_connect(
         const char *label, ipc_protocol_t *p, const uint8_t *buffer, size_t len, size_t *offset)
 {
-    if (!p || !p->payload.ipc_logic_cow_connect || !buffer || !offset) {
+    if (!p || !p->payload.ipc_logic_cow_session || !buffer || !offset) {
         LOG_ERROR("%sInvalid IPC_LOGIC_COW_SESSION input.", label);
         return FAILURE_IPYLD;
     }
@@ -50,7 +50,7 @@ static inline status_t ipc_deserialize_logic_cow_connect(
         return FAILURE_OOBUF;
     }
 
-    ipc_logic_cow_connect_t *payload = p->payload.ipc_logic_cow_connect;
+    ipc_logic_cow_session_t *payload = p->payload.ipc_logic_cow_session;
     const uint8_t *cursor = buffer + *offset;
     payload->src_wot = (worker_type_t)*cursor++;
     payload->src_index = *cursor++;
@@ -79,7 +79,7 @@ static inline status_t ipc_deserialize_logic_cow_connect(
 
 static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_cow_connect(
         const char *label, oritlsf_pool_t *pool, worker_type_t wot, uint8_t index,
-        const ipc_logic_cow_connect_t *request)
+        const ipc_logic_cow_session_t *request)
 {
     ipc_protocol_t_status_t result = { .status = FAILURE };
     if (!request || request->remote_addr.sin6_family != AF_INET6) {
@@ -97,14 +97,14 @@ static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_cow_connect(
     p->index = index;
     p->type = IPC_LOGIC_COW_SESSION;
 
-    ipc_logic_cow_connect_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+    ipc_logic_cow_session_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
     if (!payload) {
         LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_SESSION payload.", label);
         CLOSE_IPC_PROTOCOL(pool, &p);
         return result;
     }
     *payload = *request;
-    p->payload.ipc_logic_cow_connect = payload;
+    p->payload.ipc_logic_cow_session = payload;
     result.r_ipc_protocol_t = p;
     result.status = SUCCESS;
     return result;

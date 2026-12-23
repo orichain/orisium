@@ -3,7 +3,7 @@
 #include "master/worker_ipc_cmds.h"
 
 static status_t relay_logic_cow_connect(const char *label, master_context_t *master_ctx,
-        const ipc_logic_cow_connect_t *request)
+        const ipc_logic_cow_session_t *request)
 {
     uint8_t index = request->dst_index;
     master_worker_session_t *worker = get_master_worker_session(master_ctx, COW, index);
@@ -51,7 +51,7 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
         CLOSE_IPC_RAW_PROTOCOL(&master_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
     }
     ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
-    ipc_logic_cow_connect_t request = *received_protocol->payload.ipc_logic_cow_connect;
+    ipc_logic_cow_session_t request = *received_protocol->payload.ipc_logic_cow_session;
     if (calculate_avgtt(label, master_ctx, rcvd_wot, rcvd_index) != SUCCESS) {
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
         return FAILURE;

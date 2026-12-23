@@ -163,7 +163,7 @@ typedef struct {
     cowsession_type_t connection_type;
     uint64_t id_connection;
     struct sockaddr_in6 remote_addr;
-} ipc_logic_cow_connect_t;
+} ipc_logic_cow_session_t;
 
 typedef struct {
     idcop_type_t operation_type;
@@ -253,7 +253,7 @@ typedef struct {
         ipc_logic_logic_timesync_t *ipc_logic_logic_timesync;
         ipc_logic_logic_listab_t *ipc_logic_logic_listab;
         ipc_logic_master_listab_t *ipc_logic_master_listab;
-        ipc_logic_cow_connect_t *ipc_logic_cow_connect;
+        ipc_logic_cow_session_t *ipc_logic_cow_session;
         ipc_worker_worker_data_t *ipc_worker_worker_data;
         ipc_worker_master_info_t *ipc_worker_master_info;
         ipc_worker_master_disconnect_t *ipc_worker_master_disconnect;
@@ -311,7 +311,7 @@ static inline void CLOSE_IPC_PROTOCOL(oritlsf_pool_t *pool, ipc_protocol_t **pro
             } else if (x->type == IPC_LOGIC_MASTER_LISTAB) {
                 oritlsf_free(pool, (void **)&x->payload.ipc_logic_master_listab);
             } else if (x->type == IPC_LOGIC_COW_SESSION) {
-                oritlsf_free(pool, (void **)&x->payload.ipc_logic_cow_connect);
+                oritlsf_free(pool, (void **)&x->payload.ipc_logic_cow_session);
             } else if (x->type == IPC_MASTER_LOGIC_IDCONN) {
                 oritlsf_free(pool, (void **)&x->payload.ipc_master_logic_idconn);
             } else if (x->type == IPC_LOGIC_MASTER_TIMESYNC) {

@@ -674,7 +674,7 @@ static inline status_t worker_master_disconnect(worker_context_t *ctx, uint8_t s
 
 static inline status_t worker_master_logic_cow_disconnect(worker_context_t *ctx, const orilink_ab_queue_t *entry)
 {
-    const ipc_logic_cow_connect_t request = {
+    const ipc_logic_cow_session_t request = {
         .src_wot = LOGIC,
         .src_index = *ctx->index,
         .src_session_index = 0xff,
@@ -730,7 +730,7 @@ static inline status_t worker_master_logic_cow_connect(worker_context_t *ctx,
                 (unsigned)ntohs(remote_addr->sin6_port));
     }
 
-    const ipc_logic_cow_connect_t request = {
+    const ipc_logic_cow_session_t request = {
         .src_wot = LOGIC,
         .src_index = *ctx->index,
         .src_session_index = 0xff,
