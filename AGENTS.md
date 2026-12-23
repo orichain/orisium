@@ -162,6 +162,30 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   `scripts/check_style.sh`; kelengkapan log sukses pada sender baru tetap
   diperiksa saat review karena lint tidak mengetahui fungsi mana yang wajib
   mencatat log.
+- Larangan untuk field session (`session_index`/`src_session_index`/
+  `dst_session_index`): jangan menulis literal `0xff` (atau nilai sesi apa
+  pun) di dalam badan sender/relay/`ipc_prepare_cmd_*`; jangan meneruskan
+  session_index nyata pada pesan snapshot yang handlernya mewajibkan
+  `0xff`; dan jangan memperlakukan semua `0xff` sebagai nilai operasi
+  bebas. `0xff` adalah sentinel dengan tiga wujud: (1) tetap per jenis
+  pesan untuk pesan level worker yang tidak terikat sesi (penerima
+  mengabaikan, atau handler snapshot menolak selain `0xff`), (2) placeholder
+  belum ditugaskan pada cow_session yang ditimpa master dengan slot
+  terpilih sebelum relay, (3) penanda kosong/tidak ditemukan di luar
+  pengiriman paket. Indeks sesi sah selalu di bawah batas jenisnya
+  (`MAX_CONNECTION_PER_COW_WORKER` dan sejenisnya), sehingga `0xff` tidak
+  pernah ambigu dengan sesi nyata.
+- Kewajiban untuk field session: setiap field sesi yang dikirim adalah
+  parameter eksplisit pemanggil pada sender, relay, dan prepare
+  (diteruskan per field seperti parameter operasi lain); pemanggil yang
+  mengirim `0xff` wajib memahami wujudnya di titik panggil itu — sentinel
+  tetap diteruskan apa adanya dan tidak diubah menjadi indeks sesi,
+  placeholder cow_session diisi `0xff` oleh LOGIC dan ditugaskan master,
+  penanda kosong hanya dipakai di luar pengiriman paket. Penegakan mesin:
+  literal `0xff` di badan sender, relay, dan prepare ditegakkan
+  `scripts/check_style.sh`; kewajaran nilai di tiap titik panggil
+  (sentinel, placeholder, atau slot nyata) tetap diperiksa saat review
+  karena lint tidak mengetahui semantik per jenis pesan.
 - Panggil fungsi langsung di syarat `if`; variabel status perantara hanya bila
   hasilnya dibaca lebih dari sekali (contoh `rhello2` di dispatcher
   `src/master/ipc.c:91-96` yang diuji dua kali) atau ada kerja wajib

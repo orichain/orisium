@@ -199,6 +199,14 @@ if [ -n "$hits" ]; then
     report "guard *wot diulang: tipe worker dijamin proses sendiri, hapus cek *wot"
 fi
 
+# Field session adalah parameter pemanggil; literal 0xff dilarang di badan
+# sender, relay, dan prepare (sentinel 0xff terlihat di titik panggil)
+hits=$(grep -n '0xff' $sender_files $prepare_files || true)
+if [ -n "$hits" ]; then
+    printf '%s\n' "$hits" >&2
+    report "0xff hardcode di sender/relay/prepare: teruskan session_index sebagai parameter dari pemanggil"
+fi
+
 if [ "$fail" -ne 0 ]; then
     exit 1
 fi
