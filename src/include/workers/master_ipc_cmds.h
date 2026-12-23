@@ -693,8 +693,9 @@ static inline status_t worker_master_disconnect(worker_context_t *ctx, uint8_t s
             LOG_ERROR("%sFailed to sent worker_master_disconnect to Master.", ctx->label);
             CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return send_result.status;
+        } else {
+            LOG_DEBUG("%sSent worker_master_disconnect to Master.", ctx->label);
         }
-        LOG_DEBUG("%sSent worker_master_disconnect to Master.", ctx->label);
         CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
     return SUCCESS;

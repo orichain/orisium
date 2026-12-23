@@ -22,7 +22,7 @@ status_t handle_workers_ipc_cow_connect(worker_context_t *worker_ctx, void **wor
     }
     //----------------------------------------------------------------------
     const uint8_t slot_found = request->session_index;
-    if (*worker_ctx->wot != COW || !worker_sessions || slot_found >= MAX_CONNECTION_PER_COW_WORKER) {
+    if (!worker_sessions || slot_found >= MAX_CONNECTION_PER_COW_WORKER) {
         LOG_ERROR("%sInvalid COW connection slot %u.", worker_ctx->label, (unsigned)slot_found);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_IPYLD;

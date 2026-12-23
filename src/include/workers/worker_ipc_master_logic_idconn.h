@@ -17,14 +17,14 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         LOG_ERROR("%sFailed to deserialize IPC_MASTER_LOGIC_IDCONN.", worker_ctx->label);
         CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
         return deserialized_ircvdi.status;
+    } else {
+        LOG_DEBUG("%sipc_deserialize BERHASIL.", worker_ctx->label);
+        CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
     }
-    CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
 
     ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
     const ipc_master_logic_idconn_t *update = received_protocol->payload.ipc_master_logic_idconn;
-    if (*worker_ctx->wot != LOGIC ||
-        update->src_wot != COW || update->src_index >= MAX_COW_WORKERS ||
-        update->src_session_index >= MAX_CONNECTION_PER_COW_WORKER) {
+    if (update->src_wot != COW) {
         LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_IDCONN route.", worker_ctx->label);
         CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
         return FAILURE_IPYLD;

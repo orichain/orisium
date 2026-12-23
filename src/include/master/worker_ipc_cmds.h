@@ -734,6 +734,8 @@ static inline status_t master_worker_info_jabatan(const char *label, master_cont
             LOG_ERROR("%sFailed to sent master_worker_info_jabatan to %s.", label, get_worker_name(wot));
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
+        } else {
+            LOG_DEBUG("%sSent master_worker_info_jabatan to %s.", label, get_worker_name(wot));
         }
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
@@ -816,6 +818,8 @@ static inline status_t master_logic_listab(
             LOG_ERROR("%sFailed to sent master_logic_listab to LOGIC %u.", label, (unsigned)index);
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
+        } else {
+            LOG_DEBUG("%sSent master_logic_listab to LOGIC %u.", label, (unsigned)index);
         }
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
@@ -864,6 +868,8 @@ static inline status_t master_logic_timesync(
             LOG_ERROR("%sFailed to sent master_logic_timesync to LOGIC %u.", label, (unsigned)index);
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
+        } else {
+            LOG_DEBUG("%sSent master_logic_timesync to LOGIC %u.", label, (unsigned)index);
         }
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }

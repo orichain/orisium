@@ -14,16 +14,13 @@ static inline status_t handle_worker_master_logic_listab(worker_context_t *worke
         LOG_ERROR("%sFailed to deserialize IPC_MASTER_LOGIC_LISTAB.", worker_ctx->label);
         CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
         return deserialized_ircvdi.status;
+    } else {
+        LOG_DEBUG("%sipc_deserialize BERHASIL.", worker_ctx->label);
+        CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
     }
-    CLOSE_IPC_RAW_PROTOCOL(&worker_ctx->oritlsf_pool, &ircvdi->r_ipc_raw_protocol_t);
 
     ipc_protocol_t* received_protocol = deserialized_ircvdi.r_ipc_protocol_t;
     const ipc_master_logic_listab_t *update = received_protocol->payload.ipc_master_logic_listab;
-    if (*worker_ctx->wot != LOGIC) {
-        LOG_ERROR("%sInvalid IPC_MASTER_LOGIC_LISTAB route.", worker_ctx->label);
-        CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);
-        return FAILURE_IPYLD;
-    }
 
     orilink_ab_queue_t *entry = orilink_find_ab_queue(worker_ctx->orilink_ab_queue_head, &update->remote_addr);
     switch (update->operation_type) {
