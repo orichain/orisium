@@ -205,6 +205,7 @@ else ifeq ($(DISTRO_ID),rocky)
 	$(call install_pkg,gmp-devel)
 	$(call install_pkg,openssl-devel)
 	$(call install_pkg,pkg-config)
+	$(call install_pkg,bear)
 endif
 
 dev:
