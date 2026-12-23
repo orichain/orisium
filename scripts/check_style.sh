@@ -207,6 +207,14 @@ if [ -n "$hits" ]; then
     report "0xff hardcode di sender/relay/prepare: teruskan session_index sebagai parameter dari pemanggil"
 fi
 
+# Alokasi payload di deserialize.h mengikuti gaya yang sama seperti prepare:
+# cast + sizeof(tipe) dan log nama tipe + strerror(errno)
+hits=$(grep -nE 'sizeof\(\*payload\)|Failed to allocate IPC_' src/include/ipc/deserialize.h || true)
+if [ -n "$hits" ]; then
+    printf '%s\n' "$hits" >&2
+    report "alokasi deserialize.h menyimpang: pakai cast + sizeof(tipe) dan log nama tipe + strerror(errno)"
+fi
+
 if [ "$fail" -ne 0 ]; then
     exit 1
 fi

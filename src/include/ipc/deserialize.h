@@ -229,9 +229,9 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                             result.status = FAILURE_IPYLD;
                                             return result;
                                         }
-                                        ipc_logic_logic_listab_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                        ipc_logic_logic_listab_t *payload = (ipc_logic_logic_listab_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_logic_logic_listab_t));
                                         if (!payload) {
-                                            LOG_ERROR("%sFailed to allocate LISTAB payload.", label);
+                                            LOG_ERROR("%sFailed to allocate ipc_logic_logic_listab_t without FAM. %s", label, strerror(errno));
                                             CLOSE_IPC_PROTOCOL(pool, &p);
                                             result.status = FAILURE_NOMEM;
                                             return result;
@@ -247,9 +247,9 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                               result.status = FAILURE_IPYLD;
                                               return result;
                                           }
-                                          ipc_logic_master_listab_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                          ipc_logic_master_listab_t *payload = (ipc_logic_master_listab_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_logic_master_listab_t));
                                           if (!payload) {
-                                              LOG_ERROR("%sFailed to allocate IPC_LOGIC_MASTER_LISTAB payload.", label);
+                                              LOG_ERROR("%sFailed to allocate ipc_logic_master_listab_t without FAM. %s", label, strerror(errno));
                                               CLOSE_IPC_PROTOCOL(pool, &p);
                                               result.status = FAILURE_NOMEM;
                                               return result;
@@ -265,9 +265,9 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                                result.status = FAILURE_IPYLD;
                                                return result;
                                            }
-                                           ipc_logic_master_timesync_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                           ipc_logic_master_timesync_t *payload = (ipc_logic_master_timesync_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_logic_master_timesync_t));
                                            if (!payload) {
-                                               LOG_ERROR("%sFailed to allocate IPC_LOGIC_MASTER_TIMESYNC payload.", label);
+                                               LOG_ERROR("%sFailed to allocate ipc_logic_master_timesync_t without FAM. %s", label, strerror(errno));
                                                CLOSE_IPC_PROTOCOL(pool, &p);
                                                result.status = FAILURE_NOMEM;
                                                return result;
@@ -283,9 +283,9 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                              result.status = FAILURE_IPYLD;
                                              return result;
                                          }
-                                         ipc_logic_cow_session_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                         ipc_logic_cow_session_t *payload = (ipc_logic_cow_session_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_logic_cow_session_t));
                                          if (!payload) {
-                                             LOG_ERROR("%sFailed to allocate IPC_LOGIC_COW_SESSION payload.", label);
+                                             LOG_ERROR("%sFailed to allocate ipc_logic_cow_session_t without FAM. %s", label, strerror(errno));
                                              CLOSE_IPC_PROTOCOL(pool, &p);
                                              result.status = FAILURE_NOMEM;
                                              return result;
@@ -301,9 +301,9 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                               result.status = FAILURE_IPYLD;
                                               return result;
                                           }
-                                          ipc_master_logic_idconn_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                          ipc_master_logic_idconn_t *payload = (ipc_master_logic_idconn_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_master_logic_idconn_t));
                                           if (!payload) {
-                                              LOG_ERROR("%sFailed to allocate IPC_MASTER_LOGIC_IDCONN payload.", label);
+                                              LOG_ERROR("%sFailed to allocate ipc_master_logic_idconn_t without FAM. %s", label, strerror(errno));
                                               CLOSE_IPC_PROTOCOL(pool, &p);
                                               result.status = FAILURE_NOMEM;
                                               return result;
@@ -319,9 +319,9 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                                result.status = FAILURE_IPYLD;
                                                return result;
                                            }
-                                           ipc_master_logic_timesync_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                           ipc_master_logic_timesync_t *payload = (ipc_master_logic_timesync_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_master_logic_timesync_t));
                                            if (!payload) {
-                                               LOG_ERROR("%sFailed to allocate IPC_MASTER_LOGIC_TIMESYNC payload.", label);
+                                               LOG_ERROR("%sFailed to allocate ipc_master_logic_timesync_t without FAM. %s", label, strerror(errno));
                                                CLOSE_IPC_PROTOCOL(pool, &p);
                                                result.status = FAILURE_NOMEM;
                                                return result;
@@ -349,9 +349,9 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                               result.status = FAILURE_IPYLD;
                                               return result;
                                           }
-                                          ipc_master_logic_listab_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload) + samples_size);
+                                          ipc_master_logic_listab_t *payload = (ipc_master_logic_listab_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_master_logic_listab_t) + samples_size);
                                           if (!payload) {
-                                              LOG_ERROR("%sFailed to allocate IPC_MASTER_LOGIC_LISTAB payload.", label);
+                                              LOG_ERROR("%sFailed to allocate ipc_master_logic_listab_t with FAM. %s", label, strerror(errno));
                                               CLOSE_IPC_PROTOCOL(pool, &p);
                                               result.status = FAILURE_NOMEM;
                                               return result;
@@ -367,9 +367,9 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                                     result.status = FAILURE_IPYLD;
                                                     return result;
                                                 }
-                                                ipc_master_worker_info_jabatan_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                                ipc_master_worker_info_jabatan_t *payload = (ipc_master_worker_info_jabatan_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_master_worker_info_jabatan_t));
                                                 if (!payload) {
-                                                    LOG_ERROR("%sFailed to allocate IPC_MASTER_WORKER_INFO_JABATAN payload.", label);
+                                                    LOG_ERROR("%sFailed to allocate ipc_master_worker_info_jabatan_t without FAM. %s", label, strerror(errno));
                                                     CLOSE_IPC_PROTOCOL(pool, &p);
                                                     result.status = FAILURE_NOMEM;
                                                     return result;
@@ -385,9 +385,9 @@ static inline ipc_protocol_t_status_t ipc_deserialize(const char *label, oritlsf
                                                   result.status = FAILURE_IPYLD;
                                                   return result;
                                               }
-                                              ipc_worker_master_disconnect_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+                                              ipc_worker_master_disconnect_t *payload = (ipc_worker_master_disconnect_t*)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_worker_master_disconnect_t));
                                               if (!payload) {
-                                                  LOG_ERROR("%sFailed to allocate IPC_WORKER_MASTER_DISCONNECT payload.", label);
+                                                  LOG_ERROR("%sFailed to allocate ipc_worker_master_disconnect_t without FAM. %s", label, strerror(errno));
                                                   CLOSE_IPC_PROTOCOL(pool, &p);
                                                   result.status = FAILURE_NOMEM;
                                                   return result;
