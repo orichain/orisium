@@ -13,7 +13,21 @@ static status_t relay_logic_cow_connect(const char *label, master_context_t *mas
     }
 
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_cow_connect(
-            label, &master_ctx->oritlsf_pool, COW, index, request);
+            label,
+            &master_ctx->oritlsf_pool,
+            COW,
+            index,
+            request->src_wot,
+            request->src_index,
+            request->src_session_index,
+            request->dst_wot,
+            request->dst_index,
+            request->dst_session_index,
+            request->session_index,
+            request->connection_type,
+            request->id_connection,
+            &request->remote_addr
+            );
     if (cmd.status != SUCCESS) {
         return cmd.status;
     }

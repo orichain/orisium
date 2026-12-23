@@ -107,7 +107,18 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         LOG_INFO("%sDiskonek COW %u/%u dari AB port %u diminta setelah IDCONN ADD.", worker_ctx->label,
                 (unsigned)update->src_index, (unsigned)update->src_session_index,
                 (unsigned)ntohs(entry->remote_addr.sin6_port));
-        if (worker_master_logic_cow_disconnect(worker_ctx, entry) != SUCCESS) {
+        if (worker_master_logic_cow_disconnect(
+            worker_ctx,
+            0xff,
+            COW,
+            0xff,
+            0xff,
+            0xff,
+            CDCN_AB_TIMESYNC,
+            entry->id_connection,
+            &entry->remote_addr
+        ) != SUCCESS)
+        {
             LOG_ERROR("%sGagal meminta diskonek AB.", worker_ctx->label);
         }
     } else if (update->operation_type == IOP_DELETE_TIMEOUT) {

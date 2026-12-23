@@ -78,11 +78,22 @@ static inline status_t ipc_deserialize_logic_cow_connect(
 }
 
 static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_cow_connect(
-        const char *label, oritlsf_pool_t *pool, worker_type_t wot, uint8_t index,
-        const ipc_logic_cow_session_t *request)
-{
+        const char *label,
+        oritlsf_pool_t *pool,
+        worker_type_t wot,
+        uint8_t index,
+        worker_type_t src_wot,
+        uint8_t src_index,
+        uint8_t src_session_index,
+        worker_type_t dst_wot,
+        uint8_t dst_index,
+        uint8_t dst_session_index,
+        uint8_t session_index,
+        cowsession_type_t connection_type,
+        uint64_t id_connection,
+        const struct sockaddr_in6 *remote_addr) {
     ipc_protocol_t_status_t result = { .status = FAILURE };
-    if (!request || request->remote_addr.sin6_family != AF_INET6) {
+    if (!remote_addr || remote_addr->sin6_family != AF_INET6) {
         LOG_ERROR("%sInvalid IPC_LOGIC_COW_SESSION payload.", label);
         return result;
     }
@@ -103,7 +114,16 @@ static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_cow_connect(
         CLOSE_IPC_PROTOCOL(pool, &p);
         return result;
     }
-    *payload = *request;
+    payload->src_wot = src_wot;
+    payload->src_index = src_index;
+    payload->src_session_index = src_session_index;
+    payload->dst_wot = dst_wot;
+    payload->dst_index = dst_index;
+    payload->dst_session_index = dst_session_index;
+    payload->session_index = session_index;
+    payload->connection_type = connection_type;
+    payload->id_connection = id_connection;
+    payload->remote_addr = *remote_addr;
     p->payload.ipc_logic_cow_session = payload;
     result.r_ipc_protocol_t = p;
     result.status = SUCCESS;

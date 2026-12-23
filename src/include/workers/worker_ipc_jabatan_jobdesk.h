@@ -7,6 +7,7 @@
 #include "workers/master_ipc_cmds.h"
 #include "workers/worker_ab_connect.h"
 #include "workers/workers.h"
+#include <arpa/inet.h>
 
 static inline status_t ab_timesync_sample(const char *label, int64_t *median_offset_ns) {
     uint8_t ntp_server_count = (uint8_t)(sizeof(ntp_servers_irjen) / sizeof(ntp_servers_irjen[0]));
@@ -108,6 +109,11 @@ static inline status_t handle_worker_workers_ipc_jabatan_jobdesk(worker_context_
                                                             LOG_INFO("%sPRESIDEN jobdesk 1: LISTAB kosong, koneksi AB dilewati.", worker_ctx->label);
                                                             LOG_INFO("%s%s Jobdesk %u selesai.", worker_ctx->label, jabatan_name, tasksaatini);
                                                             break;
+                                                        }
+                                                        char ip_str[INET6_ADDRSTRLEN];
+                                                        if (inet_ntop(AF_INET6, &ab->remote_addr.sin6_addr, ip_str, sizeof(ip_str))) {
+                                                            LOG_INFO("%sMeminta cow_connect ke AB %s port %u.", worker_ctx->label,
+                                                                    ip_str, (unsigned)ntohs(ab->remote_addr.sin6_port));
                                                         }
                                                         if (worker_ab_timesync_connect(worker_ctx, ab) != SUCCESS) {
                                                             LOG_ERROR("%sPRESIDEN jobdesk 1 gagal meminta koneksi AB.", worker_ctx->label);
