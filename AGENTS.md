@@ -130,6 +130,38 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   `ipc_prepare_cmd_logic_cow_connect()`, `ipc_prepare_cmd_logic_logic_listab()`,
   `ipc_prepare_cmd_logic_master_listab()`, `ipc_prepare_cmd_master_logic_listab()`,
   dan `ipc_prepare_cmd_master_logic_idconn()` setelah patch selaraskan-prepare.
+- Larangan untuk sender dan relay (penyimpangan yang ditemukan pada audit
+  sesudah patch prepare): jangan nama variabel `cmd`/`queued`/`sent` dan
+  `return cmd.status`/`queued`/`sent.status` di sender/relay, jangan
+  `LOG_DEBUG "Sent ..."` di luar cabang `else`, jangan sender yang tidak
+  mencatat log sukses sama sekali, dan jangan guard
+  `*ctx->wot`/`*worker_ctx->wot` di sender/handler (tipe worker adalah
+  identitas proses sendiri). Relay mengikuti pola sender master, bukan pola
+  campuran lama dengan `return SUCCESS` lebih awal setelah antrean.
+- Larangan untuk bukaan handler: jangan menutup buffer mentah setelah blok
+  `if` gagal tanpa cabang `else`, dan jangan guard bound angka atas field
+  payload yang nilainya tidak dipakai sebagai indeks array (bound yang
+  dipakai indeks array langsung setara lookup dan tetap boleh).
+- Kewajiban untuk sender, relay, dan bukaan handler: sender/relay memakai
+  `cmd_result`/`send_result` dengan kegagalan ditangani di cabangnya lalu
+  `return` di sana (master/relay: `return FAILURE` pada gagal
+  prepare/antre/kirim; worker: gagal kirim mengembalikan
+  `send_result.status`); setiap sender yang mengirim paket mencatat
+  `LOG_DEBUG "Sent ..."` di cabang `else` dari hasil kirim (worker:
+  `Sent <fungsi> to Master.`, master/relay: `Sent <fungsi> to <tujuan>.`);
+  bukaan handler persis `handle_master_ipc_hello1()` — `if` gagal menutup
+  buffer mentah lalu `return`, `else` mencatat
+  `LOG_DEBUG "%sipc_deserialize BERHASIL."` lalu menutup buffer mentah, baru
+  `received_protocol` dan pointer payload `i...i`. Guard handler hanya untuk
+  rute dan keadaan operasi yang belum dijamin IPC (misalnya
+  `update->src_wot != COW`, tujuan dst, jabatan AB); pemeriksaan yang sudah
+  dijamin dispatcher/proses sendiri dan lapisan IPC tidak diulang.
+  Penegakan mesin: yang dapat diperiksa teks (badan prepare, nama/return
+  sender-relay, `LOG_DEBUG "Sent ..."` di cabang `else`, `BERHASIL` pada
+  pemanggil `ipc_deserialize`, dan guard `*wot` ulangan) ditegakkan
+  `scripts/check_style.sh`; kelengkapan log sukses pada sender baru tetap
+  diperiksa saat review karena lint tidak mengetahui fungsi mana yang wajib
+  mencatat log.
 - Panggil fungsi langsung di syarat `if`; variabel status perantara hanya bila
   hasilnya dibaca lebih dari sekali (contoh `rhello2` di dispatcher
   `src/master/ipc.c:91-96` yang diuji dua kali) atau ada kerja wajib

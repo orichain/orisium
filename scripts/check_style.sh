@@ -135,11 +135,15 @@ $f"
         hits="$hits
 $f: tanpa received_protocol"
     fi
+    if ! grep -q 'ipc_deserialize BERHASIL' "$f"; then
+        hits="$hits
+$f: tanpa LOG_DEBUG ipc_deserialize BERHASIL di cabang else"
+    fi
 done
 hits=$(printf '%s' "$hits" | sed '/^$/d')
 if [ -n "$hits" ]; then
     printf '%s\n' "$hits" >&2
-    report "pemanggil ipc_deserialize tanpa nama deserialized_ircvdi/received_protocol"
+    report "pemanggil ipc_deserialize tanpa deserialized_ircvdi/received_protocol/LOG_DEBUG BERHASIL di else"
 fi
 
 # Log handler dan sender selalu label-first ("%s...")
@@ -148,6 +152,51 @@ hits=$(grep -rnE 'LOG_(ERROR|INFO|WARN|DEBUG)\("' src/master/ipc src/include/wor
 if [ -n "$hits" ]; then
     printf '%s\n' "$hits" >&2
     report "log handler/sender tanpa label di awal: pakai \"%s...\""
+fi
+
+# Badan prepare mengikuti ipc_prepare_cmd_worker_worker_info() (deserialize.h
+# tidak berisi definisi prepare sehingga tidak ikut diperiksa di sini)
+prepare_files=$(grep -rl 'static inline ipc_protocol_t_status_t ipc_prepare_cmd_' src/include/ipc --include='*.h' || true)
+if [ -n "$prepare_files" ]; then
+    hits=$(grep -nE 'result = \{ \.status|ipc_protocol_t \*p = oritlsf_calloc|sizeof\(\*payload\)|Failed to allocate IPC_|\*payload = \*' $prepare_files || true)
+    if [ -n "$hits" ]; then
+        printf '%s\n' "$hits" >&2
+        report "badan prepare menyimpang: ikuti ipc_prepare_cmd_worker_worker_info() (cast + sizeof tipe, log nama tipe + strerror(errno), payload per field)"
+    fi
+fi
+
+# Sender dan relay memakai cmd_result/send_result tanpa nama cmd/queued/sent
+sender_files="src/include/workers/master_ipc_cmds.h src/include/master/worker_ipc_cmds.h"
+hits=$(grep -nE 'ipc_protocol_t_status_t cmd =|status_t queued|ssize_t_status_t sent|return cmd\.status|return queued|return sent\.status' $sender_files src/master/ipc/*.c || true)
+if [ -n "$hits" ]; then
+    printf '%s\n' "$hits" >&2
+    report "sender/relay menyimpang: pakai cmd_result/send_result, tangani gagal di cabangnya"
+fi
+
+# LOG_DEBUG Sent wajib menjadi pernyataan pertama di cabang else hasil kirim
+hits=$(awk '
+    {
+        if (FNR == 1) {
+            prev = ""
+        }
+        if ($0 ~ /LOG_DEBUG\("%sSent / && prev !~ /\} else \{/) {
+            printf "%s:%d: %s\n", FILENAME, FNR, $0
+        }
+        if ($0 ~ /[^ \t]/) {
+            prev = $0
+        }
+    }
+' $sender_files src/master/ipc/*.c)
+if [ -n "$hits" ]; then
+    printf '%s\n' "$hits" >&2
+    report "LOG_DEBUG Sent di luar cabang else: pindahkan ke else setelah cek send_result"
+fi
+
+# Guard *wot ulangan dilarang: tipe worker adalah identitas proses sendiri
+hits=$(grep -rnE '\*(worker_ctx|ctx)->wot !=' src --include='*.h' --include='*.c' --include='*.inc' || true)
+if [ -n "$hits" ]; then
+    printf '%s\n' "$hits" >&2
+    report "guard *wot diulang: tipe worker dijamin proses sendiri, hapus cek *wot"
 fi
 
 if [ "$fail" -ne 0 ]; then
