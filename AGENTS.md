@@ -30,6 +30,19 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   pisahkan langkah yang berbeda ke baris atau blok tersendiri. Hindari
   fungsi pembungkus yang hanya menyembunyikan alur. Saat merapikan kode,
   pertahankan validasi dan perilaku yang tidak diminta untuk diubah.
+- Tentukan nilai khusus operasi di pemanggil, seperti tujuan, indeks sesi,
+  tipe koneksi, ID, dan alamat. Teruskan sebagai parameter agar fungsi dapat
+  dipakai untuk tujuan lain. Jangan hardcode pilihan itu di fungsi yang
+  dipanggil atau membuat struct `request` sementara, baik di sender maupun
+  pemanggil, hanya untuk membungkus argumen yang bisa diteruskan langsung.
+- Jika perlu mencatat tujuan atau alasan operasi, tulis log di pemanggil yang
+  memutuskan operasi itu. Contoh: jobdesk PRESIDEN mencatat
+  `Meminta cow_connect ke AB ...` untuk koneksi awal dan handler timeout
+  IDCONN mencatat percobaan ulang. Sender mencatat hasil kirim sesuai pola IPC.
+- Telusuri semua pemanggil sebelum menghapus guard. Jangan ulangi pemeriksaan
+  prasyarat yang sudah dijamin oleh setiap jalur pemanggilan. Contoh:
+  `worker_ab_timesync_connect()` langsung meminta koneksi karena kedua
+  pemanggilnya berjalan di LOGIC dan sudah memastikan entri AB tersedia.
 - Gunakan kode lama yang ditunjuk pemilik sebagai acuan. Untuk handler IPC
   master, ikuti `handle_master_ipc_hello1()` di `src/master/ipc/hello1.c`:
   tangani kegagalan di cabang yang mendeteksinya, tutup sumber daya yang
@@ -75,6 +88,14 @@ memperketat batas kerja, tetapi tidak boleh melonggarkan aturan ini.
   `LOG_ERROR("Failed to sent ... to Master.")`, tutup, lalu kembalikan
   `send_result.status`; sukses → `LOG_DEBUG("Sent ... to Master.")`, tutup,
   `return SUCCESS`. Teks log itu literal milik pemilik, jangan "diperbaiki".
+- Untuk parameter sender, ikuti `worker_master_worker_info()` di
+  `src/include/workers/master_ipc_cmds.h:282` dan
+  `ipc_prepare_cmd_worker_worker_info()` di
+  `src/include/ipc/worker_worker_info.h:101` pada `ffb2f3a`. Untuk pesan yang
+  berasal dari worker itu sendiri, ambil identitas pengirim dari `*ctx->wot`
+  dan `*ctx->index`. Teruskan argumen operasi langsung ke prepare yang mengisi
+  payload per field. Contoh penerapan: `worker_master_logic_cow_connect()` dan
+  `worker_master_logic_cow_disconnect()` pada `0df3ecb`.
 - Panggil fungsi langsung di syarat `if`; variabel status perantara hanya bila
   hasilnya dibaca lebih dari sekali (contoh `rhello2` di dispatcher
   `src/master/ipc.c:91-96` yang diuji dua kali) atau ada kerja wajib
