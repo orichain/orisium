@@ -166,7 +166,7 @@ if [ -n "$prepare_files" ]; then
 fi
 
 # Sender dan relay memakai cmd_result/send_result tanpa nama cmd/queued/sent
-sender_files="src/include/workers/master_ipc_cmds.h src/include/master/worker_ipc_cmds.h"
+sender_files="src/include/workers/master_ipc_cmds.h src/include/master/worker_ipc_cmds.h src/include/master/worker_ipc_relay.h"
 hits=$(grep -nE 'ipc_protocol_t_status_t cmd =|status_t queued|ssize_t_status_t sent|return cmd\.status|return queued|return sent\.status' $sender_files src/master/ipc/*.c || true)
 if [ -n "$hits" ]; then
     printf '%s\n' "$hits" >&2

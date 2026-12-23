@@ -1,69 +1,7 @@
 #include "ipc.h"
 #include "master/master.h"
+#include "master/worker_ipc_relay.h"
 #include "master/worker_ipc_cmds.h"
-
-static status_t relay_logic_cow_connect(const char *label, master_context_t *master_ctx,
-        const ipc_logic_cow_session_t *request)
-{
-    uint8_t index = request->dst_index;
-    master_worker_session_t *worker = get_master_worker_session(master_ctx, COW, index);
-    if (!worker || !worker->upp || worker->upp->uds[0] == -1 ||
-        !worker->rekeying || !worker->security || !worker->buffer) {
-        return FAILURE;
-    }
-
-    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_cow_connect(
-            label,
-            &master_ctx->oritlsf_pool,
-            COW,
-            index,
-            request->src_wot,
-            request->src_index,
-            request->src_session_index,
-            request->dst_wot,
-            request->dst_index,
-            request->dst_session_index,
-            request->session_index,
-            request->connection_type,
-            request->id_connection,
-            &request->remote_addr
-            );
-    if (cmd_result.status != SUCCESS) {
-        return FAILURE;
-    }
-
-    int *worker_uds_fd = &worker->upp->uds[0];
-    if (worker->rekeying->is_rekeying) {
-        if (ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, COW, index,
-                worker_uds_fd, worker->buffer, cmd_result.r_ipc_protocol_t,
-                &worker->rekeying->rekeying_queue_head, &worker->rekeying->rekeying_queue_tail) != SUCCESS) {
-            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-            return FAILURE;
-        }
-    } else {
-        worker_security_t *security = worker->security;
-        ssize_t_status_t send_result = send_ipc_protocol_message(
-                label,
-                &master_ctx->oritlsf_pool,
-                security->aes_key,
-                security->mac_key,
-                security->local_nonce,
-                &security->local_ctr,
-                worker_uds_fd,
-                worker->buffer,
-                cmd_result.r_ipc_protocol_t
-                );
-        if (send_result.status != SUCCESS) {
-            LOG_ERROR("%sFailed to sent relay_logic_cow_connect to COW %u.", label, (unsigned)index);
-            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-            return FAILURE;
-        } else {
-            LOG_DEBUG("%sSent relay_logic_cow_connect to COW %u.", label, (unsigned)index);
-        }
-        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-    }
-    return SUCCESS;
-}
 
 status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(label, &master_ctx->oritlsf_pool,
@@ -104,7 +42,22 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
             request.dst_index = (uint8_t)(found / MAX_CONNECTION_PER_COW_WORKER);
             request.dst_session_index = (uint8_t)(found % MAX_CONNECTION_PER_COW_WORKER);
             request.session_index = request.dst_session_index;
-            status_t status = relay_logic_cow_connect(label, master_ctx, &request);
+            status_t status = relay_worker_master_logic_cow_connect(
+                    label,
+                    master_ctx,
+                    COW,
+                    request.dst_index,
+                    request.src_wot,
+                    request.src_index,
+                    request.src_session_index,
+                    request.dst_wot,
+                    request.dst_index,
+                    request.dst_session_index,
+                    request.session_index,
+                    request.connection_type,
+                    request.id_connection,
+                    &request.remote_addr
+                    );
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
             return status;
         }
@@ -135,7 +88,22 @@ status_t handle_worker_ipc_logic_cow_connect(const char *label, master_context_t
                 CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
                 return status;
             }
-            status = relay_logic_cow_connect(label, master_ctx, &request);
+            status = relay_worker_master_logic_cow_connect(
+                    label,
+                    master_ctx,
+                    COW,
+                    request.dst_index,
+                    request.src_wot,
+                    request.src_index,
+                    request.src_session_index,
+                    request.dst_wot,
+                    request.dst_index,
+                    request.dst_session_index,
+                    request.session_index,
+                    request.connection_type,
+                    request.id_connection,
+                    &request.remote_addr
+                    );
             if (status != SUCCESS) {
                 LOG_ERROR("%sFailed to assign LOGIC COW CONNECT to COW %u. Initiating graceful shutdown...", label, (unsigned)cow_index);
                 master_ctx->shutdown_requested = 1;

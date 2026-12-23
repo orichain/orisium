@@ -1,71 +1,8 @@
 #include "ipc.h"
 #include "master/master.h"
+#include "master/worker_ipc_relay.h"
 #include "master/worker_ipc_cmds.h"
 #include "orilink/ab_queue.h"
-
-static status_t relay_logic_logic_listab(const char *label, master_context_t *master_ctx,
-        const ipc_logic_logic_listab_t *update)
-{
-    uint8_t dst_index = update->dst_index;
-    master_worker_session_t *session = get_master_worker_session(master_ctx, LOGIC, dst_index);
-    if (!session || !session->upp || session->upp->uds[0] == -1 ||
-        !session->rekeying || !session->security || !session->buffer) {
-        return FAILURE;
-    }
-
-    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_logic_listab(
-            label,
-            &master_ctx->oritlsf_pool,
-            LOGIC,
-            dst_index,
-            update->src_wot,
-            update->src_index,
-            update->src_session_index,
-            update->dst_wot,
-            update->dst_index,
-            update->dst_session_index,
-            update->operation_type,
-            update->id_connection,
-            &update->remote_addr,
-            update->try_count,
-            update->rtt
-            );
-    if (cmd_result.status != SUCCESS) {
-        return FAILURE;
-    }
-
-    int *worker_uds_fd = &session->upp->uds[0];
-    if (session->rekeying->is_rekeying) {
-        if (ipc_add_tail_protocol_queue(label, &master_ctx->oritlsf_pool, LOGIC, dst_index,
-                worker_uds_fd, session->buffer, cmd_result.r_ipc_protocol_t,
-                &session->rekeying->rekeying_queue_head, &session->rekeying->rekeying_queue_tail) != SUCCESS) {
-            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-            return FAILURE;
-        }
-    } else {
-        worker_security_t *security = session->security;
-        ssize_t_status_t send_result = send_ipc_protocol_message(
-                label,
-                &master_ctx->oritlsf_pool,
-                security->aes_key,
-                security->mac_key,
-                security->local_nonce,
-                &security->local_ctr,
-                worker_uds_fd,
-                session->buffer,
-                cmd_result.r_ipc_protocol_t
-                );
-        if (send_result.status != SUCCESS) {
-            LOG_ERROR("%sFailed to sent relay_logic_logic_listab to LOGIC %u.", label, (unsigned)dst_index);
-            CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-            return FAILURE;
-        } else {
-            LOG_DEBUG("%sSent relay_logic_logic_listab to LOGIC %u.", label, (unsigned)dst_index);
-        }
-        CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
-    }
-    return SUCCESS;
-}
 
 status_t handle_worker_ipc_logic_logic_listab(const char *label, master_context_t *master_ctx, worker_type_t rcvd_wot, uint8_t rcvd_index, worker_security_t *security, ipc_raw_protocol_t_status_t *ircvdi) {
     ipc_protocol_t_status_t deserialized_ircvdi = ipc_deserialize(label, &master_ctx->oritlsf_pool,
@@ -91,7 +28,23 @@ status_t handle_worker_ipc_logic_logic_listab(const char *label, master_context_
         return FAILURE_IPYLD;
     }
 
-    if (relay_logic_logic_listab(label, master_ctx, update) != SUCCESS) {
+    if (relay_worker_master_logic_logic_listab(
+        label,
+        master_ctx,
+        LOGIC,
+        update->dst_index,
+        update->src_wot,
+        update->src_index,
+        update->src_session_index,
+        update->dst_wot,
+        update->dst_index,
+        update->dst_session_index,
+        update->operation_type,
+        update->id_connection,
+        &update->remote_addr,
+        update->try_count,
+        update->rtt
+    ) != SUCCESS) {
         LOG_ERROR("%sFailed to relay LISTAB to LOGIC %u. Initiating graceful shutdown...", label, (unsigned)update->dst_index);
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &received_protocol);
         master_ctx->shutdown_requested = 1;

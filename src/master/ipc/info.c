@@ -1,5 +1,6 @@
 #include "ipc.h"
 #include "master/master.h"
+#include "master/worker_ipc_relay.h"
 #include "master/worker_ipc_cmds.h"
 #include "orilink/ab_queue.h"
 #include "types.h"
