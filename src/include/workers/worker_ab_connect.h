@@ -6,7 +6,7 @@
 #include "workers/workers.h"
 
 static inline status_t worker_ab_timesync_connect(worker_context_t *ctx, orilink_ab_queue_t *entry) {
-    status_t connect_result = worker_master_logic_cow_connect(
+    status_t connect_result = worker_master_logic_cow_session(
             ctx,
             0xff,
             COW,

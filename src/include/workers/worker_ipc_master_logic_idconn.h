@@ -111,7 +111,7 @@ static inline status_t handle_worker_master_logic_idconn(worker_context_t *worke
         LOG_INFO("%sDiskonek COW %u/%u dari AB port %u diminta setelah IDCONN ADD.", worker_ctx->label,
                 (unsigned)update->src_index, (unsigned)update->src_session_index,
                 (unsigned)ntohs(entry->remote_addr.sin6_port));
-        if (worker_master_logic_cow_disconnect(
+        if (worker_master_logic_cow_session(
             worker_ctx,
             0xff,
             COW,
