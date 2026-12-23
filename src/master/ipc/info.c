@@ -359,6 +359,8 @@ status_t handle_worker_ipc_info_jabatan(const char *label, master_context_t *mas
         worker_index,
         iinfoij->src_wot,
         iinfoij->src_index,
+        iinfoij->src_session_index,
+        iinfoij->dst_session_index,
         iinfoij->jabatan
     ) != SUCCESS
     )

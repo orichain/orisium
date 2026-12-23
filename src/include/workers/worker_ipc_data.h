@@ -153,28 +153,28 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 }
                                 status_t broadcast_status = SUCCESS;
                                 for (uint8_t dst_index = 0; dst_index < MAX_SIO_WORKERS; dst_index++) {
-                                    if (worker_master_worker_info_jabatan(worker_ctx, SIO, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                    if (worker_master_worker_info_jabatan(worker_ctx, SIO, dst_index, 0xff, 0xff, worker_ctx->jabatan) != SUCCESS) {
                                         broadcast_status = FAILURE;
                                     }
                                 }
                                 for (uint8_t dst_index = 0; dst_index < MAX_LOGIC_WORKERS; dst_index++) {
                                     if (dst_index != *worker_ctx->index &&
-                                        worker_master_worker_info_jabatan(worker_ctx, LOGIC, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                        worker_master_worker_info_jabatan(worker_ctx, LOGIC, dst_index, 0xff, 0xff, worker_ctx->jabatan) != SUCCESS) {
                                         broadcast_status = FAILURE;
                                     }
                                 }
                                 for (uint8_t dst_index = 0; dst_index < MAX_COW_WORKERS; dst_index++) {
-                                    if (worker_master_worker_info_jabatan(worker_ctx, COW, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                    if (worker_master_worker_info_jabatan(worker_ctx, COW, dst_index, 0xff, 0xff, worker_ctx->jabatan) != SUCCESS) {
                                         broadcast_status = FAILURE;
                                     }
                                 }
                                 for (uint8_t dst_index = 0; dst_index < MAX_DBR_WORKERS; dst_index++) {
-                                    if (worker_master_worker_info_jabatan(worker_ctx, DBR, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                    if (worker_master_worker_info_jabatan(worker_ctx, DBR, dst_index, 0xff, 0xff, worker_ctx->jabatan) != SUCCESS) {
                                         broadcast_status = FAILURE;
                                     }
                                 }
                                 for (uint8_t dst_index = 0; dst_index < MAX_DBW_WORKERS; dst_index++) {
-                                    if (worker_master_worker_info_jabatan(worker_ctx, DBW, dst_index, worker_ctx->jabatan) != SUCCESS) {
+                                    if (worker_master_worker_info_jabatan(worker_ctx, DBW, dst_index, 0xff, 0xff, worker_ctx->jabatan) != SUCCESS) {
                                         broadcast_status = FAILURE;
                                     }
                                 }
@@ -230,7 +230,7 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                     }
                                 }
                                 LOG_INFO("%sJobdesk Start.", worker_ctx->label);
-                                if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, 0x00) != SUCCESS) {
+                                if (worker_master_jabatan_jobdesk(worker_ctx, LOGIC, 0xff, 0xff, 0xff, 0x00) != SUCCESS) {
                                     LOG_ERROR("%sWorker error. Initiating graceful shutdown...", worker_ctx->label);
                                     worker_ctx->shutdown_requested = 1;
                                     CLOSE_IPC_PROTOCOL(&worker_ctx->oritlsf_pool, &received_protocol);

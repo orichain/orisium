@@ -367,7 +367,7 @@ static inline status_t worker_master_worker_info(worker_context_t *ctx, worker_t
     return SUCCESS;
 }
 
-static inline status_t worker_master_worker_info_jabatan(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, jabatan_t jabatan) {
+static inline status_t worker_master_worker_info_jabatan(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t src_session_index, uint8_t dst_session_index, jabatan_t jabatan) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_info_jabatan(
             ctx->label,
             &ctx->oritlsf_pool,
@@ -375,10 +375,10 @@ static inline status_t worker_master_worker_info_jabatan(worker_context_t *ctx, 
             *ctx->index,
             *ctx->wot,
             *ctx->index,
-            0xff,
+            src_session_index,
             dst_wot,
             dst_index,
-            0xff,
+            dst_session_index,
             jabatan
             );
     if (cmd_result.status != SUCCESS) {
@@ -413,7 +413,7 @@ static inline status_t worker_master_worker_info_jabatan(worker_context_t *ctx, 
     return SUCCESS;
 }
 
-static inline status_t worker_master_jabatan_jobdesk(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t last_task_finished) {
+static inline status_t worker_master_jabatan_jobdesk(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t src_session_index, uint8_t dst_session_index, uint8_t last_task_finished) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_jabatan_jobdesk(
             ctx->label,
             &ctx->oritlsf_pool,
@@ -421,10 +421,10 @@ static inline status_t worker_master_jabatan_jobdesk(worker_context_t *ctx, work
             *ctx->index,
             *ctx->wot,
             *ctx->index,
-            0xff,
+            src_session_index,
             dst_wot,
             dst_index,
-            0xff,
+            dst_session_index,
             last_task_finished
             );
     if (cmd_result.status != SUCCESS) {
@@ -505,7 +505,7 @@ static inline status_t worker_master_snapshot_timesync(
     return SUCCESS;
 }
 
-static inline status_t worker_master_logic_logic_timesync(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t first_start, uint64_t next_timesync_deadline) {
+static inline status_t worker_master_logic_logic_timesync(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t src_session_index, uint8_t dst_session_index, uint8_t first_start, uint64_t next_timesync_deadline) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_logic_timesync(
             ctx->label,
             &ctx->oritlsf_pool,
@@ -513,10 +513,10 @@ static inline status_t worker_master_logic_logic_timesync(worker_context_t *ctx,
             *ctx->index,
             *ctx->wot,
             *ctx->index,
-            0xff,
+            src_session_index,
             dst_wot,
             dst_index,
-            0xff,
+            dst_session_index,
             first_start,
             next_timesync_deadline
             );
@@ -759,7 +759,7 @@ static inline status_t worker_master_logic_cow_session(
     return SUCCESS;
 }
 
-static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, ipcdata_type_t datatype, uint16_t len, uint8_t *data) {
+static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_type_t dst_wot, uint8_t dst_index, uint8_t src_session_index, uint8_t dst_session_index, ipcdata_type_t datatype, uint16_t len, uint8_t *data) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_worker_worker_data(
             ctx->label,
             &ctx->oritlsf_pool,
@@ -767,10 +767,10 @@ static inline status_t worker_master_worker_data(worker_context_t *ctx, worker_t
             *ctx->index,
             *ctx->wot,
             *ctx->index,
-            0xff,
+            src_session_index,
             dst_wot,
             dst_index,
-            0xff,
+            dst_session_index,
             datatype,
             len,
             data
