@@ -79,33 +79,43 @@ static inline status_t ipc_deserialize_logic_master_listab(const char *label, ip
 }
 
 static inline ipc_protocol_t_status_t ipc_prepare_cmd_logic_master_listab(
-        const char *label, oritlsf_pool_t *pool, worker_type_t wot, uint8_t index,
-        const ipc_logic_master_listab_t *update)
+        const char *label,
+        oritlsf_pool_t *pool,
+        worker_type_t wot,
+        uint8_t index,
+        uint8_t session_index,
+        listop_type_t operation_type,
+        uint64_t id_connection,
+        const struct sockaddr_in6 *remote_addr,
+        uint64_t try_count,
+        double rtt
+        )
 {
-    ipc_protocol_t_status_t result = { .status = FAILURE };
-    if (!update || !ipc_logic_master_listab_valid(update)) {
-        LOG_ERROR("%sInvalid IPC_LOGIC_MASTER_LISTAB payload.", label);
+    ipc_protocol_t_status_t result;
+    result.r_ipc_protocol_t = (ipc_protocol_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_protocol_t));
+    result.status = FAILURE;
+    if (!result.r_ipc_protocol_t) {
+        LOG_ERROR("%sFailed to allocate ipc_protocol_t. %s", label, strerror(errno));
         return result;
     }
-    ipc_protocol_t *p = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*p));
-    if (!p) {
-        LOG_ERROR("%sFailed to allocate IPC_LOGIC_MASTER_LISTAB protocol.", label);
-        return result;
-    }
-    p->version[0] = IPC_VERSION_MAJOR;
-    p->version[1] = IPC_VERSION_MINOR;
-    p->wot = wot;
-    p->index = index;
-    p->type = IPC_LOGIC_MASTER_LISTAB;
-    ipc_logic_master_listab_t *payload = oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(*payload));
+    result.r_ipc_protocol_t->version[0] = IPC_VERSION_MAJOR;
+    result.r_ipc_protocol_t->version[1] = IPC_VERSION_MINOR;
+    result.r_ipc_protocol_t->wot = wot;
+    result.r_ipc_protocol_t->index = index;
+    result.r_ipc_protocol_t->type = IPC_LOGIC_MASTER_LISTAB;
+    ipc_logic_master_listab_t *payload = (ipc_logic_master_listab_t *)oritlsf_calloc(__FILE__, __LINE__, pool, 1, sizeof(ipc_logic_master_listab_t));
     if (!payload) {
-        LOG_ERROR("%sFailed to allocate IPC_LOGIC_MASTER_LISTAB payload.", label);
-        CLOSE_IPC_PROTOCOL(pool, &p);
+        LOG_ERROR("%sFailed to allocate ipc_logic_master_listab_t payload. %s", label, strerror(errno));
+        CLOSE_IPC_PROTOCOL(pool, &result.r_ipc_protocol_t);
         return result;
     }
-    *payload = *update;
-    p->payload.ipc_logic_master_listab = payload;
-    result.r_ipc_protocol_t = p;
+    payload->session_index = session_index;
+    payload->operation_type = operation_type;
+    payload->id_connection = id_connection;
+    memcpy(&payload->remote_addr, remote_addr, SOCKADDR_IN6_SIZE);
+    payload->try_count = try_count;
+    payload->rtt = rtt;
+    result.r_ipc_protocol_t->payload.ipc_logic_master_listab = payload;
     result.status = SUCCESS;
     return result;
 }

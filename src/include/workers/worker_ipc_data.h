@@ -189,11 +189,15 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                             }
                                             if (worker_master_logic_logic_listab(
                                                 worker_ctx,
+                                                0xff,
+                                                LOGIC,
                                                 dst_index,
+                                                0xff,
                                                 LOP_ADD,
+                                                entry->id_connection,
                                                 &entry->remote_addr,
-                                                entry->metrics,
-                                                entry->id_connection
+                                                entry->metrics->try_count,
+                                                entry->metrics->rtt
                                             ) != SUCCESS)
                                             {
                                                 broadcast_status = FAILURE;
@@ -212,15 +216,15 @@ static inline status_t handle_worker_workers_ipc_data(worker_context_t *worker_c
                                 }
                                 if (!had_ab_queue && worker_ctx->orilink_ab_queue_head) {
                                     for (const orilink_ab_queue_t *entry = worker_ctx->orilink_ab_queue_head; entry; entry = entry->next) {
-                                        const ipc_logic_master_listab_t snapshot = {
-                                            .session_index = 0xff,
-                                            .operation_type = LOP_ADD,
-                                            .id_connection = entry->id_connection,
-                                            .remote_addr = entry->remote_addr,
-                                            .try_count = entry->metrics->try_count,
-                                            .rtt = entry->metrics->rtt,
-                                        };
-                                        if (worker_master_logic_master_listab(worker_ctx, &snapshot) != SUCCESS) {
+                                        if (worker_master_logic_master_listab(
+                                            worker_ctx,
+                                            0xff,
+                                            LOP_ADD,
+                                            entry->id_connection,
+                                            &entry->remote_addr,
+                                            entry->metrics->try_count,
+                                            entry->metrics->rtt
+                                        ) != SUCCESS) {
                                             LOG_ERROR("%sFailed to send LISTAB snapshot to master.", worker_ctx->label);
                                         }
                                     }

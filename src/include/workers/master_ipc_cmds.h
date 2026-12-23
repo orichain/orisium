@@ -546,17 +546,31 @@ static inline status_t worker_master_logic_logic_timesync(worker_context_t *ctx,
     return SUCCESS;
 }
 
-static inline status_t worker_master_logic_master_listab(worker_context_t *ctx,
-        const ipc_logic_master_listab_t *update)
-{
+static inline status_t worker_master_logic_master_listab(
+        worker_context_t *ctx,
+        uint8_t session_index,
+        listop_type_t operation_type,
+        uint64_t id_connection,
+        const struct sockaddr_in6 *remote_addr,
+        uint64_t try_count,
+        double rtt) {
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_master_listab(
-            ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, update);
+            ctx->label,
+            &ctx->oritlsf_pool,
+            *ctx->wot,
+            *ctx->index,
+            session_index,
+            operation_type,
+            id_connection,
+            remote_addr,
+            try_count,
+            rtt
+            );
     if (cmd_result.status != SUCCESS) {
         return FAILURE;
     }
     if (ctx->is_rekeying) {
-        if (ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
-                ctx->master_uds_fd, ctx->buffer, cmd_result.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail) != SUCCESS) {
+        if (ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index, ctx->master_uds_fd, ctx->buffer, cmd_result.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail) != SUCCESS) {
             CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
         }
@@ -576,62 +590,70 @@ static inline status_t worker_master_logic_master_listab(worker_context_t *ctx,
             LOG_ERROR("%sFailed to sent worker_master_logic_master_listab to Master.", ctx->label);
             CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return send_result.status;
+        } else {
+            LOG_DEBUG("%sSent worker_master_logic_master_listab to Master.", ctx->label);
         }
-        LOG_DEBUG("%sSent worker_master_logic_master_listab to Master.", ctx->label);
         CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
     return SUCCESS;
 }
 
-static inline status_t worker_master_logic_logic_listab(worker_context_t *ctx, uint8_t dst_index, listop_type_t operation,
-        const struct sockaddr_in6 *remote_addr, const node_metrics_t *metrics, uint64_t id_connection)
-{
-    if (*ctx->wot != LOGIC || ctx->jabatan == AB ||
-        dst_index >= MAX_LOGIC_WORKERS || dst_index == *ctx->index ||
-        !remote_addr || (!metrics && operation != LOP_DELETE)) {
-        LOG_ERROR("%sInvalid LISTAB broadcast request.", ctx->label);
+static inline status_t worker_master_logic_logic_listab(
+        worker_context_t *ctx,
+        uint8_t src_session_index,
+        worker_type_t dst_wot,
+        uint8_t dst_index,
+        uint8_t dst_session_index,
+        listop_type_t operation_type,
+        uint64_t id_connection,
+        const struct sockaddr_in6 *remote_addr,
+        uint64_t try_count,
+        double rtt) {
+    ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_logic_listab(
+            ctx->label,
+            &ctx->oritlsf_pool,
+            *ctx->wot,
+            *ctx->index,
+            *ctx->wot,
+            *ctx->index,
+            src_session_index,
+            dst_wot,
+            dst_index,
+            dst_session_index,
+            operation_type,
+            id_connection,
+            remote_addr,
+            try_count,
+            rtt
+            );
+    if (cmd_result.status != SUCCESS) {
         return FAILURE;
     }
-    const node_metrics_t empty_metrics = {0};
-    if (!metrics) {
-        metrics = &empty_metrics;
-    }
-    const ipc_logic_logic_listab_t update = {
-        .src_wot = LOGIC,
-        .src_index = *ctx->index,
-        .src_session_index = 0xff,
-        .dst_wot = LOGIC,
-        .dst_index = dst_index,
-        .dst_session_index = 0xff,
-        .operation_type = operation,
-        .id_connection = id_connection,
-        .remote_addr = *remote_addr,
-        .try_count = metrics->try_count,
-        .rtt = metrics->rtt,
-    };
-    ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_logic_listab(
-            ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index, &update);
-    if (cmd.status != SUCCESS) {
-        return cmd.status;
-    }
-
     if (ctx->is_rekeying) {
-        status_t queued = ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, LOGIC, *ctx->index,
-                ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail);
-        if (queued != SUCCESS) {
-            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-            return queued;
+        if (ipc_add_tail_protocol_queue(ctx->label, &ctx->oritlsf_pool, *ctx->wot, *ctx->index, ctx->master_uds_fd, ctx->buffer, cmd_result.r_ipc_protocol_t, &ctx->rekeying_queue_head, &ctx->rekeying_queue_tail) != SUCCESS) {
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return FAILURE;
         }
     } else {
-        ssize_t_status_t sent = send_ipc_protocol_message(ctx->label, &ctx->oritlsf_pool,
-                ctx->aes_key, ctx->mac_key, ctx->local_nonce, &ctx->local_ctr,
-                ctx->master_uds_fd, ctx->buffer, cmd.r_ipc_protocol_t);
-        if (sent.status != SUCCESS) {
-            LOG_ERROR("%sFailed to send LISTAB to master.", ctx->label);
-            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
-            return sent.status;
+        ssize_t_status_t send_result = send_ipc_protocol_message(
+                ctx->label,
+                &ctx->oritlsf_pool,
+                ctx->aes_key,
+                ctx->mac_key,
+                ctx->local_nonce,
+                &ctx->local_ctr,
+                ctx->master_uds_fd,
+                ctx->buffer,
+                cmd_result.r_ipc_protocol_t
+                );
+        if (send_result.status != SUCCESS) {
+            LOG_ERROR("%sFailed to sent worker_master_logic_logic_listab to Master.", ctx->label);
+            CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
+            return send_result.status;
+        } else {
+            LOG_DEBUG("%sSent worker_master_logic_logic_listab to Master.", ctx->label);
         }
-        CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd.r_ipc_protocol_t);
+        CLOSE_IPC_PROTOCOL(&ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
     return SUCCESS;
 }

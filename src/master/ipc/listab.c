@@ -14,7 +14,22 @@ static status_t relay_logic_logic_listab(const char *label, master_context_t *ma
     }
 
     ipc_protocol_t_status_t cmd = ipc_prepare_cmd_logic_logic_listab(
-            label, &master_ctx->oritlsf_pool, LOGIC, dst_index, update);
+            label,
+            &master_ctx->oritlsf_pool,
+            LOGIC,
+            dst_index,
+            update->src_wot,
+            update->src_index,
+            update->src_session_index,
+            update->dst_wot,
+            update->dst_index,
+            update->dst_session_index,
+            update->operation_type,
+            update->id_connection,
+            &update->remote_addr,
+            update->try_count,
+            update->rtt
+            );
     if (cmd.status != SUCCESS) {
         return cmd.status;
     }
