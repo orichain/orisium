@@ -359,14 +359,15 @@ static inline status_t relay_worker_master_logic_cow_connect(
         )
 {
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (!session || !session->upp || session->upp->uds[0] == -1 ||
-        !session->rekeying || !session->security || !session->buffer) {
+    if (session == NULL) {
         return FAILURE;
     }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
     worker_security_t *security = session->security;
+    const char *worker_name = "UNKNOWN";
+    worker_name = get_worker_name(wot);
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_cow_connect(
             label,
             &master_ctx->oritlsf_pool,
@@ -404,11 +405,11 @@ static inline status_t relay_worker_master_logic_cow_connect(
                 cmd_result.r_ipc_protocol_t
                 );
         if (send_result.status != SUCCESS) {
-            LOG_ERROR("%sFailed to sent relay_worker_master_logic_cow_connect to %s %u.", label, get_worker_name(wot), (unsigned)index);
+            LOG_ERROR("%sFailed to sent relay_worker_master_logic_cow_connect to %s.", label, worker_name);
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
         } else {
-            LOG_DEBUG("%sSent relay_worker_master_logic_cow_connect to %s %u.", label, get_worker_name(wot), (unsigned)index);
+            LOG_DEBUG("%sSent relay_worker_master_logic_cow_connect to %s.", label, worker_name);
         }
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
@@ -434,14 +435,15 @@ static inline status_t relay_worker_master_logic_logic_listab(
         )
 {
     master_worker_session_t *session = get_master_worker_session(master_ctx, wot, index);
-    if (!session || !session->upp || session->upp->uds[0] == -1 ||
-        !session->rekeying || !session->security || !session->buffer) {
+    if (session == NULL) {
         return FAILURE;
     }
     worker_rekeying_t *rekeying = session->rekeying;
     uds_pair_pid_t *upp = session->upp;
     et_buffer_t *buffer = session->buffer;
     worker_security_t *security = session->security;
+    const char *worker_name = "UNKNOWN";
+    worker_name = get_worker_name(wot);
     ipc_protocol_t_status_t cmd_result = ipc_prepare_cmd_logic_logic_listab(
             label,
             &master_ctx->oritlsf_pool,
@@ -480,11 +482,11 @@ static inline status_t relay_worker_master_logic_logic_listab(
                 cmd_result.r_ipc_protocol_t
                 );
         if (send_result.status != SUCCESS) {
-            LOG_ERROR("%sFailed to sent relay_worker_master_logic_logic_listab to %s %u.", label, get_worker_name(wot), (unsigned)index);
+            LOG_ERROR("%sFailed to sent relay_worker_master_logic_logic_listab to %s.", label, worker_name);
             CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
             return FAILURE;
         } else {
-            LOG_DEBUG("%sSent relay_worker_master_logic_logic_listab to %s %u.", label, get_worker_name(wot), (unsigned)index);
+            LOG_DEBUG("%sSent relay_worker_master_logic_logic_listab to %s.", label, worker_name);
         }
         CLOSE_IPC_PROTOCOL(&master_ctx->oritlsf_pool, &cmd_result.r_ipc_protocol_t);
     }
