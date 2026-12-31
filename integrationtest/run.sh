@@ -122,7 +122,13 @@ start_nodes() {
                 done < args
             fi
             if command -v setsid >/dev/null 2>&1; then
-                setsid ./orisium "$@" >console.log 2>&1 &
+                if command -v stdbuf >/dev/null 2>&1; then
+                    setsid stdbuf -oL -eL ./orisium "$@" >console.log 2>&1 &
+                else
+                    setsid ./orisium "$@" >console.log 2>&1 &
+                fi
+            elif command -v stdbuf >/dev/null 2>&1; then
+                stdbuf -oL -eL ./orisium "$@" >console.log 2>&1 &
             else
                 ./orisium "$@" >console.log 2>&1 &
             fi
