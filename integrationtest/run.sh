@@ -2,14 +2,14 @@
 # Orisium integration test harness.
 #
 # Layout:
-#   integrationtest/src, orisign, Makefile, obj, orisium   build copy
+#   integrationtest/src, orisign, orisium-libs, Makefile, obj, orisium  build copy
 #   integrationtest/<node>/                                cwd of one instance
 #
 # `run.sh build` compiles the copy at integrationtest/ root. `run.sh up`
 # copies the binary into each named node folder and starts it from that
-# folder, so ./nodekeys-sqisign, ./database-sqisign, ./dataab-sqisign,
-# and logs/ stay isolated per node. Node names come from the command
-# line, so the number of nodes is decided per run.
+# folder, so ./nodekeys, ./database, ./dataab, and logs/ stay isolated
+# per node. Node names come from the command line, so the number of nodes
+# is decided per run.
 #
 # Optional arguments for a node are read from <node>/args, one argument
 # per line (for example --port and --bootstrap once the binary supports
@@ -30,7 +30,7 @@ usage() {
 Usage: integrationtest/run.sh <command> [node...]
 
 Commands:
-  build              Sync src, orisign, and Makefile; compile orisium
+  build              Sync src, orisign, orisium-libs, and Makefile; compile orisium
   up [node...]       Copy the binary, then start nodes (default: nodes file)
   stop [node...]     Stop nodes (default: nodes file)
   status [node...]   Show PID and liveness for nodes
@@ -57,7 +57,7 @@ make_command() {
 
 check_node() {
     case "$1" in
-        ""|*/*|.*|src|orisign|obj|Makefile|orisium|nodes|run.sh)
+        ""|*/*|.*|src|orisign|orisium-libs|obj|Makefile|orisium|nodes|run.sh)
             die "invalid or reserved node name: $1"
             ;;
     esac

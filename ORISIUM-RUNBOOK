@@ -149,7 +149,7 @@ Snapshot 19 Desember 2026. Acuan: `origin/main` pada `1f85148`.
 
 ## Verifikasi pengembangan
 
-- Kompilasi salinan kerja dengan `sh integrationtest/muse-run.sh build` lulus.
+- Kompilasi salinan kerja dengan `sh integrationtest/run.sh build` lulus.
 - Uji antrean lulus untuk 2 entri genesis serta 5 dan 10 entri uji. Uji
   memeriksa urutan FIFO, tautan dua arah, port, pemuatan ulang, dan pembersihan.
 - Tanda tangan genesis saat ini tetap valid. Daftar uji 5 dan 10 entri
